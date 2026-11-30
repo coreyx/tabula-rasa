@@ -8,7 +8,7 @@ This document defines the implementation plan as a numbered checklist. Each task
 
 ## Task List
 
-- [ ] **TASK-1: Project scaffold and build**
+- [/] **TASK-1: Project scaffold and build**
   - **Associated Acceptance Criteria**: infrastructure; `28.1`
   - **Concrete Steps**:
     1. package.json, tsconfig, Vite multi-entry build (dashboard, sidepanel, popup, welcome, service worker), manifest.json with permissions per design, icons, `_locales/en`.
