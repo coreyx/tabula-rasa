@@ -1,0 +1,22 @@
+[
+  {
+    "windows": {
+      "1": {
+        "11": { "url": "https://developer.chrome.com/docs/extensions", "title": "Extensions – Chrome for Developers", "index": 1, "pinned": false },
+        "10": { "url": "https://github.com/", "title": "GitHub", "index": 0, "pinned": true }
+      },
+      "2": {
+        "20": { "url": "about:blank", "title": "", "index": 0 },
+        "21": { "url": "data:text/html,boom", "title": "x", "index": 1 }
+      }
+    },
+    "windowsNumber": 2,
+    "tabsNumber": 4,
+    "name": "Dev work",
+    "date": 1758873000000,
+    "tag": ["_user", "Work", "work"],
+    "sessionStartTime": 1758870000000,
+    "id": "abc"
+  },
+  { "windows": {}, "name": "Nothing", "date": 1, "tag": [] }
+]

@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "groups": [
+    {
+      "name": "Engineering",
+      "lists": [
+        { "title": "Docs", "cards": [ { "title": "TypeScript Handbook", "url": "https://www.typescriptlang.org/docs/handbook/intro.html" } ] },
+        { "title": "Empty list", "cards": [] }
+      ]
+    },
+    { "name": "Nothing", "lists": [] }
+  ]
+}

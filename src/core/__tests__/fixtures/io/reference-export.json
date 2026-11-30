@@ -1,0 +1,32 @@
+{
+  "app": "OtherTabSaver",
+  "version": 2,
+  "folders": [
+    { "id": 10, "name": "Work", "children": [ { "id": 11, "name": "Clients" } ] },
+    { "id": 20, "name": "Reading" },
+    { "id": 21, "name": "Papers", "parentId": 20 }
+  ],
+  "groups": [
+    {
+      "id": "a",
+      "title": "Sprint planning",
+      "folderId": 11,
+      "createdAt": 1758873000000,
+      "starred": true,
+      "note": "Q4 goals",
+      "tabs": [
+        { "url": "https://linear.app/team/cycle", "title": "Cycle – Linear", "pinned": true },
+        { "url": "https://docs.google.com/document/d/abc/edit", "title": "Planning doc" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Attention",
+      "folder": 21,
+      "created": "2025-09-26T10:30:00Z",
+      "urls": ["https://arxiv.org/abs/1706.03762", { "href": "data:text/plain,x", "title": "bad" }]
+    },
+    { "title": "Empty", "tabs": [] },
+    { "title": "Loose", "links": [{ "link": "https://example.com/loose", "name": "Loose link" }] }
+  ]
+}

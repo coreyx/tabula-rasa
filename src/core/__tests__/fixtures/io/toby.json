@@ -1,0 +1,13 @@
+{
+  "lists": [
+    {
+      "title": "Design inspiration",
+      "cards": [
+        { "title": "Dribbble", "url": "https://dribbble.com/", "customTitle": "Dribbble shots", "customDescription": "" },
+        { "title": "Behance", "url": "https://www.behance.net/" },
+        { "title": "bad", "url": "vbscript:msgbox" }
+      ],
+      "labels": []
+    }
+  ]
+}

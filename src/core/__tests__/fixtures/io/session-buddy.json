@@ -1,0 +1,22 @@
+{
+  "format": "nxs.json.v1",
+  "created": 1758873000000,
+  "collections": [
+    {
+      "id": "c1",
+      "title": "Morning research",
+      "created": 1758873000000,
+      "folders": [
+        { "id": "w1", "links": [
+          { "url": "https://scholar.google.com/", "title": "Google Scholar", "pinned": true },
+          { "url": "https://www.nature.com/", "title": "Nature" }
+        ] },
+        { "id": "w2", "links": [
+          { "url": "https://www.science.org/", "title": "Science" },
+          { "url": "javascript:void(0)", "title": "bad" }
+        ] }
+      ]
+    },
+    { "id": "c2", "title": "Empty", "folders": [ { "links": [] } ] }
+  ]
+}

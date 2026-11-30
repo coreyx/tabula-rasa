@@ -1,0 +1,6 @@
+https://example.com/
+https://example.org/path?x=1
+ftp://files.example.net/pub/
+www.no-scheme.com
+data:text/html,hi
+

@@ -1,0 +1,5 @@
+{
+  "sessions": [
+    { "name": "Saved session", "generated": 1600000000, "windows": [ { "tabs": [ { "url": "https://example.com/a", "title": "A" }, { "url": "https://example.com/b", "title": "B" } ] } ] }
+  ]
+}

@@ -1,0 +1,12 @@
+https://react.dev/learn | Quick Start – React
+https://developer.mozilla.org/en-US/docs/Web/JavaScript | JavaScript | MDN
+https://news.ycombinator.com/
+
+https://www.youtube.com/watch?v=dQw4w9WgXcQ | Rick Astley - Never Gonna Give You Up (Official Music Video) - YouTube
+not a url at all | Some title
+javascript:alert(1) | Evil
+chrome://extensions/ | Extensions
+https://github.com/tabula-rasa/tabula-rasa/issues?q=is%3Aopen | Issues · tabula-rasa/tabula-rasa | GitHub
+
+
+https://www.wikipedia.org/ |  

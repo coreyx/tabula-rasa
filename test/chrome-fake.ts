@@ -73,6 +73,15 @@ export class FakeStorageArea {
 
 export interface FakeTab extends chrome.tabs.Tab {}
 
+interface FakeDownload {
+  id: number;
+  filename: string;
+  url: string;
+  startTime: number;
+  exists: boolean;
+  erased: boolean;
+}
+
 export function createChromeFake() {
   const onChanged = new FakeEvent<[Record<string, chrome.storage.StorageChange>, string]>();
   let nextTabId = 100;
@@ -109,7 +118,7 @@ export function createChromeFake() {
     _windows: windows,
     _groups: groups,
     _bookmarks: bookmarks,
-    _downloads: [] as { filename: string; url: string }[],
+    _downloads: [] as { filename: string; url: string; id?: number; startTime?: number; exists?: boolean; erased?: boolean }[],
     _notifications: [] as { id: string; opts: unknown }[],
     _contextMenus: [] as chrome.contextMenus.CreateProperties[],
     _clipboard: '',
@@ -383,6 +392,14 @@ export function createChromeFake() {
       },
     },
     bookmarks: {
+      async get(idOrIds: string | string[]) {
+        const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+        return ids.map((id) => {
+          const b = bookmarks.find((x) => x.id === id);
+          if (!b) throw new Error("Can't find bookmark for id.");
+          return clone(b);
+        });
+      },
       async search(q: { title?: string }) {
         return bookmarks.filter((b) => b.title === q.title).map(clone);
       },
@@ -405,16 +422,29 @@ export function createChromeFake() {
       },
     },
     downloads: {
+      /** Entries carry id, startTime (ms) and exists in addition to the download options. */
       async download(p: { filename: string; url: string }) {
-        api._downloads.push(p);
-        return api._downloads.length;
+        const id = api._downloads.length + 1;
+        api._downloads.push({ ...p, id, startTime: Date.now() + id / 1000, exists: true, erased: false } as (typeof api._downloads)[number]);
+        return id;
       },
-      async search() {
-        return [];
+      async search(q: { filenameRegex?: string; orderBy?: string[] } = {}) {
+        const re = q.filenameRegex ? new RegExp(q.filenameRegex) : null;
+        const items = (api._downloads as FakeDownload[])
+          .filter((d) => !d.erased && (!re || re.test(d.filename)))
+          .map((d) => ({ id: d.id, filename: d.filename, startTime: new Date(d.startTime).toISOString(), exists: d.exists }));
+        if (q.orderBy?.[0] === '-startTime') items.reverse();
+        return items;
       },
-      async removeFile() {},
-      async erase() {
-        return [];
+      async removeFile(id: number) {
+        const d = (api._downloads as FakeDownload[]).find((x) => x.id === id);
+        if (!d || !d.exists) throw new Error('Download file already deleted');
+        d.exists = false;
+      },
+      async erase(q: { id?: number }) {
+        const out: number[] = [];
+        for (const d of api._downloads as FakeDownload[]) if (q.id === undefined || d.id === q.id) (d.erased = true, out.push(d.id));
+        return out;
       },
     },
     i18n: {
