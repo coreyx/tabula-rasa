@@ -1,5 +1,6 @@
 /** Import (REQ-15) from a file or pasted text with a preview and Merge/Replace, and export in several formats. */
-import { useId, useMemo, useState, type DragEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type DragEvent } from 'react';
+import { takePendingImport } from './pendingImport';
 import { loadHistory } from '../../core/history';
 import {
   applyImport,
@@ -176,6 +177,14 @@ function ImportPanel() {
       setBusy(false);
     }
   };
+
+  // A file dropped elsewhere on the dashboard arrives here; preview it as if it had been chosen.
+  useEffect(() => {
+    const f = takePendingImport();
+    if (f) void readFile(f);
+    // Only on mount: the parked file is taken exactly once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();

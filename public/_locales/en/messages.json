@@ -623,6 +623,12 @@
   "dropNewGroup": {
     "message": "Drop tabs here to make a new group"
   },
+  "dropToImport": {
+    "message": "Drop the file to import it"
+  },
+  "dropToImportHelp": {
+    "message": "You’ll see what’s in it before anything changes."
+  },
   "dropTopLevel": {
     "message": "Drop here for top level"
   },

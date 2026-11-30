@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { sample } from '../../../core/__tests__/fixtures';
@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS, loadSettings } from '../../../core/settings';
 import { listSnapshots } from '../../../core/snapshots';
 import { buildExport, ImportExportView, scopeGroups } from '../ImportExportView';
 import { renderView } from './render';
+import { setPendingImport, takePendingImport } from '../pendingImport';
 
 const PIPE = ['https://x.example/ | X', 'https://y.example/ | Y', 'javascript:alert(1) | Bad', '', 'https://z.example/ | Z'].join('\n');
 
@@ -168,5 +169,25 @@ describe('ImportExportView export', () => {
     expect(await buildExport('share', s, groups, { title: 'Mine' })).toContain('Mine');
     const withHistory = JSON.parse(await buildExport('json', s, groups, { history: true }));
     expect(Array.isArray(withHistory.data.history)).toBe(true);
+  });
+});
+
+describe('ImportExportView file drops', () => {
+  it('previews a file dropped on the import panel', async () => {
+    await setup();
+    const file = new File(['https://one.example/\nhttps://two.example/\n'], 'dropped.txt', { type: 'text/plain' });
+    const panel = screen.getByRole('region', { name: 'Import' });
+    fireEvent.dragOver(panel, { dataTransfer: { types: ['Files'], files: [file] } });
+    expect(panel.className).toContain('over');
+    fireEvent.drop(panel, { dataTransfer: { types: ['Files'], files: [file] } });
+    expect(await screen.findByText('dropped.txt')).toBeInTheDocument();
+    expect(panel.className).not.toContain('over');
+  });
+
+  it('picks up a file dropped elsewhere on the dashboard', async () => {
+    setPendingImport(new File(['https://one.example/\n'], 'parked.txt', { type: 'text/plain' }));
+    await setup();
+    expect(await screen.findByText('parked.txt')).toBeInTheDocument();
+    expect(takePendingImport()).toBeNull(); // taken exactly once
   });
 });

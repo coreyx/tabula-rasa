@@ -1286,3 +1286,10 @@ body:has(> #root > .standalone) {
   text-align: center;
   font-size: var(--fs-sm);
 }
+
+/* Whole-page file drop (REQ-15.0.3). pointer-events: none so the overlay never swallows the drag events it reacts to. */
+.file-drop-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--drop-bg); outline: 3px dashed var(--drop); outline-offset: -12px; pointer-events: none; }
+.file-drop-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 32px; border-radius: var(--radius, 8px); background: var(--surface); box-shadow: 0 8px 30px rgb(0 0 0 / 0.2); text-align: center; }
+.file-drop-card span { color: var(--text-2, inherit); }
+@media (prefers-reduced-motion: no-preference) { .file-drop-overlay { animation: file-drop-in 120ms ease-out; } }
+@keyframes file-drop-in { from { opacity: 0; } to { opacity: 1; } }

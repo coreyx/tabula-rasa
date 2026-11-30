@@ -15,6 +15,8 @@ import type { VisibleResult } from '../library/visible';
 import { BackupsView } from '../views/BackupsView';
 import { ClosedView } from '../views/ClosedView';
 import { ImportExportView } from '../views/ImportExportView';
+import { setPendingImport } from '../views/pendingImport';
+import { FileDropOverlay } from './FileDrop';
 import { SettingsView } from '../views/SettingsView';
 import { StatsView } from '../views/StatsView';
 import { WhatsNewView } from '../views/WhatsNewView';
@@ -55,6 +57,13 @@ function DashboardBody({ visible }: { visible: VisibleResult }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const View = VIEWS[route.path];
   const showLive = lib.settings.showLivePanel && !View;
+  const importFile = useCallback(
+    (file: File) => {
+      setPendingImport(file);
+      go('import');
+    },
+    [go],
+  );
 
   const save = useCallback(
     async (mode: 'all' | 'window' | 'all-windows') => {
@@ -137,6 +146,8 @@ function DashboardBody({ visible }: { visible: VisibleResult }) {
           {showLive && <LivePanel onClose={() => lib.setSettings({ showLivePanel: false })} />}
         </>
       )}
+      {/* The import panel has its own drop target, which shows the same preview in place. */}
+      {route.path !== 'import' && <FileDropOverlay onFile={importFile} />}
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}
       {help && <ShortcutsHelp onClose={() => setHelp(false)} />}
     </div>

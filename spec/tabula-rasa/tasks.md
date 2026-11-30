@@ -77,7 +77,7 @@ This document defines the implementation plan as a numbered checklist. Each task
   - **Associated Acceptance Criteria**: `10.1`-`10.3`, `11.1`
   - **Concrete Steps**: SearchBox with highlight and count, sidebar filter, CommandPalette (Ctrl/Cmd+K), `/` focus, Sort menu.
 
-- [ ] **TASK-11: Recently Closed, Stats, Backups, Settings, Import/Export UI**
+- [x] **TASK-11: Recently Closed, Stats, Backups, Settings, Import/Export UI**
   - **Associated Acceptance Criteria**: `13.3`, `15.4`, `16.2`, `21.1`, `22.1`, `22.2`
   - **Concrete Steps**: views for each; settings sections incl. excluded sites, rules editor, shortcuts; import dialog with merge/replace and file drop overlay.
 
