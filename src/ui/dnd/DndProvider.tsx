@@ -40,14 +40,14 @@ class SmartPointerSensor extends PointerSensor {
 }
 
 // ---- tiny external store for the drop indicator, so only the two affected rows re-render on drag move ----
-type Indicator = { key: string; position: DropPosition } | null;
+type Indicator = { key: string; position: DropPosition; depth?: number } | null;
 function createIndicatorStore() {
   let value: Indicator = null;
   const listeners = new Set<() => void>();
   return {
     get: () => value,
     set(v: Indicator) {
-      if (v?.key === value?.key && v?.position === value?.position) return;
+      if (v?.key === value?.key && v?.position === value?.position && v?.depth === value?.depth) return;
       value = v;
       listeners.forEach((l) => l());
     },
@@ -72,6 +72,19 @@ export function useDropIndicator(drop: DropData | null): DropPosition | null {
     () => {
       const v = ctx?.indicator.get();
       return v && v.key === key ? v.position : null;
+    },
+  );
+}
+
+/** The projected nesting depth for a before/after drop on `drop`, when the drag has one (folders in the tree). */
+export function useDropDepth(drop: DropData | null): number | null {
+  const ctx = useContext(Ctx);
+  const key = drop ? dropKey(drop) : '';
+  return useSyncExternalStore(
+    ctx ? ctx.indicator.subscribe : () => () => undefined,
+    () => {
+      const v = ctx?.indicator.get();
+      return v && v.key === key && v.depth !== undefined ? v.depth : null;
     },
   );
 }
@@ -159,7 +172,7 @@ export function targetOf(e: DragMoveEvent | DragEndEvent): DropTarget | null {
   if (!a || !over) return null;
   const data = over.data.current as DropData | undefined;
   if (!data) return null;
-  return { data, position: positionFor(a, data, pointerY(e), over.rect) };
+  return { data, position: positionFor(a, data, pointerY(e), over.rect), dx: e.delta.x };
 }
 
 function describe(d: DragData | undefined): string {
@@ -181,11 +194,14 @@ export function DndProvider({
   onDrop,
   renderOverlay,
   describeTarget,
+  projectDepth,
 }: {
   children: ReactNode;
   onDrop: (active: DragData, target: DropTarget) => void;
   renderOverlay: (active: DragData) => ReactNode;
   describeTarget?: (target: DropTarget) => string;
+  /** Nesting depth the drop would give, shown by indenting the drop line; null when depth doesn't apply. */
+  projectDepth?: (active: DragData, target: DropTarget) => number | null;
 }) {
   const indicator = useMemo(createIndicatorStore, []);
   const [active, setActive] = useState<DragData | null>(null);
@@ -198,9 +214,11 @@ export function DndProvider({
     (e: DragMoveEvent) => {
       const target = targetOf(e);
       lastTarget.current = target;
-      indicator.set(target ? { key: dropKey(target.data), position: target.position } : null);
+      const a = e.active.data.current as DragData | undefined;
+      const depth = target && a && projectDepth ? projectDepth(a, target) : null;
+      indicator.set(target ? { key: dropKey(target.data), position: target.position, ...(depth === null ? {} : { depth }) } : null);
     },
-    [indicator],
+    [indicator, projectDepth],
   );
   const end = useCallback(() => {
     indicator.set(null);

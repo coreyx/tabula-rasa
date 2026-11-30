@@ -66,7 +66,7 @@ This document defines the implementation plan as a numbered checklist. Each task
     2. GroupCard (inline title, note, meta, single-row actions + overflow, tags, star, lock), TabRow (open/modifier, star, delete, edit, menu).
     3. Selection + ActionBar bulk actions; MovePicker with inline folder creation; Starred view; tags manager.
 
-- [ ] **TASK-9: Drag and drop**
+- [x] **TASK-9: Drag and drop**
   - **Associated Acceptance Criteria**: `4.1`-`4.7`, `17.2`, `20.2`
   - **Concrete Steps**:
     1. DndProvider, DragHandle, custom collision, drag overlay, auto-scroll, keyboard sensor and announcements.

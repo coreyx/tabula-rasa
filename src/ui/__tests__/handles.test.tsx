@@ -9,7 +9,15 @@ import { LibraryShell } from '../dashboard/Shell';
 import { resetSettingsCache } from '../hooks';
 import { GroupList } from '../library/GroupList';
 import { Sidebar } from '../library/Sidebar';
+import { useLib } from '../library/context';
 import { sampleState } from './fixture';
+
+/** Exposes the library context so tests can search and sort the way the toolbar does. */
+let lib: ReturnType<typeof useLib> | null = null;
+function Grab() {
+  lib = useLib();
+  return null;
+}
 
 async function mount() {
   await chrome.storage.local.set(stateToKeys(sampleState()));
@@ -25,6 +33,7 @@ async function mount() {
     <LibraryShell store={store} surface="dashboard">
       {(visible) => (
         <>
+          <Grab />
           <Sidebar />
           <GroupList visible={visible} />
         </>
@@ -80,6 +89,44 @@ describe('drag handles stay available', () => {
     expect(expectHandles(container).groups).toBe(1);
     await openFolder('Work');
     expect(expectHandles(container).groups).toBe(2);
+  });
+
+  it('under a search, in every folder', async () => {
+    const { container } = await mount();
+    await act(async () => {
+      lib!.setQuery('a');
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(expectHandles(container).groups).toBeGreaterThan(0);
+    await openFolder('Home');
+    await act(async () => {
+      lib!.setQuery('delta');
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(expectHandles(container).groups).toBe(1);
+  });
+
+  it('under every sort order, after switching folders', async () => {
+    const { container } = await mount();
+    for (const groupSort of ['newest', 'oldest', 'title', 'count', 'manual'] as const) {
+      await act(async () => {
+        lib!.setSettings({ groupSort });
+        await new Promise((r) => setTimeout(r, 0));
+      });
+      await openFolder('Work');
+      expect(expectHandles(container)).toEqual({ groups: 2, tabs: 3 });
+      await openFolder('Home');
+      expect(expectHandles(container).groups).toBe(1);
+    }
+  });
+
+  it('keeps every handle keyboard-operable (focusable and announced as draggable)', async () => {
+    const { container } = await mount();
+    await openFolder('Work');
+    for (const h of container.querySelectorAll<HTMLButtonElement>('.drag-handle')) {
+      expect(h.getAttribute('aria-roledescription')).toBe('draggable');
+      expect(h.tabIndex).toBe(0);
+    }
   });
 
   it('on folder rows in the sidebar, whichever folder is open', async () => {

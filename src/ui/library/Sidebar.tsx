@@ -4,7 +4,7 @@ import { foldText } from '../../core/search';
 import { Icon } from '../components/Icon';
 import { InlineEdit } from '../components/InlineEdit';
 import { useMenu, type MenuItem } from '../components/Menu';
-import { useDragItem, useDropZone } from '../dnd/DndProvider';
+import { useDragItem, useDropDepth, useDropZone } from '../dnd/DndProvider';
 import { t } from '../i18n';
 import { useActions } from './actions';
 import { useLib } from './context';
@@ -183,6 +183,7 @@ const FolderRow = memo(function FolderRow({ item, prev }: { item: FlatFolder; pr
   const editing = lib.editing?.kind === 'folder' && lib.editing.id === folder.id;
   const active = lib.folder === folder.id && !lib.query;
   const dnd = useDragItem({ type: 'folder', id: folder.id }, { type: 'folder', id: folder.id });
+  const dropDepth = useDropDepth({ type: 'folder', id: folder.id });
   const counts = useMemo(() => folderCounts(state, folder.id), [state, folder.id]);
 
   const items = (): MenuItem[] => [
@@ -265,7 +266,8 @@ const FolderRow = memo(function FolderRow({ item, prev }: { item: FlatFolder; pr
       aria-selected={active}
       tabIndex={0}
       className={cls}
-      style={{ ['--depth' as string]: depth }}
+      style={{ ['--depth' as string]: depth, ...(dropDepth === null ? {} : { ['--drop-depth' as string]: dropDepth }) }}
+      data-drop-depth={dropDepth ?? undefined}
       onClick={() => {
         if (editing) return;
         lib.setFolder(folder.id);

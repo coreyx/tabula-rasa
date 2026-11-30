@@ -12,10 +12,14 @@ export type DropAction =
   | { kind: 'refuse'; message: string }
   | null;
 
-export function resolveDrop(active: DragData, over: DropData, position: DropPosition, state: LibraryState, makeId: () => Id = newId): DropAction {
+/**
+ * @param dx Horizontal drag offset in pixels. When given for a folder dropped before or after another folder, the
+ *   folder's nesting depth is projected from it (see projectFolder); without it the folder becomes the target's sibling.
+ */
+export function resolveDrop(active: DragData, over: DropData, position: DropPosition, state: LibraryState, makeId: () => Id = newId, dx?: number): DropAction {
   switch (active.type) {
     case 'folder':
-      return resolveFolder(active.id, over, position, state);
+      return resolveFolder(active.id, over, position, state, dx);
     case 'group':
       return resolveGroups(active.ids.length ? active.ids : [active.id], over, position, state);
     case 'tab':
@@ -25,7 +29,65 @@ export function resolveDrop(active: DragData, over: DropData, position: DropPosi
   }
 }
 
-function resolveFolder(id: Id, over: DropData, position: DropPosition, state: LibraryState): DropAction {
+/** Width of one nesting level in the sidebar tree, in CSS pixels (matches `.tree-indent` in app.css). */
+export const FOLDER_INDENT = 14;
+
+interface TreeRow {
+  id: Id;
+  parentId: Id | null;
+  depth: number;
+}
+
+/** Folder rows in sidebar order, leaving out the children of collapsed folders (what the tree shows). */
+export function folderRows(state: LibraryState): TreeRow[] {
+  const out: TreeRow[] = [];
+  const walk = (parentId: Id | null, depth: number) => {
+    for (const f of childFolders(state, parentId)) {
+      out.push({ id: f.id, parentId: f.parentId, depth });
+      if (!f.collapsed) walk(f.id, depth + 1);
+    }
+  };
+  walk(null, 0);
+  return out;
+}
+
+export interface FolderProjection {
+  parentId: Id | null;
+  index: number;
+  depth: number;
+}
+
+/**
+ * Where folder `id` lands when dropped in the gap before or after `targetId`, with its depth projected from the
+ * horizontal drag offset (the flattened-tree pattern): moving right by one indent nests one level deeper, moving left
+ * un-nests. The depth is clamped to what the gap allows: no deeper than one below the row above, and no shallower than
+ * the row below, so the folder never steals the row below's parent. Returns null if either folder isn't in the tree or
+ * the target is inside the dragged folder (that case is refused by the caller).
+ */
+export function projectFolder(state: LibraryState, id: Id, targetId: Id, position: 'before' | 'after', dx: number): FolderProjection | null {
+  const rows = folderRows(state);
+  const self = rows.find((r) => r.id === id);
+  if (!self) return null;
+  const moving = descendantFolderIds(state, id);
+  moving.add(id);
+  const list = rows.filter((r) => !moving.has(r.id));
+  const ti = list.findIndex((r) => r.id === targetId);
+  if (ti < 0) return null;
+  const prev = position === 'before' ? list[ti - 1] : list[ti];
+  const next = position === 'before' ? list[ti] : list[ti + 1];
+  const max = prev ? prev.depth + 1 : 0;
+  const min = next ? next.depth : 0;
+  const depth = Math.max(min, Math.min(max, self.depth + Math.round(dx / FOLDER_INDENT)));
+  if (!prev) return { parentId: null, index: 0, depth: 0 };
+  if (depth === prev.depth + 1) return { parentId: prev.id, index: 0, depth };
+  // Climb from the row above to its ancestor at the projected depth; the folder goes right after that ancestor.
+  let anchor: TreeRow = prev;
+  while (anchor.depth > depth) anchor = rows.find((r) => r.id === anchor.parentId)!;
+  const siblings = childFolders(state, anchor.parentId).filter((f) => f.id !== id);
+  return { parentId: anchor.parentId, index: siblings.findIndex((f) => f.id === anchor.id) + 1, depth };
+}
+
+function resolveFolder(id: Id, over: DropData, position: DropPosition, state: LibraryState, dx?: number): DropAction {
   const folder = state.folders[id];
   if (!folder) return null;
   if (over.type === 'folderRoot') {
@@ -35,6 +97,16 @@ function resolveFolder(id: Id, over: DropData, position: DropPosition, state: Li
   const target = state.folders[over.id];
   if (!target) return null;
   if (over.id === id) return null;
+  if (position !== 'inside' && dx !== undefined) {
+    const p = projectFolder(state, id, target.id, position, dx);
+    if (p) {
+      const cur = childFolders(state, folder.parentId).findIndex((f) => f.id === id);
+      if (p.parentId === folder.parentId && p.index === cur) return null; // dropped where it already is
+      const parent = p.parentId ? state.folders[p.parentId] : null;
+      const label = parent && parent.id !== folder.parentId ? t('opNestFolder', 'Move folder into $1', [parent.name]) : t('opMoveFolder', 'Move folder');
+      return { kind: 'apply', label, fn: (s) => moveFolder(s, id, p.parentId, p.index), reorders: false };
+    }
+  }
   const parentId = position === 'inside' ? target.id : target.parentId;
   if (parentId && descendantFolderIds(state, id).has(parentId)) {
     return { kind: 'refuse', message: t('errFolderCycle', "A folder can't go inside itself or one of its subfolders.") };

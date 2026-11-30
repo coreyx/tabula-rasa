@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupsInFolder, childFolders } from '../../core/model';
-import { resolveDrop, type DropAction } from '../dnd/resolve';
+import { folderRows, projectFolder, resolveDrop, FOLDER_INDENT, type DropAction } from '../dnd/resolve';
+import { setFolderCollapsed } from '../../core/ops';
 import { sampleState } from './fixture';
 
 const s = sampleState();
@@ -29,6 +30,57 @@ describe('resolveDrop: folders', () => {
   it('moves a subfolder to the top level on the root zone', () => {
     const next = apply(resolveDrop({ type: 'folder', id: 'sub' }, { type: 'folderRoot' }, 'inside', s));
     expect(next.folders.sub.parentId).toBeNull();
+  });
+});
+
+describe('folder depth projection', () => {
+  // Tree: Work (depth 0) > Sub (depth 1), Home (depth 0).
+  const I = FOLDER_INDENT;
+  const drop = (id: string, target: string, position: 'before' | 'after', dx: number, state = s) =>
+    resolveDrop({ type: 'folder', id }, { type: 'folder', id: target }, position, state, undefined, dx);
+
+  it('lists the visible tree in order with depths', () => {
+    expect(folderRows(s)).toEqual([
+      { id: 'work', parentId: null, depth: 0 },
+      { id: 'sub', parentId: 'work', depth: 1 },
+      { id: 'home', parentId: null, depth: 0 },
+    ]);
+  });
+  it('nests one level deeper for each indent moved right', () => {
+    expect(projectFolder(s, 'home', 'sub', 'after', I)).toEqual({ parentId: 'work', index: 1, depth: 1 });
+    expect(projectFolder(s, 'home', 'sub', 'after', 2 * I)).toEqual({ parentId: 'sub', index: 0, depth: 2 });
+    const next = apply(drop('home', 'sub', 'after', 2 * I));
+    expect(next.folders.home.parentId).toBe('sub');
+  });
+  it('un-nests when moved left', () => {
+    const next = apply(drop('sub', 'home', 'after', -I));
+    expect(next.folders.sub.parentId).toBeNull();
+    expect(childFolders(next, null).map((f) => f.id)).toEqual(['work', 'home', 'sub']);
+  });
+  it('clamps depth to what the gap allows', () => {
+    // Nothing above the first row, so it can only be top level however far right it moves.
+    expect(projectFolder(s, 'home', 'work', 'before', 10 * I)).toEqual({ parentId: null, index: 0, depth: 0 });
+    // Right after an expanded Work, the row below is Sub at depth 1, so Home can't go shallower than 1.
+    expect(projectFolder(s, 'home', 'work', 'after', -5 * I)).toEqual({ parentId: 'work', index: 0, depth: 1 });
+    // Half an indent rounds to the nearer level.
+    expect(projectFolder(s, 'home', 'sub', 'after', I / 2 - 1)?.depth).toBe(0);
+    expect(projectFolder(s, 'home', 'sub', 'after', I / 2 + 1)?.depth).toBe(1);
+  });
+  it('treats the drop as a no-op when the folder would land where it is', () => {
+    expect(drop('home', 'sub', 'after', 0)).toBeNull();
+  });
+  it('nests into a collapsed folder from the row below it', () => {
+    const collapsed = setFolderCollapsed(s, 'work', true);
+    expect(folderRows(collapsed).map((r) => r.id)).toEqual(['work', 'home']);
+    expect(projectFolder(collapsed, 'home', 'work', 'after', I)).toEqual({ parentId: 'work', index: 0, depth: 1 });
+  });
+  it('still refuses to move a folder under its own subfolder', () => {
+    expect(projectFolder(s, 'work', 'sub', 'after', I)).toBeNull();
+    expect(drop('work', 'sub', 'after', I)?.kind).toBe('refuse');
+  });
+  it('does not switch the group sort, since only folders move', () => {
+    const a = drop('sub', 'home', 'after', -I);
+    expect(a?.kind === 'apply' && a.reorders).toBe(false);
   });
 });
 

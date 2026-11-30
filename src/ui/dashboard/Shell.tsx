@@ -8,7 +8,7 @@ import type { Store } from '../../core/store';
 import { MenuProvider } from '../components/Menu';
 import { ToastProvider, useToast } from '../components/Toast';
 import { DndProvider } from '../dnd/DndProvider';
-import { resolveDrop } from '../dnd/resolve';
+import { projectFolder, resolveDrop } from '../dnd/resolve';
 import type { DragData, DropTarget } from '../dnd/types';
 import { useApplyAppearance, useDebounced, useLatest, useLibrary, useSettings } from '../hooks';
 import { plural, t } from '../i18n';
@@ -120,7 +120,7 @@ function DropWiring({ children }: { children: ReactNode }) {
   const onDrop = useCallback(
     async (active: DragData, target: DropTarget) => {
       const l = libRef.current;
-      const action = resolveDrop(active, target.data, target.position, l.store.getState());
+      const action = resolveDrop(active, target.data, target.position, l.store.getState(), undefined, target.dx);
       if (!action) return;
       if (action.kind === 'refuse') return toast(action.message, { kind: 'error' });
       if (action.kind === 'live') {
@@ -143,8 +143,15 @@ function DropWiring({ children }: { children: ReactNode }) {
     },
     [libRef, toast, actions],
   );
+  const projectDepth = useCallback(
+    (active: DragData, target: DropTarget) => {
+      if (active.type !== 'folder' || target.data.type !== 'folder' || target.position === 'inside' || target.dx === undefined) return null;
+      return projectFolder(libRef.current.store.getState(), active.id, target.data.id, target.position, target.dx)?.depth ?? null;
+    },
+    [libRef],
+  );
   return (
-    <DndProvider onDrop={(a, tgt) => void onDrop(a, tgt)} renderOverlay={(a) => <DragPreview active={a} />}>
+    <DndProvider onDrop={(a, tgt) => void onDrop(a, tgt)} renderOverlay={(a) => <DragPreview active={a} />} projectDepth={projectDepth}>
       {children}
     </DndProvider>
   );

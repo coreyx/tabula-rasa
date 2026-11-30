@@ -24,6 +24,8 @@ export type DropPosition = 'before' | 'after' | 'inside';
 export interface DropTarget {
   data: DropData;
   position: DropPosition;
+  /** Horizontal drag offset in pixels since the drag started; folders use it to project nesting depth. */
+  dx?: number;
 }
 
 export const dragKey = (d: DragData): string => {

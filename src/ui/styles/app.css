@@ -97,6 +97,8 @@ kbd { font: var(--fs-xs) var(--mono); padding: 1px 5px; border: 1px solid var(--
 .drop-before::before, .drop-after::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: var(--drop); border-radius: 2px; z-index: 2; pointer-events: none; }
 .drop-before::before { top: -2px; }
 .drop-after::after { bottom: -2px; }
+/* Folder drop line starts at the projected nesting depth, so the user sees where the folder will nest. */
+.tree-row.drop-before::before, .tree-row.drop-after::after { left: calc(26px + var(--drop-depth, var(--depth, 0)) * 14px); }
 .drop-inside { outline: 2px solid var(--drop); outline-offset: -2px; background: var(--drop-bg) !important; }
 .dragging { opacity: 0.4; }
 .drag-overlay { pointer-events: none; }
