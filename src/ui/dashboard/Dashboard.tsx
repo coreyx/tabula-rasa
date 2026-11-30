@@ -215,7 +215,7 @@ function Toolbar({
               value={lib.query}
               onChange={(e) => lib.setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') (lib.setQuery(''), e.currentTarget.blur());
+                if (e.key === 'Escape') { lib.setQuery(''); e.currentTarget.blur(); }
               }}
               placeholder={t('searchPh', 'Search tabs…  /')}
               aria-label={t('search', 'Search')}

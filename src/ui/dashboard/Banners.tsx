@@ -23,7 +23,6 @@ export function Banners() {
 }
 
 function CrashBanner() {
-  const lib = useLib();
   const actions = useActions();
   const toast = useToast();
   const [rec, setRec] = useState<CrashRecovery | null>(null);

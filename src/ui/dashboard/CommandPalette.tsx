@@ -64,9 +64,9 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
         aria-activedescendant={rows[active] ? 'pal-' + rows[active].key : undefined}
         onChange={(e) => (setQ(e.target.value), setActive(0))}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') (e.preventDefault(), setActive((a) => Math.min(rows.length - 1, a + 1)));
-          else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((a) => Math.max(0, a - 1)));
-          else if (e.key === 'Enter') (e.preventDefault(), choose(rows[active]));
+          if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(rows.length - 1, a + 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
+          else if (e.key === 'Enter') { e.preventDefault(); choose(rows[active]); }
         }}
       />
       <ul className="picker-list" id="palette-list" role="listbox">

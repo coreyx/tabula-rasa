@@ -71,7 +71,7 @@ export class FakeStorageArea {
   }
 }
 
-export interface FakeTab extends chrome.tabs.Tab {}
+export type FakeTab = chrome.tabs.Tab;
 
 interface FakeDownload {
   id: number;
@@ -416,7 +416,7 @@ export function createChromeFake() {
         let grew = true;
         while (grew) {
           grew = false;
-          for (const b of bookmarks) if (b.parentId && doomed.has(b.parentId) && !doomed.has(b.id)) (doomed.add(b.id), (grew = true));
+          for (const b of bookmarks) if (b.parentId && doomed.has(b.parentId) && !doomed.has(b.id)) { doomed.add(b.id); grew = true; }
         }
         for (let i = bookmarks.length - 1; i >= 0; i--) if (doomed.has(bookmarks[i].id)) bookmarks.splice(i, 1);
       },
@@ -443,7 +443,7 @@ export function createChromeFake() {
       },
       async erase(q: { id?: number }) {
         const out: number[] = [];
-        for (const d of api._downloads as FakeDownload[]) if (q.id === undefined || d.id === q.id) (d.erased = true, out.push(d.id));
+        for (const d of api._downloads as FakeDownload[]) if (q.id === undefined || d.id === q.id) { d.erased = true; out.push(d.id); }
         return out;
       },
     },

@@ -19,11 +19,14 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
       - name: Translations up to date
         run: npm run i18n:check
 
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests with coverage
+        run: npm run coverage
 
       - name: Build
         run: npm run build

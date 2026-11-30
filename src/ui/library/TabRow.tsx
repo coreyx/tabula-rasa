@@ -75,13 +75,13 @@ export const TabRow = memo(function TabRow({ tab, group }: Props) {
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
-    if (e.key === 'Enter') (e.preventDefault(), void actions.openTab(tab.id, e));
-    else if (e.key === 'F2') (e.preventDefault(), lib.setEditing({ kind: 'tab', id: tab.id }));
-    else if (e.key === 'Delete' || e.key === 'Backspace') (e.preventDefault(), void actions.deleteTabs(ids));
-    else if (e.key === 'x' || e.key === ' ') (e.preventDefault(), select(e.shiftKey));
-    else if (e.key === 'm') (e.preventDefault(), picker.pickTabsDestination(ids));
-    else if (e.key === 's') (e.preventDefault(), void actions.toggleTabStar(ids));
-    else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) (e.preventDefault(), menu.open(items(), e.currentTarget as HTMLElement, title));
+    if (e.key === 'Enter') { e.preventDefault(); void actions.openTab(tab.id, e); }
+    else if (e.key === 'F2') { e.preventDefault(); lib.setEditing({ kind: 'tab', id: tab.id }); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); void actions.deleteTabs(ids); }
+    else if (e.key === 'x' || e.key === ' ') { e.preventDefault(); select(e.shiftKey); }
+    else if (e.key === 'm') { e.preventDefault(); picker.pickTabsDestination(ids); }
+    else if (e.key === 's') { e.preventDefault(); void actions.toggleTabStar(ids); }
+    else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); menu.open(items(), e.currentTarget as HTMLElement, title); }
   };
 
   const cls = ['tab-row', selected && 'selected', dnd.isDragging && 'dragging', dnd.indicator && 'drop-' + dnd.indicator].filter(Boolean).join(' ');

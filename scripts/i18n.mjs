@@ -30,7 +30,7 @@ const add = (key, raw) => {
 for (const p of walk(join(root, 'src'))) {
   const src = readFileSync(p, 'utf8');
   for (const m of src.matchAll(re)) add(m[1], m[2]);
-  for (const m of src.matchAll(reP)) (add(m[1], m[2]), add(m[3], m[4]));
+  for (const m of src.matchAll(reP)) { add(m[1], m[2]); add(m[3], m[4]); }
 }
 const current = JSON.parse(readFileSync(file, 'utf8'));
 const next = {};

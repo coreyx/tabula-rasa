@@ -100,7 +100,7 @@ export function Sidebar() {
           onChange={(e) => setFilter(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') setFilter('');
-            if (e.key === 'ArrowDown') (e.preventDefault(), treeRef.current?.querySelector<HTMLElement>('[role="treeitem"]')?.focus());
+            if (e.key === 'ArrowDown') { e.preventDefault(); treeRef.current?.querySelector<HTMLElement>('[role="treeitem"]')?.focus(); }
           }}
         />
       </div>
@@ -111,8 +111,8 @@ export function Sidebar() {
         aria-label={t('folders', 'Folders')}
         onKeyDown={(e) => {
           if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-          if (e.key === 'ArrowDown' && !e.altKey) (e.preventDefault(), focusRow(1));
-          if (e.key === 'ArrowUp' && !e.altKey) (e.preventDefault(), focusRow(-1));
+          if (e.key === 'ArrowDown' && !e.altKey) { e.preventDefault(); focusRow(1); }
+          if (e.key === 'ArrowUp' && !e.altKey) { e.preventDefault(); focusRow(-1); }
         }}
       >
         <SpecialRow kind="all" label={t('allGroups', 'All groups')} count={totals.groups} tabs={totals.tabs} />
@@ -151,7 +151,7 @@ function SpecialRow({ kind, label, count, tabs }: { kind: 'all' | 'unfiled' | 's
         lib.setQuery('');
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), lib.setFolder(kind), lib.setQuery(''));
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lib.setFolder(kind); lib.setQuery(''); }
       }}
       title={t('countTitle', '$1 groups, $2 tabs', [count, tabs])}
     >

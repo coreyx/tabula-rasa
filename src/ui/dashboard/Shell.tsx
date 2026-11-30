@@ -156,7 +156,7 @@ function DragPreview({ active }: { active: DragData }) {
       {(lib) => {
         if (!lib) return null;
         const s = lib.state;
-        let label = '';
+        let label: string;
         let extra = 0;
         if (active.type === 'folder') label = s.folders[active.id]?.name ?? '';
         else if (active.type === 'group') {

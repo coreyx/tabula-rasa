@@ -151,9 +151,9 @@ function Picker({ req, onClose }: { req: Request; onClose: () => void }) {
           setActive(0);
         }}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') (e.preventDefault(), setActive((a) => Math.min(options.length - 1, a + 1)));
-          else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((a) => Math.max(0, a - 1)));
-          else if (e.key === 'Enter') (e.preventDefault(), void choose(options[active]));
+          if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(options.length - 1, a + 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
+          else if (e.key === 'Enter') { e.preventDefault(); void choose(options[active]); }
         }}
       />
       <ul className="picker-list" id="picker-list" role="listbox">

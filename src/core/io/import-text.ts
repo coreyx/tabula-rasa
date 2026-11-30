@@ -1,7 +1,7 @@
 /** Line-based importers: pipe text and plain URL lists. */
 import { cleanText, makeTab, tempIds, type ImportedGroup, type ImportResult } from './types';
 
-const lines = (input: string) => input.replace(/^﻿/, '').split(/\r\n|\r|\n/);
+const lines = (input: string) => input.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
 
 /** Splits a pipe-text line on the FIRST " | " only, so titles may contain " | ". Bare URLs are accepted. */
 export function splitPipeLine(line: string): { url: string; title: string } {

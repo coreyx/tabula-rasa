@@ -24,7 +24,7 @@ export function filterClosed(entries: ClosedEntry[], range: ClosedRange, query: 
   let from = -Infinity;
   let to = Infinity;
   if (range === 'today') from = today;
-  else if (range === 'yesterday') (from = startOfDay(now, -1), (to = today));
+  else if (range === 'yesterday') { from = startOfDay(now, -1); to = today; }
   else if (range === '7') from = startOfDay(now, -6);
   else if (range === '30') from = startOfDay(now, -29);
   const words = foldText(query).split(/\s+/).filter(Boolean);

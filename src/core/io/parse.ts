@@ -24,7 +24,7 @@ function tryJson(input: string): { ok: true; value: unknown } | { ok: false } {
   }
 }
 
-const strip = (s: string) => s.replace(/^﻿/, '');
+const strip = (s: string) => s.replace(/^\uFEFF/, '');
 
 function detectJson(json: unknown): ImportFormat | null {
   if (isTabulaRasa(json)) return 'tabula-rasa';

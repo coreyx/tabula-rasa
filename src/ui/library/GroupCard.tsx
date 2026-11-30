@@ -113,17 +113,17 @@ export const GroupCard = memo(function GroupCard({ group, tabs, narrowed, showFo
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
     const k = e.key;
-    if (k === 'Enter') (e.preventDefault(), void actions.restoreGroups(ids));
-    else if (k === 'F2') (e.preventDefault(), lib.setEditing({ kind: 'group', id: group.id }));
-    else if (k === 'n') (e.preventDefault(), lib.setEditing({ kind: 'note', id: group.id }));
-    else if (k === 'Delete' || k === 'Backspace') (e.preventDefault(), void actions.deleteGroups(ids));
-    else if (k === 'x' || k === ' ') (e.preventDefault(), select(e.shiftKey));
-    else if (k === 's') (e.preventDefault(), void actions.toggleStar(ids));
-    else if (k === 'l') (e.preventDefault(), void actions.toggleLock(ids));
-    else if (k === 'm') (e.preventDefault(), picker.pickGroupsDestination(ids));
-    else if (k === 'ArrowLeft' && !collapsed) (e.preventDefault(), void actions.toggleCollapsed(group.id));
-    else if (k === 'ArrowRight' && collapsed) (e.preventDefault(), void actions.toggleCollapsed(group.id));
-    else if (k === 'ContextMenu' || (e.shiftKey && k === 'F10')) (e.preventDefault(), menu.open(items(), e.currentTarget as HTMLElement, title));
+    if (k === 'Enter') { e.preventDefault(); void actions.restoreGroups(ids); }
+    else if (k === 'F2') { e.preventDefault(); lib.setEditing({ kind: 'group', id: group.id }); }
+    else if (k === 'n') { e.preventDefault(); lib.setEditing({ kind: 'note', id: group.id }); }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); void actions.deleteGroups(ids); }
+    else if (k === 'x' || k === ' ') { e.preventDefault(); select(e.shiftKey); }
+    else if (k === 's') { e.preventDefault(); void actions.toggleStar(ids); }
+    else if (k === 'l') { e.preventDefault(); void actions.toggleLock(ids); }
+    else if (k === 'm') { e.preventDefault(); picker.pickGroupsDestination(ids); }
+    else if (k === 'ArrowLeft' && !collapsed) { e.preventDefault(); void actions.toggleCollapsed(group.id); }
+    else if (k === 'ArrowRight' && collapsed) { e.preventDefault(); void actions.toggleCollapsed(group.id); }
+    else if (k === 'ContextMenu' || (e.shiftKey && k === 'F10')) { e.preventDefault(); menu.open(items(), e.currentTarget as HTMLElement, title); }
   };
 
   const tagChips = group.tagIds.map((id) => lib.state.tags[id]).filter(Boolean);

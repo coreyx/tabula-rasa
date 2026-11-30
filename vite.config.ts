@@ -42,6 +42,16 @@ export default defineConfig({
       include: ['src/core/**', 'src/background/**', 'src/ui/**'],
       exclude: ['**/*.test.*'],
       reporter: ['text-summary', 'text'],
+      // The build fails if coverage drops below these. Core logic and the service worker carry the
+      // stricter bar because data loss lives there; the UI is held to the general target.
+      thresholds: {
+        lines: 70,
+        statements: 70,
+        branches: 60,
+        functions: 60,
+        'src/core/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
+        'src/background/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
+      },
     },
   },
 });

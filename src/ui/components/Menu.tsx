@@ -127,16 +127,16 @@ function MenuPopup({ items, anchor, label, onClose, level = 0 }: { items: MenuIt
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.key === 'ArrowDown') (e.preventDefault(), move(1));
-          else if (e.key === 'ArrowUp') (e.preventDefault(), move(-1));
-          else if (e.key === 'Home') (e.preventDefault(), setActive(enabled[0] ?? -1));
-          else if (e.key === 'End') (e.preventDefault(), setActive(enabled.at(-1) ?? -1));
-          else if (e.key === 'Escape' || (e.key === 'ArrowLeft' && level > 0)) (e.preventDefault(), onClose());
+          if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+          else if (e.key === 'Home') { e.preventDefault(); setActive(enabled[0] ?? -1); }
+          else if (e.key === 'End') { e.preventDefault(); setActive(enabled.at(-1) ?? -1); }
+          else if (e.key === 'Escape' || (e.key === 'ArrowLeft' && level > 0)) { e.preventDefault(); onClose(); }
           else if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') && active >= 0) {
             e.preventDefault();
             const el = ref.current?.querySelector(`[data-index="${active}"]`) as HTMLElement | null;
             if (e.key !== 'ArrowRight' || (items[active] as { submenu?: unknown }).submenu) choose(active, el);
-          } else if (e.key === 'Tab') (e.preventDefault(), onClose());
+          } else if (e.key === 'Tab') { e.preventDefault(); onClose(); }
           else if (e.key.length === 1) {
             const k = e.key.toLowerCase();
             const i = items.findIndex((it, idx) => it !== 'separator' && !it.disabled && idx > active && it.label.toLowerCase().startsWith(k));

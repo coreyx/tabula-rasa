@@ -74,7 +74,7 @@ export function primeTabCache(): Promise<void> {
         changed = true;
       }
     }
-    for (const k of Object.keys(c)) if (!open.has(k)) (delete c[k], (changed = true));
+    for (const k of Object.keys(c)) if (!open.has(k)) { delete c[k]; changed = true; }
     if (changed) await chrome.storage.session.set({ [TAB_CACHE_KEY]: c });
   });
 }

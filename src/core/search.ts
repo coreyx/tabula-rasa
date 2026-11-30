@@ -21,6 +21,8 @@ import { type Group, type Id, type LibraryState, type SavedTab } from './model';
 
 // ---------------- Folding ----------------
 
+// Plain ASCII needs no accent folding; the range starts at NUL on purpose.
+// eslint-disable-next-line no-control-regex
 const ASCII = /^[\x00-\x7f]*$/;
 const MARKS = /\p{Mn}/gu;
 

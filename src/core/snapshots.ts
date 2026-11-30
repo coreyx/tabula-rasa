@@ -144,8 +144,8 @@ export function pruneSnapshots(limit: number, storage: chrome.storage.StorageAre
     if (excess <= 0) return [];
     const oldestFirst = [...index].reverse();
     const doomed: number[] = [];
-    for (const m of oldestFirst) if (excess > 0 && m.reason === 'auto') (doomed.push(m.ts), excess--);
-    for (const m of oldestFirst) if (excess > 0 && m.reason !== 'auto' && !doomed.includes(m.ts)) (doomed.push(m.ts), excess--);
+    for (const m of oldestFirst) if (excess > 0 && m.reason === 'auto') { doomed.push(m.ts); excess--; }
+    for (const m of oldestFirst) if (excess > 0 && m.reason !== 'auto' && !doomed.includes(m.ts)) { doomed.push(m.ts); excess--; }
     const gone = new Set(doomed);
     await storage.set({ [SNAPSHOT_INDEX_KEY]: index.filter((m) => !gone.has(m.ts)) });
     await storage.remove(doomed.map(snapshotKey));
