@@ -9,6 +9,7 @@ import { useLibrary, useSettings } from '../hooks';
 import { plural, t } from '../i18n';
 import { Favicon } from '../library/Favicon';
 import '../styles/views.css';
+import { Button, IconButton } from '../components/Button';
 
 export type PopupSaveMode = 'tab' | 'selected' | 'all' | 'all-except' | 'left' | 'right' | 'group' | 'window' | 'all-windows';
 
@@ -81,12 +82,12 @@ function PopupHeader() {
     <header className="pp-head">
       <span className="pp-logo">{t('ppName', 'Tabula Rasa')}</span>
       <span className="pp-head-btns">
-        <button type="button" className="icon-btn" onClick={openSidePanel} aria-label={t('ppSidePanel', 'Open side panel')} title={t('ppSidePanel', 'Open side panel')}>
+        <IconButton onClick={openSidePanel} aria-label={t('ppSidePanel', 'Open side panel')} title={t('ppSidePanel', 'Open side panel')}>
           <Icon name="panel" />
-        </button>
-        <button type="button" className="icon-btn" onClick={() => void openDashboard()} aria-label={t('ppDashboard', 'Open dashboard')} title={t('ppDashboard', 'Open dashboard')}>
+        </IconButton>
+        <IconButton onClick={() => void openDashboard()} aria-label={t('ppDashboard', 'Open dashboard')} title={t('ppDashboard', 'Open dashboard')}>
           <Icon name="external" />
-        </button>
+        </IconButton>
       </span>
     </header>
   );
@@ -133,27 +134,27 @@ function SaveActions() {
       <h2 id="pp-save-h" className="vh">
         {t('ppSaveHead', 'Save tabs')}
       </h2>
-      <button type="button" className="btn btn-primary pp-main" disabled={busy} onClick={() => void save('all')}>
+      <Button variant="primary" className="pp-main" disabled={busy} onClick={() => void save('all')}>
         <Icon name="save" /> {t('ppSaveAll', 'Save all tabs')}
-      </button>
+      </Button>
       <div className="pp-grid">
-        <button type="button" className="btn" disabled={busy} onClick={() => void save('tab')}>
+        <Button disabled={busy} onClick={() => void save('tab')}>
           {t('ppSaveTab', 'This tab')}
-        </button>
-        <button type="button" className="btn" disabled={busy} onClick={() => void save('window')}>
+        </Button>
+        <Button disabled={busy} onClick={() => void save('window')}>
           {t('ppSaveWindow', 'This window')}
-        </button>
-        <button type="button" className="btn" disabled={busy} onClick={() => void save('all-windows')}>
+        </Button>
+        <Button disabled={busy} onClick={() => void save('all-windows')}>
           {t('ppSaveAllWindows', 'All windows')}
-        </button>
+        </Button>
       </div>
       <details className="pp-more">
         <summary>{t('ppMore', 'More ways to save')}</summary>
         <div className="pp-grid">
           {more.map((m) => (
-            <button key={m.mode} type="button" className="btn btn-sm" disabled={busy} onClick={() => void save(m.mode)}>
+            <Button key={m.mode} size="sm" disabled={busy} onClick={() => void save(m.mode)}>
               {m.label}
-            </button>
+            </Button>
           ))}
         </div>
       </details>

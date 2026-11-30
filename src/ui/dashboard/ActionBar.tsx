@@ -6,6 +6,7 @@ import { plural, t } from '../i18n';
 import { useActions } from '../library/actions';
 import { emptySelection, useLib } from '../library/context';
 import { useMovePicker } from '../library/MovePicker';
+import { Button, IconButton } from '../components/Button';
 
 export function ActionBar() {
   const lib = useLib();
@@ -58,35 +59,35 @@ export function ActionBar() {
   return (
     <div className="action-bar" role="toolbar" aria-label={t('bulkActions', 'Actions for selection')}>
       <strong aria-live="polite">{label}</strong>
-      <button type="button" className="btn small" onClick={selectAll}>
+      <Button size="sm" onClick={selectAll}>
         {t('selectAllVisible', 'Select all')}
-      </button>
+      </Button>
       <span className="spacer" />
-      <button type="button" className="btn primary small" onClick={() => void (isGroups ? actions.restoreGroups(groups) : actions.restoreTabIds(tabIds))}>
+      <Button variant="primary" size="sm" onClick={() => void (isGroups ? actions.restoreGroups(groups) : actions.restoreTabIds(tabIds))}>
         <Icon name="restore" size={14} /> {isGroups ? t('restore', 'Restore') : t('open', 'Open')}
-      </button>
-      <button type="button" className="btn small" onClick={() => (isGroups ? picker.pickGroupsDestination(groups) : picker.pickTabsDestination(tabIds))}>
+      </Button>
+      <Button size="sm" onClick={() => (isGroups ? picker.pickGroupsDestination(groups) : picker.pickTabsDestination(tabIds))}>
         <Icon name="move" size={14} /> {t('moveTo', 'Move to…')}
-      </button>
+      </Button>
       {isGroups && groups.length > 1 && (
-        <button type="button" className="btn small" onClick={() => void actions.mergeGroups(groups[0], groups.slice(1)).then(() => lib.setSelection(emptySelection()))}>
+        <Button size="sm" onClick={() => void actions.mergeGroups(groups[0], groups.slice(1)).then(() => lib.setSelection(emptySelection()))}>
           <Icon name="merge" size={14} /> {t('merge', 'Merge')}
-        </button>
+        </Button>
       )}
       {!isGroups && (
-        <button type="button" className="btn small" onClick={() => void actions.tabsToNewGroup(tabIds, lib.folder === 'all' || lib.folder === 'unfiled' || lib.folder === 'starred' ? null : lib.folder)}>
+        <Button size="sm" onClick={() => void actions.tabsToNewGroup(tabIds, lib.folder === 'all' || lib.folder === 'unfiled' || lib.folder === 'starred' ? null : lib.folder)}>
           <Icon name="plus" size={14} /> {t('newGroupFromTabs', 'Move to a new group')}
-        </button>
+        </Button>
       )}
-      <button type="button" className="btn small" onClick={(e) => menu.open(more(), e.currentTarget, label)}>
+      <Button size="sm" onClick={(e) => menu.open(more(), e.currentTarget, label)}>
         <Icon name="more" size={14} /> {t('more', 'More')}
-      </button>
-      <button type="button" className="btn danger small" onClick={() => void (isGroups ? actions.deleteGroups(groups) : actions.deleteTabs(tabIds))}>
+      </Button>
+      <Button variant="danger-quiet" size="sm" onClick={() => void (isGroups ? actions.deleteGroups(groups) : actions.deleteTabs(tabIds))}>
         <Icon name="trash" size={14} /> {t('delete', 'Delete')}
-      </button>
-      <button type="button" className="icon-btn" aria-label={t('clearSelection', 'Clear selection')} onClick={() => lib.setSelection(emptySelection())}>
+      </Button>
+      <IconButton aria-label={t('clearSelection', 'Clear selection')} onClick={() => lib.setSelection(emptySelection())}>
         <Icon name="x" />
-      </button>
+      </IconButton>
     </div>
   );
 }

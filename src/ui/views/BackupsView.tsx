@@ -35,6 +35,8 @@ import { useActions } from '../library/actions';
 import { useLib } from '../library/context';
 import { ago, downloadText, fileStamp, formatBytes, formatDateTime, hasPermission, onLocalKeys, requestPermission } from './util';
 import '../styles/views.css';
+import { Checkbox } from '../components/Checkbox';
+import { Button, buttonClass, IconButton } from '../components/Button';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -270,7 +272,7 @@ export function BackupsView() {
           </h1>
           <p className="v-sub">{t('bkSub', 'Tabula Rasa keeps copies of your saved tabs on this computer. Restoring a snapshot can be undone.')}</p>
         </div>
-        <a className="btn" href="#/import">
+        <a className={buttonClass()} href="#/import">
           <Icon name="download" /> {t('bkExportLink', 'Export or import')}
         </a>
       </header>
@@ -286,12 +288,12 @@ export function BackupsView() {
             {t('bkCrashBody', '$1 tabs from $2 windows weren’t reopened.', [crash.windows.reduce((n, w) => n + w.tabs.length, 0), crash.windows.length])}
           </p>
           <div className="v-actions">
-            <button type="button" className="btn btn-primary" onClick={() => void recoverCrash(crash)}>
+            <Button variant="primary" onClick={() => void recoverCrash(crash)}>
               {t('bkCrashSave', 'Save them as groups')}
-            </button>
-            <button type="button" className="btn" onClick={() => void dismissCrash()}>
+            </Button>
+            <Button onClick={() => void dismissCrash()}>
               {t('bkCrashDismiss', 'Dismiss')}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -303,9 +305,9 @@ export function BackupsView() {
             {plural(offer.length, 'bkSyncOfferOne', '1 group can be restored.', 'bkSyncOfferMany', '$1 groups can be restored.')}
           </p>
           <div className="v-actions">
-            <button type="button" className="btn btn-primary" onClick={() => void restoreFromSync(offer)}>
+            <Button variant="primary" onClick={() => void restoreFromSync(offer)}>
               {t('bkSyncRestore', 'Restore from sync')}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -323,9 +325,9 @@ export function BackupsView() {
           <h2 id="bk-snaps" className="v-card-title">
             {t('bkSnapshots', 'Snapshots')}
           </h2>
-          <button type="button" className="btn btn-sm" disabled={busy === 'snap'} onClick={() => void snapshotNow()}>
+          <Button size="sm" disabled={busy === 'snap'} onClick={() => void snapshotNow()}>
             <Icon name="backup" /> {t('bkSnapNow', 'Take a snapshot now')}
-          </button>
+          </Button>
         </div>
         <p className="v-sub">
           {t('bkSnapExplain', 'Taken automatically at most every 5 minutes while you make changes, and before updates, imports and deleting everything. Keeping the newest $1.', [
@@ -363,33 +365,33 @@ export function BackupsView() {
                       {plural(m.tabs, 'bkTabOne', '1 tab', 'bkTabMany', '$1 tabs')}
                     </td>
                     <td className="v-cell-actions">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-primary"
+                      <Button
+                       
+                        size="sm" variant="primary"
                         disabled={busy === 'restore:' + m.ts}
                         onClick={() => void restore(m)}
                         aria-label={t('bkRestoreFrom', 'Restore snapshot from $1', [when])}
                       >
                         {t('bkRestore', 'Restore')}
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn"
+                      </Button>
+                      <IconButton
+                       
+                       
                         onClick={() => void download(m)}
                         aria-label={t('bkDownloadFrom', 'Download snapshot from $1', [when])}
                         title={t('bkDownload', 'Download')}
                       >
                         <Icon name="download" />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn danger"
+                      </IconButton>
+                      <IconButton
+                       
+                        danger
                         onClick={() => void remove(m)}
                         aria-label={t('bkDeleteFrom', 'Delete snapshot from $1', [when])}
                         title={t('bkDelete', 'Delete')}
                       >
                         <Icon name="trash" />
-                      </button>
+                      </IconButton>
                     </td>
                   </tr>
                 );
@@ -404,7 +406,7 @@ export function BackupsView() {
           {t('bkSync', 'Sync safety net')}
         </h2>
         <label className="v-switch">
-          <input type="checkbox" checked={settings.syncSafetyNet} onChange={(e) => setSettings({ syncSafetyNet: e.target.checked })} />
+          <Checkbox checked={settings.syncSafetyNet} onCheckedChange={(v) => setSettings({ syncSafetyNet: v })} />
           <span>{t('bkSyncToggle', 'Keep a copy of my most recent groups in the browser’s sync storage')}</span>
         </label>
         <p className="v-sub">
@@ -427,7 +429,7 @@ export function BackupsView() {
           {t('bkBookmarks', 'Bookmark mirror')}
         </h2>
         <label className="v-switch">
-          <input type="checkbox" checked={settings.bookmarkMirror} onChange={(e) => void toggleBookmarks(e.target.checked)} />
+          <Checkbox checked={settings.bookmarkMirror} onCheckedChange={(v) => void toggleBookmarks(v)} />
           <span>{t('bkBmToggle', 'Mirror my saved groups into a “Tabula Rasa” bookmarks folder')}</span>
         </label>
         <p className="v-sub">
@@ -436,9 +438,9 @@ export function BackupsView() {
         {settings.bookmarkMirror && (
           <div className="v-actions">
             {!perms.bookmarks && <span className="v-warn">{t('bkBmNoPerm', 'Permission is missing, so the folder isn’t being updated.')}</span>}
-            <button type="button" className="btn btn-sm" disabled={busy === 'bm'} onClick={() => void rebuildBookmarks()}>
+            <Button size="sm" disabled={busy === 'bm'} onClick={() => void rebuildBookmarks()}>
               {t('bkBmRebuild', 'Update the folder now')}
-            </button>
+            </Button>
           </div>
         )}
       </section>
@@ -469,9 +471,9 @@ export function BackupsView() {
               }}
             />
           </label>
-          <button type="button" className="btn" disabled={busy === 'file'} onClick={() => void backupNow()}>
+          <Button disabled={busy === 'file'} onClick={() => void backupNow()}>
             <Icon name="save" /> {t('bkBackupNow', 'Back up now')}
-          </button>
+          </Button>
         </div>
         <p className="v-sub">{t('bkFilesExplain', 'Files go to Downloads/$1. This asks for permission to save files.', [FILE_BACKUP_DIR])}</p>
         <p className="v-status">
@@ -487,7 +489,7 @@ export function BackupsView() {
           {t('bkCrash', 'Crash protection')}
         </h2>
         <label className="v-switch">
-          <input type="checkbox" checked={settings.crashProtection} onChange={(e) => setSettings({ crashProtection: e.target.checked })} />
+          <Checkbox checked={settings.crashProtection} onCheckedChange={(v) => setSettings({ crashProtection: v })} />
           <span>{t('bkCrashToggle', 'Remember my open tabs every 5 minutes and offer them back after a crash')}</span>
         </label>
       </section>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n';
+import { Button, IconButton } from './Button';
 
 export interface ToastOptions {
   /** Show an Undo button that calls this. */
@@ -53,32 +54,32 @@ function Toast({ item, onDone }: { item: ToastItem; onDone: () => void }) {
     >
       <span className="toast-msg">{item.message}</span>
       {item.onUndo && (
-        <button
-          type="button"
-          className="btn btn-sm btn-ghost-inverse"
+        <Button
+         
+          size="sm" variant="ghost-inverse"
           onClick={() => {
             item.onUndo!();
             onDone();
           }}
         >
           {t('undo', 'Undo')}
-        </button>
+        </Button>
       )}
       {item.action && (
-        <button
-          type="button"
-          className="btn btn-sm btn-ghost-inverse"
+        <Button
+         
+          size="sm" variant="ghost-inverse"
           onClick={() => {
             item.action!.run();
             onDone();
           }}
         >
           {item.action.label}
-        </button>
+        </Button>
       )}
-      <button type="button" className="icon-btn toast-close" aria-label={t('dismiss', 'Dismiss')} onClick={onDone}>
+      <IconButton className="toast-close" aria-label={t('dismiss', 'Dismiss')} onClick={onDone}>
         ×
-      </button>
+      </IconButton>
     </div>
   );
 }

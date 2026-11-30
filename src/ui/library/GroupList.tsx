@@ -8,6 +8,7 @@ import { useActions } from './actions';
 import { isSpecialView, useLib } from './context';
 import { GroupCard } from './GroupCard';
 import type { VisibleResult } from './visible';
+import { Button } from '../components/Button';
 
 export function GroupList({ visible }: { visible: VisibleResult }) {
   const lib = useLib();
@@ -27,9 +28,9 @@ export function GroupList({ visible }: { visible: VisibleResult }) {
       ))}
       {shown.count < visible.groups.length && (
         <div ref={shown.sentinel} className="load-more">
-          <button type="button" className="btn" onClick={shown.more}>
+          <Button onClick={shown.more}>
             {plural(visible.groups.length - shown.count, 'showMoreOne', 'Show $1 more group', 'showMore', 'Show $1 more groups')}
-          </button>
+          </Button>
         </div>
       )}
       {!visible.groups.length && (
@@ -37,25 +38,25 @@ export function GroupList({ visible }: { visible: VisibleResult }) {
           {searching ? (
             <>
               <p>{t('noResults', 'Nothing matches “$1”.', [lib.query.trim()])}</p>
-              <button type="button" className="btn" onClick={() => lib.setQuery('')}>
+              <Button onClick={() => lib.setQuery('')}>
                 {t('clearSearch', 'Clear search')}
-              </button>
+              </Button>
             </>
           ) : lib.tagFilter.length ? (
             <>
               <p>{t('noTagResults', 'No groups have these tags here.')}</p>
-              <button type="button" className="btn" onClick={() => lib.setTagFilter([])}>
+              <Button onClick={() => lib.setTagFilter([])}>
                 {t('clearTags', 'Clear tag filter')}
-              </button>
+              </Button>
             </>
           ) : (
             <>
               <p>{lib.folder === 'starred' ? t('noStarred', 'Star a group or tab to see it here.') : t('emptyFolder', 'No groups here yet.')}</p>
               <p className="muted">{t('emptyHint', 'Save your open tabs with the toolbar button, or drag groups in from another folder.')}</p>
               {lib.folder !== 'starred' && (
-                <button type="button" className="btn" onClick={() => void actions.createGroup(dropFolder)}>
+                <Button onClick={() => void actions.createGroup(dropFolder)}>
                   <Icon name="plus" /> {t('newEmptyGroup', 'New empty group')}
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -139,9 +140,9 @@ function Breadcrumb() {
           ))}
         </div>
       )}
-      <button type="button" className="btn ghost small" onClick={() => void actions.createFolder(lib.folder as Id)}>
+      <Button variant="ghost" size="sm" onClick={() => void actions.createFolder(lib.folder as Id)}>
         <Icon name="folderPlus" size={14} /> {t('newSubfolder', 'New subfolder')}
-      </button>
+      </Button>
     </div>
   );
 }

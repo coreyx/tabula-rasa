@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../i18n';
+import { Button, IconButton } from './Button';
 
 export function Dialog({
   title,
@@ -50,9 +51,9 @@ export function Dialog({
       >
         <header className="dialog-head">
           <h2 id={labelledBy ?? 'dialog-title'}>{title}</h2>
-          <button type="button" className="icon-btn dialog-x" aria-label={t('close', 'Close')} onClick={onClose}>
+          <IconButton className="dialog-x" aria-label={t('close', 'Close')} onClick={onClose}>
             ×
-          </button>
+          </IconButton>
         </header>
         <div className="dialog-body">{children}</div>
         {footer && <footer className="dialog-foot">{footer}</footer>}
@@ -82,12 +83,12 @@ export function ConfirmDialog({
       onClose={() => onResult(false)}
       footer={
         <>
-          <button type="button" className="btn" onClick={() => onResult(false)}>
+          <Button onClick={() => onResult(false)}>
             {t('cancel', 'Cancel')}
-          </button>
-          <button type="button" className={'btn ' + (danger ? 'btn-danger' : 'btn-primary')} onClick={() => onResult(true)}>
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={() => onResult(true)}>
             {confirmLabel}
-          </button>
+          </Button>
         </>
       }
     >

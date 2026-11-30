@@ -15,6 +15,7 @@ import { ActionBar } from './ActionBar';
 import { Banners } from './Banners';
 import { requestSave } from './commands';
 import { LibraryShell } from './Shell';
+import { Button, IconButton } from '../components/Button';
 
 export function SidePanel({ store }: { store: Store }) {
   return <LibraryShell store={store} surface="sidepanel">{(visible) => <SidePanelBody visible={visible} />}</LibraryShell>;
@@ -58,15 +59,15 @@ function SidePanelBody({ visible }: { visible: VisibleResult }) {
       <header className="toolbar">
         <span className="brand">TABULA RASA</span>
         <span className="spacer" />
-        <button type="button" className="icon-btn" disabled={!undo.canUndo} aria-label={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} title={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} onClick={() => void actions.undo()}>
+        <IconButton disabled={!undo.canUndo} aria-label={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} title={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} onClick={() => void actions.undo()}>
           <Icon name="undo" />
-        </button>
-        <button type="button" className="icon-btn" aria-label={t('openDashboard', 'Open the full dashboard')} title={t('openDashboard', 'Open the full dashboard')} onClick={openDashboard}>
+        </IconButton>
+        <IconButton aria-label={t('openDashboard', 'Open the full dashboard')} title={t('openDashboard', 'Open the full dashboard')} onClick={openDashboard}>
           <Icon name="external" />
-        </button>
-        <button type="button" className="btn primary small" onClick={(e) => menu.open(saveItems(), e.currentTarget, t('save', 'Save'))}>
+        </IconButton>
+        <Button variant="primary" size="sm" onClick={(e) => menu.open(saveItems(), e.currentTarget, t('save', 'Save'))}>
           <Icon name="save" size={14} /> {t('save', 'Save')}
-        </button>
+        </Button>
         <div className="search">
           <Icon name="search" />
           <input type="search" value={lib.query} onChange={(e) => lib.setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && lib.setQuery('')} placeholder={t('searchShort', 'Search tabs…')} aria-label={t('search', 'Search')} />
@@ -87,12 +88,12 @@ function SidePanelBody({ visible }: { visible: VisibleResult }) {
             </option>
           ))}
         </select>
-        <button type="button" className="icon-btn" aria-label={t('newFolder', 'New folder')} title={t('newFolder', 'New folder')} onClick={async () => {
+        <IconButton aria-label={t('newFolder', 'New folder')} title={t('newFolder', 'New folder')} onClick={async () => {
           const id = await actions.createFolder(isSpecialView(lib.folder) ? null : (lib.folder as Id), undefined, { edit: false });
           if (id) lib.setFolder(id);
         }}>
           <Icon name="folderPlus" />
-        </button>
+        </IconButton>
       </div>
       <main className="library" id="main" aria-label={t('savedGroups', 'Saved groups')}>
         <ActionBar />

@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { useActions } from './actions';
 import { useLib } from './context';
 import { useMovePicker } from './MovePicker';
+import { IconButton } from '../components/Button';
 
 export const FOLDER_COLORS = ['#2f5bff', '#12805c', '#d92d20', '#e8a400', '#8b5cf6', '#0e9aa7', '#f97316', '#db2777', '#6b7280'];
 
@@ -86,9 +87,9 @@ export function Sidebar() {
     <nav className="sidebar" aria-label={t('folders', 'Folders')}>
       <div className="sidebar-head">
         <span className="label">{t('folders', 'Folders')}</span>
-        <button type="button" className="icon-btn" title={t('newFolderTip', 'New folder (N)')} aria-label={t('newFolder', 'New folder')} onClick={() => void actions.createFolder(null)}>
+        <IconButton title={t('newFolderTip', 'New folder (N)')} aria-label={t('newFolder', 'New folder')} onClick={() => void actions.createFolder(null)}>
           <Icon name="folderPlus" />
-        </button>
+        </IconButton>
       </div>
       <div className="sidebar-filter">
         <Icon name="search" size={14} />
@@ -283,9 +284,9 @@ const FolderRow = memo(function FolderRow({ item, prev }: { item: FlatFolder; pr
       </button>
       <span className="tree-indent" />
       {hasChildren ? (
-        <button
-          type="button"
-          className="icon-btn tree-chevron"
+        <IconButton
+         
+          className="tree-chevron"
           tabIndex={-1}
           aria-label={folder.collapsed ? t('expand', 'Expand') : t('collapse', 'Collapse')}
           onClick={(e) => {
@@ -294,7 +295,7 @@ const FolderRow = memo(function FolderRow({ item, prev }: { item: FlatFolder; pr
           }}
         >
           <Icon name={folder.collapsed ? 'chevronRight' : 'chevronDown'} size={14} />
-        </button>
+        </IconButton>
       ) : (
         <span className="tree-chevron" />
       )}
@@ -317,9 +318,9 @@ const FolderRow = memo(function FolderRow({ item, prev }: { item: FlatFolder; pr
         <span className="tree-name">{folder.name}</span>
       )}
       <span className="tree-count">{counts.tabs.toLocaleString()}</span>
-      <button
-        type="button"
-        className="icon-btn row-more"
+      <IconButton
+       
+        className="row-more"
         aria-label={t('folderActions', 'Actions for $1', [folder.name])}
         onClick={(e) => {
           e.stopPropagation();
@@ -327,7 +328,7 @@ const FolderRow = memo(function FolderRow({ item, prev }: { item: FlatFolder; pr
         }}
       >
         <Icon name="more" />
-      </button>
+      </IconButton>
     </div>
   );
 });

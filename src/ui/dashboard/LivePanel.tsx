@@ -6,6 +6,7 @@ import { useDragItem } from '../dnd/DndProvider';
 import { plural, t } from '../i18n';
 import { Favicon } from '../library/Favicon';
 import { useLib } from '../library/context';
+import { IconButton } from '../components/Button';
 
 interface LiveWindow {
   id: number;
@@ -56,9 +57,9 @@ export function LivePanel({ onClose }: { onClose: () => void }) {
     <aside className="live-panel" aria-label={t('liveTabs', 'Live tabs')}>
       <header className="panel-head">
         <h2>{t('liveTabs', 'Live tabs')}</h2>
-        <button type="button" className="icon-btn" aria-label={t('closePanel', 'Close panel')} onClick={onClose}>
+        <IconButton aria-label={t('closePanel', 'Close panel')} onClick={onClose}>
           <Icon name="x" />
-        </button>
+        </IconButton>
       </header>
       <p className="muted small">{t('liveHint', 'Drag a tab, a tab group or a whole window onto a group or folder to save it.')}</p>
       {wins.map((w, i) => (

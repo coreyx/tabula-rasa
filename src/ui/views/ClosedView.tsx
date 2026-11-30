@@ -14,6 +14,8 @@ import { useLib } from '../library/context';
 import { Favicon } from '../library/Favicon';
 import { dayLabel, folderOptions, formatTime, hostOf, indentLabel, onLocalKeys, startOfDay } from './util';
 import '../styles/views.css';
+import { Checkbox } from '../components/Checkbox';
+import { Button, IconButton } from '../components/Button';
 
 export type ClosedRange = 'today' | 'yesterday' | '7' | '30' | 'all';
 const PAGE = 300;
@@ -173,9 +175,9 @@ export function ClosedView() {
               : t('cvOff', 'Closed-tab history is turned off. Turn it on in Settings to start recording.')}
           </p>
         </div>
-        <button type="button" className="btn btn-danger" disabled={!total} onClick={() => setConfirmClear(true)}>
+        <Button variant="danger" disabled={!total} onClick={() => setConfirmClear(true)}>
           <Icon name="trash" /> {t('cvClearAll', 'Clear all')}
-        </button>
+        </Button>
       </header>
 
       <div className="v-toolbar">
@@ -209,18 +211,18 @@ export function ClosedView() {
       {selected.size > 0 && (
         <div className="v-selbar" role="toolbar" aria-label={t('cvSelActions', 'Actions for selected entries')}>
           <strong>{plural(selected.size, 'cvSelOne', '1 selected', 'cvSelMany', '$1 selected')}</strong>
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => void reopen(selectedEntries)}>
+          <Button size="sm" variant="primary" onClick={() => void reopen(selectedEntries)}>
             <Icon name="restore" /> {t('cvReopen', 'Reopen')}
-          </button>
-          <button type="button" className="btn btn-sm" onClick={() => setSaving(selectedEntries)}>
+          </Button>
+          <Button size="sm" onClick={() => setSaving(selectedEntries)}>
             <Icon name="save" /> {t('cvSaveGroup', 'Save to a new group')}
-          </button>
-          <button type="button" className="btn btn-sm btn-danger" onClick={() => void remove(selectedEntries)}>
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => void remove(selectedEntries)}>
             <Icon name="trash" /> {t('cvDelete', 'Delete')}
-          </button>
-          <button type="button" className="btn btn-sm" onClick={() => setSelected(new Set())}>
+          </Button>
+          <Button size="sm" onClick={() => setSelected(new Set())}>
             {t('cvClearSel', 'Clear selection')}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -249,28 +251,24 @@ export function ClosedView() {
             return (
               <section key={day} className="v-day" aria-label={label}>
                 <h2 className="v-day-head">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={all}
-                    ref={(el) => {
-                      if (el) el.indeterminate = some;
-                    }}
-                    onChange={(e) => setMany(ids, e.target.checked)}
+                    indeterminate={some}
+                    onCheckedChange={(v) => setMany(ids, v)}
                     aria-label={t('cvSelectDay', 'Select all from $1', [label])}
                   />
                   <span>{label}</span>
                   <span className="v-day-count">{list.length}</span>
-                  <button type="button" className="btn btn-sm v-day-act" onClick={() => void reopen(list)}>
+                  <Button size="sm" className="v-day-act" onClick={() => void reopen(list)}>
                     {t('cvReopenDay', 'Reopen all')}
-                  </button>
+                  </Button>
                 </h2>
                 <ul className="v-rows">
                   {list.map((e) => (
                     <li key={e.id} className={'v-row' + (selected.has(e.id) ? ' sel' : '')}>
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={selected.has(e.id)}
-                        onChange={(ev) => toggle(e.id, ev.target.checked)}
+                        onCheckedChange={(v) => toggle(e.id, v)}
                         aria-label={t('cvSelectEntry', 'Select $1', [e.title])}
                       />
                       <Favicon url={e.url} show={settings.showFavicons} />
@@ -287,24 +285,24 @@ export function ClosedView() {
                       <time className="v-row-time" dateTime={new Date(e.closedAt).toISOString()}>
                         {formatTime(e.closedAt)}
                       </time>
-                      <button
-                        type="button"
-                        className="icon-btn"
+                      <IconButton
+                       
+                       
                         onClick={() => setSaving([e])}
                         aria-label={t('cvSaveEntry', 'Save $1 to a new group', [e.title])}
                         title={t('cvSaveGroup', 'Save to a new group')}
                       >
                         <Icon name="save" />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn danger"
+                      </IconButton>
+                      <IconButton
+                       
+                        danger
                         onClick={() => void remove([e])}
                         aria-label={t('cvDeleteEntry', 'Delete $1 from history', [e.title])}
                         title={t('cvDelete', 'Delete')}
                       >
                         <Icon name="x" />
-                      </button>
+                      </IconButton>
                     </li>
                   ))}
                 </ul>
@@ -312,9 +310,9 @@ export function ClosedView() {
             );
           })}
           {filtered.length > shown.length && (
-            <button type="button" className="btn v-more" onClick={() => setLimit((n) => n + PAGE)}>
+            <Button className="v-more" onClick={() => setLimit((n) => n + PAGE)}>
               {t('cvShowMore', 'Show more ($1 left)', [filtered.length - shown.length])}
-            </button>
+            </Button>
           )}
         </>
       )}
@@ -373,12 +371,12 @@ function SaveDialog({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn" onClick={onClose}>
+          <Button onClick={onClose}>
             {t('cancel', 'Cancel')}
-          </button>
-          <button type="button" className="btn btn-primary" onClick={submit}>
+          </Button>
+          <Button variant="primary" onClick={submit}>
             {t('cvSaveConfirm', 'Save group')}
-          </button>
+          </Button>
         </>
       }
     >

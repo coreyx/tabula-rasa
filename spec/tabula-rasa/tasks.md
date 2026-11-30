@@ -52,7 +52,7 @@ This document defines the implementation plan as a numbered checklist. Each task
     1. `core/restore.ts`: windows/tabs creation, pinned, native tab groups, background, skip failures, remove-after-restore respecting locks and modifiers.
     2. Tests with the chrome fake.
 
-- [ ] **TASK-7: UI foundation**
+- [x] **TASK-7: UI foundation**
   - **Associated Acceptance Criteria**: `3.1`, `3.3`, `3.4`, `24.1`, `24.2`, `25.2`
   - **Concrete Steps**:
     1. Theme tokens (Bold/Minimal, light/dark, density, reduce motion), base components (Button, IconButton, Menu, ContextMenu, InlineEdit, Toast, Dialog, Checkbox).

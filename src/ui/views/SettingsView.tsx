@@ -15,6 +15,8 @@ import { useActions } from '../library/actions';
 import { useLib } from '../library/context';
 import { folderOptions, indentLabel, onLocalKeys, requestPermission } from './util';
 import '../styles/views.css';
+import { Checkbox } from '../components/Checkbox';
+import { Button, buttonClass, IconButton } from '../components/Button';
 
 type SetFn = (patch: Partial<Settings>) => void;
 type SectionId = 'saving' | 'restoring' | 'history' | 'backups' | 'appearance' | 'general' | 'sites' | 'tags' | 'rules' | 'shortcuts';
@@ -41,7 +43,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
   const id = useId();
   return (
     <div className="v-setting">
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-describedby={hint ? id + '-h' : undefined} />
+      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v)} aria-describedby={hint ? id + '-h' : undefined} />
       <div>
         <label htmlFor={id} className="v-setting-label">
           {label}
@@ -386,7 +388,7 @@ function backupRows(s: Settings, set: SetFn, setBookmarks: (on: boolean) => void
       key: 'backupsLink',
       label: t('seBackupsLink', 'Open the Backups page'),
       render: () => (
-        <a className="btn btn-sm" href="#/backups">
+        <a className={buttonClass('default', 'sm')} href="#/backups">
           <Icon name="backup" /> {t('seBackupsLink', 'Open the Backups page')}
         </a>
       ),
@@ -490,9 +492,9 @@ function generalRows(s: Settings, set: SetFn): Row[] {
       label: t('seWelcome', 'Show the welcome tour again'),
       keywords: t('seWelcomeKw', 'onboarding introduction help'),
       render: () => (
-        <button type="button" className="btn btn-sm" onClick={() => void chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') })}>
+        <Button size="sm" onClick={() => void chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') })}>
           <Icon name="help" /> {t('seWelcome', 'Show the welcome tour again')}
-        </button>
+        </Button>
       ),
     },
   ];
@@ -536,9 +538,9 @@ export function ExcludedSites({ sites, onChange }: { sites: string[]; onChange: 
           aria-describedby={error ? id + '-e' : undefined}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button type="submit" className="btn btn-sm">
+        <Button type="submit" size="sm">
           <Icon name="plus" /> {t('seSiteAdd', 'Add site')}
-        </button>
+        </Button>
       </form>
       {error && (
         <p id={id + '-e'} className="v-error" role="alert">
@@ -550,14 +552,14 @@ export function ExcludedSites({ sites, onChange }: { sites: string[]; onChange: 
           {sites.map((site) => (
             <li key={site} className="v-chip">
               <span>{site}</span>
-              <button
-                type="button"
-                className="icon-btn"
+              <IconButton
+               
+               
                 aria-label={t('seSiteRemove', 'Stop excluding $1', [site])}
                 onClick={() => onChange(sites.filter((x) => x !== site))}
               >
                 <Icon name="x" size={14} />
-              </button>
+              </IconButton>
             </li>
           ))}
         </ul>
@@ -631,9 +633,9 @@ export function TagsEditor() {
           aria-invalid={!!error}
           onChange={(e) => setName(e.target.value)}
         />
-        <button type="submit" className="btn btn-sm">
+        <Button type="submit" size="sm">
           <Icon name="plus" /> {t('seAddTag', 'Add tag')}
-        </button>
+        </Button>
       </form>
       {error && (
         <p className="v-error" role="alert">
@@ -688,9 +690,9 @@ function TagRow({ tag, count, taken }: { tag: Tag; count: number; taken: (name: 
         {name || tag.name}
       </span>
       <span className="v-muted">{plural(count, 'seTagGroupOne', '1 group', 'seTagGroupMany', '$1 groups')}</span>
-      <button type="button" className="icon-btn danger" aria-label={t('seTagDelete', 'Delete tag $1', [tag.name])} onClick={() => void actions.deleteTag(tag.id)}>
+      <IconButton danger aria-label={t('seTagDelete', 'Delete tag $1', [tag.name])} onClick={() => void actions.deleteTag(tag.id)}>
         <Icon name="trash" />
-      </button>
+      </IconButton>
     </li>
   );
 }
@@ -775,11 +777,10 @@ export function RulesEditor() {
                 <span className="v-rule-n" aria-hidden="true">
                   {n}
                 </span>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={r.enabled}
                   aria-label={t('seRuleEnabled', 'Rule $1 is on', [n])}
-                  onChange={(e) => patch(r.id, { enabled: e.target.checked })}
+                  onCheckedChange={(v) => patch(r.id, { enabled: v })}
                 />
                 <select aria-label={t('seRuleMatch', 'Rule $1: how to match', [n])} value={r.match} onChange={(e) => patch(r.id, { match: e.target.value as RuleMatch })}>
                   {matchOptions.map((o) => (
@@ -825,21 +826,21 @@ export function RulesEditor() {
                   ))}
                 </select>
                 <span className="v-rule-btns">
-                  <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('seRuleUp', 'Move rule $1 up', [n])} onClick={() => move(i, -1)}>
+                  <IconButton disabled={i === 0} aria-label={t('seRuleUp', 'Move rule $1 up', [n])} onClick={() => move(i, -1)}>
                     ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
+                  </IconButton>
+                  <IconButton
+                   
+                   
                     disabled={i === rules.length - 1}
                     aria-label={t('seRuleDown', 'Move rule $1 down', [n])}
                     onClick={() => move(i, 1)}
                   >
                     ↓
-                  </button>
-                  <button type="button" className="icon-btn danger" aria-label={t('seRuleDelete', 'Delete rule $1', [n])} onClick={() => update(rules.filter((x) => x.id !== r.id))}>
+                  </IconButton>
+                  <IconButton danger aria-label={t('seRuleDelete', 'Delete rule $1', [n])} onClick={() => update(rules.filter((x) => x.id !== r.id))}>
                     <Icon name="trash" />
-                  </button>
+                  </IconButton>
                 </span>
                 {problem && (
                   <p id={pid} className="v-error v-rule-problem">
@@ -853,13 +854,13 @@ export function RulesEditor() {
       ) : (
         <p className="v-sub">{t('seNoRules', 'No rules yet.')}</p>
       )}
-      <button
-        type="button"
-        className="btn btn-sm"
+      <Button
+       
+        size="sm"
         onClick={() => update([...rules, { id: newId(), match: 'domain', pattern: '', folderId: folders[0]?.id ?? '', enabled: true }])}
       >
         <Icon name="plus" /> {t('seAddRule', 'Add rule')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -920,9 +921,9 @@ export function Shortcuts() {
             ))}
           </dl>
         )}
-        <button type="button" className="btn btn-sm" onClick={() => void chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}>
+        <Button size="sm" onClick={() => void chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}>
           <Icon name="keyboard" /> {t('seKeysChange', 'Change browser shortcuts')}
-        </button>
+        </Button>
       </div>
       <div>
         <h3 className="v-h3">{t('seKeysPage', 'On the dashboard')}</h3>

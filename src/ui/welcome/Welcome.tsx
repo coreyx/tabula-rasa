@@ -7,6 +7,7 @@ import { saveSettings } from '../../core/settings';
 import { Icon, type IconName } from '../components/Icon';
 import { t } from '../i18n';
 import '../styles/views.css';
+import { Button, buttonClass } from '../components/Button';
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 
@@ -88,9 +89,9 @@ export function Welcome() {
             </p>
           </div>
           <div className="wl-demo">
-            <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void saveNow()}>
+            <Button variant="primary" disabled={saving} onClick={() => void saveNow()}>
               <Icon name="save" /> {t('wlSaveNow', 'Save my open tabs now')}
-            </button>
+            </Button>
             <span className="v-muted">{t('wlSaveNowHint', 'Optional. Saves and closes the other tabs in this window.')}</span>
           </div>
         </>
@@ -182,17 +183,17 @@ export function Welcome() {
           </h2>
           <div className="wl-body">{cur.body}</div>
           <div className="wl-nav">
-            <button type="button" className="btn" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+            <Button disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
               {t('wlBack', 'Back')}
-            </button>
+            </Button>
             {last ? (
-              <a className="btn btn-primary" href="dashboard.html">
+              <a className={buttonClass('primary')} href="dashboard.html">
                 {t('wlOpen', 'Open Tabula Rasa')}
               </a>
             ) : (
-              <button type="button" className="btn btn-primary" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}>
+              <Button variant="primary" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}>
                 {t('wlNext', 'Next')}
-              </button>
+              </Button>
             )}
           </div>
         </section>

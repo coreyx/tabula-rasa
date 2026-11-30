@@ -12,6 +12,8 @@ import { Favicon } from './Favicon';
 import { Highlight } from './Highlight';
 import { useMovePicker } from './MovePicker';
 import { idsFor, nextSelection, selectionAnchor } from './selection';
+import { Checkbox } from '../components/Checkbox';
+import { IconButton } from '../components/Button';
 
 interface Props {
   tab: SavedTab;
@@ -104,12 +106,10 @@ export const TabRow = memo(function TabRow({ tab, group }: Props) {
           <Icon name="grip" size={14} />
         </button>
       )}
-      <input
-        type="checkbox"
+      <Checkbox
         className="row-check"
         checked={selected}
         aria-label={t('selectTab', 'Select $1', [title])}
-        onChange={() => undefined}
         onClick={(e) => {
           e.stopPropagation();
           select(e.shiftKey);
@@ -153,15 +153,15 @@ export const TabRow = memo(function TabRow({ tab, group }: Props) {
       </div>
       {tab.pinned && <Icon name="lock" size={12} title={t('pinnedTab', 'Was pinned')} />}
       <span className="row-actions">
-        <button type="button" className={'icon-btn' + (tab.starred ? ' on' : '')} aria-pressed={!!tab.starred} aria-label={tab.starred ? t('unstar', 'Unstar') : t('star', 'Star')} onClick={() => void actions.toggleTabStar([tab.id])}>
+        <IconButton on={!!(tab.starred)} aria-pressed={!!tab.starred} aria-label={tab.starred ? t('unstar', 'Unstar') : t('star', 'Star')} onClick={() => void actions.toggleTabStar([tab.id])}>
           <Icon name="star" size={14} filled={tab.starred} />
-        </button>
-        <button type="button" className="icon-btn" aria-label={t('moreFor', 'More for $1', [title])} onClick={(e) => menu.open(items(), e.currentTarget, title)}>
+        </IconButton>
+        <IconButton aria-label={t('moreFor', 'More for $1', [title])} onClick={(e) => menu.open(items(), e.currentTarget, title)}>
           <Icon name="more" size={14} />
-        </button>
-        <button type="button" className="icon-btn danger" aria-label={t('deleteNamed', 'Delete $1', [title])} onClick={() => void actions.deleteTabs([tab.id])}>
+        </IconButton>
+        <IconButton danger aria-label={t('deleteNamed', 'Delete $1', [title])} onClick={() => void actions.deleteTabs([tab.id])}>
           <Icon name="x" size={14} />
-        </button>
+        </IconButton>
       </span>
     </li>
   );

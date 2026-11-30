@@ -25,6 +25,7 @@ import { openSidePanel, requestSave } from './commands';
 import { LivePanel } from './LivePanel';
 import { LibraryShell } from './Shell';
 import { ShortcutsHelp } from './ShortcutsHelp';
+import { Button, IconButton } from '../components/Button';
 
 export function Dashboard({ store }: { store: Store }) {
   return <LibraryShell store={store} surface="dashboard">{(visible) => <DashboardBody visible={visible} />}</LibraryShell>;
@@ -233,35 +234,35 @@ function Toolbar({
               ))}
             </select>
           </label>
-          <button type="button" className="icon-btn" aria-label={t('collapseAll', 'Collapse all groups')} title={t('collapseAll', 'Collapse all groups')} onClick={() => void actions.setAllCollapsed(visible.order.groups, true)}>
+          <IconButton aria-label={t('collapseAll', 'Collapse all groups')} title={t('collapseAll', 'Collapse all groups')} onClick={() => void actions.setAllCollapsed(visible.order.groups, true)}>
             <Icon name="collapse" />
-          </button>
-          <button type="button" className="icon-btn" aria-label={t('expandAll', 'Expand all groups')} title={t('expandAll', 'Expand all groups')} onClick={() => void actions.setAllCollapsed(visible.order.groups, false)}>
+          </IconButton>
+          <IconButton aria-label={t('expandAll', 'Expand all groups')} title={t('expandAll', 'Expand all groups')} onClick={() => void actions.setAllCollapsed(visible.order.groups, false)}>
             <Icon name="expand" />
-          </button>
+          </IconButton>
         </>
       )}
       <span className="spacer" />
-      <button type="button" className="icon-btn" disabled={!undo.canUndo} aria-label={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} title={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} onClick={() => void actions.undo()}>
+      <IconButton disabled={!undo.canUndo} aria-label={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} title={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} onClick={() => void actions.undo()}>
         <Icon name="undo" />
-      </button>
-      <button type="button" className="icon-btn" disabled={!undo.canRedo} aria-label={undo.redoLabel ? t('redoNamed', 'Redo $1', [undo.redoLabel]) : t('redo', 'Redo')} title={undo.redoLabel ? t('redoNamed', 'Redo $1', [undo.redoLabel]) : t('redo', 'Redo')} onClick={() => void actions.redo()}>
+      </IconButton>
+      <IconButton disabled={!undo.canRedo} aria-label={undo.redoLabel ? t('redoNamed', 'Redo $1', [undo.redoLabel]) : t('redo', 'Redo')} title={undo.redoLabel ? t('redoNamed', 'Redo $1', [undo.redoLabel]) : t('redo', 'Redo')} onClick={() => void actions.redo()}>
         <Icon name="redo" />
-      </button>
+      </IconButton>
       {inLibrary && (
-        <button type="button" className={'icon-btn' + (lib.settings.showLivePanel ? ' on' : '')} aria-pressed={lib.settings.showLivePanel} aria-label={t('toggleLive', 'Show or hide live tabs')} title={t('liveTabs', 'Live tabs')} onClick={() => lib.setSettings({ showLivePanel: !lib.settings.showLivePanel })}>
+        <IconButton on={!!(lib.settings.showLivePanel)} aria-pressed={lib.settings.showLivePanel} aria-label={t('toggleLive', 'Show or hide live tabs')} title={t('liveTabs', 'Live tabs')} onClick={() => lib.setSettings({ showLivePanel: !lib.settings.showLivePanel })}>
           <Icon name="panel" />
-        </button>
+        </IconButton>
       )}
-      <button type="button" className="icon-btn" aria-label={t('commandPalette', 'Commands and search')} title={t('commandPaletteKey', 'Commands and search (Ctrl+K)')} onClick={onPalette}>
+      <IconButton aria-label={t('commandPalette', 'Commands and search')} title={t('commandPaletteKey', 'Commands and search (Ctrl+K)')} onClick={onPalette}>
         <Icon name="keyboard" />
-      </button>
-      <button type="button" className="btn primary" onClick={(e) => menu.open(saveItems(), e.currentTarget, t('save', 'Save'))}>
+      </IconButton>
+      <Button variant="primary" onClick={(e) => menu.open(saveItems(), e.currentTarget, t('save', 'Save'))}>
         <Icon name="save" size={14} /> <span className="label">{t('saveTabs', 'Save tabs')}</span>
-      </button>
-      <button type="button" className="icon-btn" aria-label={t('menu', 'Menu')} onClick={(e) => menu.open(moreItems(), e.currentTarget, t('menu', 'Menu'))}>
+      </Button>
+      <IconButton aria-label={t('menu', 'Menu')} onClick={(e) => menu.open(moreItems(), e.currentTarget, t('menu', 'Menu'))}>
         <Icon name="more" />
-      </button>
+      </IconButton>
     </header>
   );
 }

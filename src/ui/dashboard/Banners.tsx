@@ -9,6 +9,7 @@ import { useToast } from '../components/Toast';
 import { plural, t } from '../i18n';
 import { useActions } from '../library/actions';
 import { useLib } from '../library/context';
+import { Button } from '../components/Button';
 
 const crashTabs = (r: CrashRecovery): SavedTab[] =>
   r.windows.flatMap((w) => w.tabs).map((tab) => ({ id: newId(), url: tab.url, title: tab.title || tab.url, pinned: tab.pinned || undefined }));
@@ -51,19 +52,19 @@ function CrashBanner() {
   return (
     <div className="banner warn" role="alert">
       <p>{plural(tabs.length, 'crashTab', '$1 tab from your last session (at $2) wasn’t reopened after Chrome closed unexpectedly.', 'crashTabs', '$1 tabs from your last session (at $2) weren’t reopened after Chrome closed unexpectedly.', [when])}</p>
-      <button
-        type="button"
-        className="btn small primary"
+      <Button
+       
+        size="sm" variant="primary"
         onClick={async () => {
           const ok = await actions.run(t('opSaveCrash', 'Save tabs from last session'), (s) => ops.createGroup(s, { id: newId(), title: t('crashGroupTitle', 'Recovered $1', [when]), tabs }));
           if (ok) dismiss();
         }}
       >
         {t('saveAsGroup', 'Save as a group')}
-      </button>
-      <button
-        type="button"
-        className="btn small"
+      </Button>
+      <Button
+       
+        size="sm"
         onClick={async () => {
           const r = await restoreTabs(tabs, { where: 'new' });
           if (r.failed.length) toast(plural(r.failed.length, 'restoreFailedTab', '$1 tab couldn’t be opened.', 'restoreFailedTabs', '$1 tabs couldn’t be opened.'), { kind: 'error' });
@@ -71,10 +72,10 @@ function CrashBanner() {
         }}
       >
         {t('reopen', 'Reopen them')}
-      </button>
-      <button type="button" className="btn small ghost" onClick={dismiss}>
+      </Button>
+      <Button size="sm" variant="ghost" onClick={dismiss}>
         {t('dismiss', 'Dismiss')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -100,12 +101,12 @@ function SyncOfferBanner() {
   return (
     <div className="banner" role="region" aria-label={t('syncOffer', 'Restore from Chrome sync')}>
       <p>{plural(offer.length, 'syncOfferOne', 'Your library is empty, but Chrome sync has a backup of $1 group ($2 tabs). Restore it?', 'syncOfferMany', 'Your library is empty, but Chrome sync has a backup of $1 groups ($2 tabs). Restore them?', [String(tabCount)])}</p>
-      <button type="button" className="btn small primary" onClick={() => void actions.run(t('opRestoreSync', 'Restore from Chrome sync'), (s) => mirrorGroupsToState(offer, s))}>
+      <Button size="sm" variant="primary" onClick={() => void actions.run(t('opRestoreSync', 'Restore from Chrome sync'), (s) => mirrorGroupsToState(offer, s))}>
         {t('restore', 'Restore')}
-      </button>
-      <button type="button" className="btn small ghost" onClick={() => setHidden(true)}>
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => setHidden(true)}>
         {t('notNow', 'Not now')}
-      </button>
+      </Button>
     </div>
   );
 }

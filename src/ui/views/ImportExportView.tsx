@@ -28,6 +28,8 @@ import { useActions, writeClipboard } from '../library/actions';
 import { useLib } from '../library/context';
 import { downloadText, fileStamp, folderOptions, indentLabel } from './util';
 import '../styles/views.css';
+import { Checkbox } from '../components/Checkbox';
+import { Button, buttonClass } from '../components/Button';
 
 export function formatLabel(f: ImportFormat): string {
   switch (f) {
@@ -206,7 +208,7 @@ function ImportPanel() {
       </p>
 
       <div className="v-file">
-        <label htmlFor={fileId} className="btn">
+        <label htmlFor={fileId} className={buttonClass()}>
           <Icon name="upload" /> {t('ioChooseFile', 'Choose a file…')}
         </label>
         <input
@@ -238,13 +240,13 @@ function ImportPanel() {
         }}
       />
       <div className="v-actions">
-        <button type="button" className="btn" disabled={!text.trim()} onClick={() => preview(text)}>
+        <Button disabled={!text.trim()} onClick={() => preview(text)}>
           {t('ioPreview', 'Preview')}
-        </button>
+        </Button>
         {(result || text) && (
-          <button type="button" className="btn" onClick={reset}>
+          <Button onClick={reset}>
             {t('ioClear', 'Clear')}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -330,22 +332,21 @@ function ImportPanel() {
           )}
           {mode === 'replace' && result.settings !== undefined && (
             <label className="v-switch">
-              <input type="checkbox" checked={withSettings} onChange={(e) => setWithSettings(e.target.checked)} />
+              <Checkbox checked={withSettings} onCheckedChange={setWithSettings} />
               <span>{t('ioWithSettings', 'Also use the settings from this file')}</span>
             </label>
           )}
 
           <div className="v-actions">
-            <button
-              type="button"
-              className={'btn ' + (mode === 'replace' ? 'btn-danger' : 'btn-primary')}
+            <Button
+              variant={mode === 'replace' ? 'danger' : 'primary'}
               disabled={busy}
               onClick={() => (mode === 'merge' ? void runMerge(result) : setConfirm(true))}
             >
               {mode === 'merge'
                 ? plural(counts.groups, 'ioDoMergeOne', 'Import 1 group', 'ioDoMergeMany', 'Import $1 groups')
                 : t('ioDoReplace', 'Replace my library…')}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -465,7 +466,7 @@ function ExportPanel() {
 
       {isJson ? (
         <label className="v-switch">
-          <input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} />
+          <Checkbox checked={history} onCheckedChange={setHistory} />
           <span>{t('ioWithHistory', 'Include recently closed tabs')}</span>
         </label>
       ) : (
@@ -484,12 +485,12 @@ function ExportPanel() {
 
       <p className="v-status">{t('ioExSummary', '$1 groups, $2 tabs.', [groups.length, tabs])}</p>
       <div className="v-actions">
-        <button type="button" className="btn btn-primary" disabled={!isJson && !groups.length} onClick={() => void download()}>
+        <Button variant="primary" disabled={!isJson && !groups.length} onClick={() => void download()}>
           <Icon name="download" /> {t('ioDownload', 'Download')}
-        </button>
-        <button type="button" className="btn" disabled={!isJson && !groups.length} onClick={() => void copy()}>
+        </Button>
+        <Button disabled={!isJson && !groups.length} onClick={() => void copy()}>
           <Icon name="copy" /> {t('ioCopy', 'Copy')}
-        </button>
+        </Button>
       </div>
       <p className="v-ok" role="status" aria-live="polite">
         {status}

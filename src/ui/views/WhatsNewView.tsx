@@ -2,6 +2,7 @@
 import { useSettings } from '../hooks';
 import { t } from '../i18n';
 import '../styles/views.css';
+import { Checkbox } from '../components/Checkbox';
 
 interface Release {
   version: string;
@@ -65,7 +66,7 @@ export function WhatsNewView() {
         </article>
       ))}
       <label className="v-switch">
-        <input type="checkbox" checked={settings.showWhatsNew} onChange={(e) => set({ showWhatsNew: e.target.checked })} />
+        <Checkbox checked={settings.showWhatsNew} onCheckedChange={(v) => set({ showWhatsNew: v })} />
         <span>{t('seWhatsNew', 'Show what’s new after an update')}</span>
       </label>
     </section>

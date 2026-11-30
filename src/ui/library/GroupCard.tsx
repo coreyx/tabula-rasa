@@ -13,6 +13,8 @@ import { Highlight } from './Highlight';
 import { useMovePicker } from './MovePicker';
 import { idsFor, nextSelection, selectionAnchor } from './selection';
 import { TabRow } from './TabRow';
+import { Checkbox } from '../components/Checkbox';
+import { Button, IconButton } from '../components/Button';
 
 interface Props {
   group: Group;
@@ -144,20 +146,18 @@ export const GroupCard = memo(function GroupCard({ group, tabs, narrowed, showFo
             <Icon name="grip" />
           </button>
         )}
-        <input
-          type="checkbox"
+        <Checkbox
           className="row-check"
           checked={selected}
           aria-label={t('selectGroup', 'Select group $1', [title])}
-          onChange={() => undefined}
           onClick={(e) => {
             e.stopPropagation();
             select(e.shiftKey);
           }}
         />
-        <button type="button" className="icon-btn chevron" aria-expanded={!collapsed} aria-label={collapsed ? t('expand', 'Expand') : t('collapse', 'Collapse')} onClick={() => void actions.toggleCollapsed(group.id)} disabled={searching}>
+        <IconButton className="chevron" aria-expanded={!collapsed} aria-label={collapsed ? t('expand', 'Expand') : t('collapse', 'Collapse')} onClick={() => void actions.toggleCollapsed(group.id)} disabled={searching}>
           <Icon name={collapsed ? 'chevronRight' : 'chevronDown'} size={14} />
-        </button>
+        </IconButton>
         <div className="group-titles">
           {editingTitle ? (
             <InlineEdit value={group.title} editing className="group-title-input" ariaLabel={t('groupTitle', 'Group title')} placeholder={t('untitled', 'Untitled')} onCommit={(v) => (lib.setEditing(null), void actions.renameGroup(group.id, v))} onCancel={() => lib.setEditing(null)} />
@@ -191,21 +191,21 @@ export const GroupCard = memo(function GroupCard({ group, tabs, narrowed, showFo
           </div>
         </div>
         <span className="group-actions">
-          <button type="button" className="btn primary small" onClick={(e) => void actions.restoreGroups(ids, { keep: e.shiftKey || e.ctrlKey || e.metaKey })} title={t('restoreHint', 'Open all tabs. Shift-click to keep the group.')}>
+          <Button variant="primary" size="sm" onClick={(e) => void actions.restoreGroups(ids, { keep: e.shiftKey || e.ctrlKey || e.metaKey })} title={t('restoreHint', 'Open all tabs. Shift-click to keep the group.')}>
             <Icon name="restore" size={14} /> <span className="label">{t('restore', 'Restore')}</span>
-          </button>
-          <button type="button" className={'icon-btn' + (group.starred ? ' on' : '')} aria-pressed={!!group.starred} aria-label={group.starred ? t('unstar', 'Unstar') : t('star', 'Star')} onClick={() => void actions.toggleStar([group.id])}>
+          </Button>
+          <IconButton on={!!(group.starred)} aria-pressed={!!group.starred} aria-label={group.starred ? t('unstar', 'Unstar') : t('star', 'Star')} onClick={() => void actions.toggleStar([group.id])}>
             <Icon name="star" filled={group.starred} />
-          </button>
-          <button type="button" className={'icon-btn' + (group.locked ? ' on' : '')} aria-pressed={!!group.locked} aria-label={group.locked ? t('unlock', 'Unlock') : t('lock', 'Lock')} onClick={() => void actions.toggleLock([group.id])}>
+          </IconButton>
+          <IconButton on={!!(group.locked)} aria-pressed={!!group.locked} aria-label={group.locked ? t('unlock', 'Unlock') : t('lock', 'Lock')} onClick={() => void actions.toggleLock([group.id])}>
             <Icon name={group.locked ? 'lock' : 'unlock'} />
-          </button>
-          <button type="button" className="icon-btn" aria-label={t('moreFor', 'More for $1', [title])} onClick={(e) => menu.open(items(), e.currentTarget, title)}>
+          </IconButton>
+          <IconButton aria-label={t('moreFor', 'More for $1', [title])} onClick={(e) => menu.open(items(), e.currentTarget, title)}>
             <Icon name="more" />
-          </button>
-          <button type="button" className="icon-btn danger" aria-label={t('deleteNamed', 'Delete $1', [title])} disabled={!!group.locked} title={group.locked ? t('lockedNoDelete', 'Locked groups can’t be deleted. Unlock them first.') : undefined} onClick={() => void actions.deleteGroups([group.id])}>
+          </IconButton>
+          <IconButton danger aria-label={t('deleteNamed', 'Delete $1', [title])} disabled={!!group.locked} title={group.locked ? t('lockedNoDelete', 'Locked groups can’t be deleted. Unlock them first.') : undefined} onClick={() => void actions.deleteGroups([group.id])}>
             <Icon name="trash" />
-          </button>
+          </IconButton>
         </span>
       </header>
       {(group.note || editingNote) && (

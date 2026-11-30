@@ -1,0 +1,51 @@
+/* Bold square checkbox: same 2px border and square corners as every other control. */
+input.cb {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: var(--bw, 2px) solid var(--border);
+  border-radius: var(--radius-sm, 0);
+  background: var(--surface);
+  cursor: pointer;
+}
+input.cb::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  transform: scale(0);
+  transition: transform var(--t-fast, 120ms) ease-out;
+  background: var(--on-primary);
+  /* A tick drawn with a clip path, so it follows the theme colour. */
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+input.cb:checked,
+input.cb:indeterminate {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+input.cb:checked::before {
+  transform: scale(1);
+}
+input.cb:indeterminate::before {
+  transform: scale(1);
+  height: 2px;
+  clip-path: none;
+}
+input.cb:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+input.cb:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  input.cb::before {
+    transition: none;
+  }
+}
