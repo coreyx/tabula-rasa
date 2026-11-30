@@ -15,7 +15,7 @@ This document defines the implementation plan as a numbered checklist. Each task
     2. Vitest config with jsdom, coverage thresholds; fake `chrome` API in `test/chrome-fake.ts`.
     3. Forgejo CI workflow (typecheck, test, build, zip). README, LICENSE (MIT), CHANGELOG.
 
-- [ ] **TASK-2: Core model, ops and store**
+- [x] **TASK-2: Core model, ops and store**
   - **Associated Acceptance Criteria**: `2.1`, `2.2`, `2.3`, `2.4`, `14.1`, `14.2`, `14.3`
   - **Concrete Steps**:
     1. `core/model.ts` types, ids, fractional order helpers, validation, migrations.
@@ -23,21 +23,21 @@ This document defines the implementation plan as a numbered checklist. Each task
     3. `core/store.ts`: load, subscribe, apply with key diff, write retry, undo/redo persisted, onChanged sync.
     4. Unit tests to >= 90% line coverage for core.
 
-- [ ] **TASK-3: Search, sort, settings, rules, stats core**
+- [x] **TASK-3: Search, sort, settings, rules, stats core**
   - **Associated Acceptance Criteria**: `10.1`, `10.2`, `11.1`, `19.1`, `21.1`, `22.1`
   - **Concrete Steps**:
     1. `core/search.ts` with operators and accent folding; `core/sort.ts`.
     2. `core/settings.ts` defaults and schema; `core/rules.ts`; `core/stats.ts` + achievements.
     3. Unit tests.
 
-- [ ] **TASK-4: Import / export**
+- [x] **TASK-4: Import / export**
   - **Associated Acceptance Criteria**: `15.1`, `15.2`, `15.3`
   - **Concrete Steps**:
     1. Parsers: Tabula Rasa JSON, TheTab JSON export (best effort), OneTab text, Session Buddy, Tab Session Manager, Toby, URL list; format auto-detect; skipped-line counting.
     2. Exporters: JSON, OneTab text, Markdown, CSV, bookmarks HTML, URL list, share HTML.
     3. Fixture-based tests.
 
-- [ ] **TASK-5: Service worker**
+- [x] **TASK-5: Service worker**
   - **Associated Acceptance Criteria**: `1.1`-`1.8`, `10.4`, `13.1`, `13.2`, `16.1`, `16.3`, `16.4`, `16.5`, `23.1`
   - **Concrete Steps**:
     1. `save.ts` tab selection modes, eligibility, duplicates, exclusions, rules, confirmed write then close, notification.
@@ -46,7 +46,7 @@ This document defines the implementation plan as a numbered checklist. Each task
     4. Snapshots, safety net, bookmark mirror, scheduled file backups, crash protection.
     5. onInstalled welcome / what's new. Tests with the chrome fake.
 
-- [ ] **TASK-6: Restore**
+- [x] **TASK-6: Restore**
   - **Associated Acceptance Criteria**: `7.1`, `8.1`, `8.2`, `8.3`, `6.3`
   - **Concrete Steps**:
     1. `core/restore.ts`: windows/tabs creation, pinned, native tab groups, background, skip failures, remove-after-restore respecting locks and modifiers.
@@ -73,7 +73,7 @@ This document defines the implementation plan as a numbered checklist. Each task
     2. Sortable folder tree with depth projection and cycle refusal; sortable groups; sortable tabs across groups; merge zone; new-group zone; multi-select drag.
     3. Regression test: handles present and functional after switching folders, under search and sort.
 
-- [ ] **TASK-10: Search UI, command palette, sort UI**
+- [x] **TASK-10: Search UI, command palette, sort UI**
   - **Associated Acceptance Criteria**: `10.1`-`10.3`, `11.1`
   - **Concrete Steps**: SearchBox with highlight and count, sidebar filter, CommandPalette (Ctrl/Cmd+K), `/` focus, Sort menu.
 
@@ -81,7 +81,7 @@ This document defines the implementation plan as a numbered checklist. Each task
   - **Associated Acceptance Criteria**: `13.3`, `15.4`, `16.2`, `21.1`, `22.1`, `22.2`
   - **Concrete Steps**: views for each; settings sections incl. excluded sites, rules editor, shortcuts; import dialog with merge/replace and file drop overlay.
 
-- [ ] **TASK-12: Live tabs panel, side panel, popup, welcome**
+- [x] **TASK-12: Live tabs panel, side panel, popup, welcome**
   - **Associated Acceptance Criteria**: `17.1`, `17.3`, `20.1`, `20.2`, `23.1`
   - **Concrete Steps**: LivePanel (windows, tabs, native groups, live updates, draggable); sidepanel.html; popup.html; welcome.html.
 
