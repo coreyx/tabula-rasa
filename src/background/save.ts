@@ -1,0 +1,338 @@
+/**
+ * Saving browser tabs into the library (REQ-1). No side effects at import time: the dashboard imports this too.
+ */
+import { markTabsSaving, unmarkTabsSaving } from '../core/history';
+import { newId, type Id, type SavedTab, type TabGroupColor } from '../core/model';
+import { createGroup, defaultGroupTitle } from '../core/ops';
+import { isOwnPage } from '../core/restore';
+import { bucketByRules, loadRules } from '../core/rules';
+import { isExcluded, loadSettings, type Settings } from '../core/settings';
+import { recordActivity } from '../core/stats';
+import {
+  errorMessage,
+  FAILED_NOTIFICATION_PREFIX,
+  loadedStore,
+  notify,
+  openDashboard,
+  SAVED_NOTIFICATION_PREFIX,
+} from './common';
+
+export type SaveMode = 'all' | 'tab' | 'selected' | 'all-except' | 'left' | 'right' | 'group' | 'window' | 'all-windows';
+export const SAVE_MODES: SaveMode[] = ['tab', 'selected', 'all', 'all-except', 'left', 'right', 'group', 'window', 'all-windows'];
+
+export interface SelectContext {
+  /** The tab the action was invoked on (context-menu tab, active tab). Defaults to the focused window's active tab. */
+  tab?: chrome.tabs.Tab;
+  settings?: Settings;
+}
+
+const NEW_TAB_URLS = /^(chrome|edge|brave):\/\/(newtab|new-tab-page)\/?$|^about:(blank|newtab)$/i;
+
+export const tabUrl = (t: chrome.tabs.Tab) => t.url || t.pendingUrl || '';
+
+/** Tabs that are never saved: Tabula Rasa's own pages, the new tab page, empty and incognito tabs. */
+export function isNeverSaved(t: chrome.tabs.Tab): boolean {
+  const url = tabUrl(t);
+  return !url || NEW_TAB_URLS.test(url) || isOwnPage(url) || !!t.incognito;
+}
+
+/**
+ * Whether a tab is saved by a bulk action. `force` (explicit single tab, 'window', 'group') includes pinned and
+ * grouped tabs regardless of settings; 'single' also ignores the excluded-sites list.
+ */
+export function isEligible(t: chrome.tabs.Tab, settings: Settings, force: 'none' | 'pinned-grouped' | 'single' = 'none'): boolean {
+  if (isNeverSaved(t)) return false;
+  if (force === 'single') return true;
+  if (isExcluded(tabUrl(t), settings.excludedSites)) return false;
+  if (force === 'pinned-grouped') return true;
+  if (t.pinned && !settings.includePinned) return false;
+  if ((t.groupId ?? -1) !== -1 && !settings.includeGrouped) return false;
+  return true;
+}
+
+async function contextTab(ctx: SelectContext): Promise<chrome.tabs.Tab | undefined> {
+  if (ctx.tab) return ctx.tab;
+  const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  return active;
+}
+
+async function windowTabs(windowId: number | undefined): Promise<chrome.tabs.Tab[]> {
+  const tabs = windowId === undefined ? await chrome.tabs.query({ lastFocusedWindow: true }) : await chrome.tabs.query({ windowId });
+  return tabs.sort((a, b) => a.index - b.index);
+}
+
+/** Picks the tabs a save action covers (REQ-1.0.3). */
+export async function selectTabs(mode: SaveMode, ctx: SelectContext = {}): Promise<chrome.tabs.Tab[]> {
+  const settings = ctx.settings ?? (await loadSettings());
+  const tab = await contextTab(ctx);
+  const ok = (t: chrome.tabs.Tab) => isEligible(t, settings);
+  switch (mode) {
+    case 'tab':
+      return tab && isEligible(tab, settings, 'single') ? [tab] : [];
+    case 'all-windows': {
+      const wins = await chrome.windows.getAll({ populate: true });
+      return wins
+        .filter((w) => !w.type || w.type === 'normal')
+        .flatMap((w) => (w.tabs ?? []).sort((a, b) => a.index - b.index))
+        .filter(ok);
+    }
+  }
+  const all = await windowTabs(tab?.windowId);
+  switch (mode) {
+    case 'all':
+      return all.filter(ok);
+    case 'selected': {
+      const hl = all.filter((t) => t.highlighted);
+      if (hl.length <= 1) return tab && isEligible(tab, settings, 'single') ? [tab] : [];
+      return hl.filter(ok);
+    }
+    case 'all-except':
+      return all.filter((t) => t.id !== tab?.id && ok(t));
+    case 'left':
+      return tab ? all.filter((t) => t.index < tab.index && ok(t)) : [];
+    case 'right':
+      return tab ? all.filter((t) => t.index > tab.index && ok(t)) : [];
+    case 'group': {
+      const gid = tab?.groupId ?? -1;
+      if (gid === -1) return [];
+      return all.filter((t) => t.groupId === gid && isEligible(t, settings, 'pinned-grouped'));
+    }
+    case 'window':
+      return all.filter((t) => isEligible(t, settings, 'pinned-grouped'));
+  }
+  return [];
+}
+
+/** Native tab group info for the given tabs, by group id. */
+export async function nativeGroupInfo(tabs: chrome.tabs.Tab[]): Promise<Map<number, chrome.tabGroups.TabGroup>> {
+  const out = new Map<number, chrome.tabGroups.TabGroup>();
+  const ids = new Set(tabs.map((t) => t.groupId ?? -1).filter((g) => g !== -1));
+  for (const id of ids) {
+    try {
+      out.set(id, await chrome.tabGroups.get(id));
+    } catch {
+      /* group gone */
+    }
+  }
+  return out;
+}
+
+const MAX_FAVICON_DATA_URL = 4096;
+
+/** Builds the SavedTab record for a browser tab (REQ-1.0.4). */
+export function toSavedTab(tab: chrome.tabs.Tab, groupInfo?: Map<number, chrome.tabGroups.TabGroup>): SavedTab {
+  const url = tabUrl(tab);
+  const saved: SavedTab = { id: newId(), url, title: tab.title || url };
+  const fav = tab.favIconUrl;
+  if (fav && !(fav.startsWith('data:') && fav.length > MAX_FAVICON_DATA_URL)) saved.favIconUrl = fav;
+  if (tab.pinned) saved.pinned = true;
+  const gid = tab.groupId ?? -1;
+  if (gid !== -1) {
+    const g = groupInfo?.get(gid);
+    saved.nativeGroup = { key: String(gid), title: g?.title ?? '', color: ((g?.color as TabGroupColor) ?? 'grey') as TabGroupColor };
+  }
+  return saved;
+}
+
+/** Adds browser tab ids to the session `savingTabIds` set so history ignores their closing. */
+export function markSaving(tabIds: number[]): Promise<void> {
+  return markTabsSaving(tabIds);
+}
+
+/**
+ * Closes tabs that were just saved: marks them first (history ignores them), and if they are every tab of the
+ * last remaining window, opens the dashboard there first so the window survives.
+ */
+export async function closeSavedTabs(tabIds: number[]): Promise<void> {
+  const ids = [...new Set(tabIds)];
+  if (!ids.length) return;
+  await markSaving(ids);
+  try {
+    const closing = new Set(ids);
+    const wins = await chrome.windows.getAll({ populate: true });
+    const normal = wins.filter((w) => !w.type || w.type === 'normal');
+    const survivors = normal.filter((w) => (w.tabs ?? []).some((t) => t.id !== undefined && !closing.has(t.id)));
+    if (!survivors.length) {
+      const target = normal.find((w) => w.focused) ?? normal[0];
+      if (target?.id !== undefined) await openDashboard(undefined, { windowId: target.id });
+    }
+  } catch (e) {
+    console.warn('Tabula Rasa: could not check windows before closing', e);
+  }
+  try {
+    await chrome.tabs.remove(ids);
+  } catch (e) {
+    console.warn('Tabula Rasa: could not close some tabs', e);
+    // Forget ids of tabs that are still open so their later closing is recorded normally.
+    try {
+      const open = new Set((await chrome.tabs.query({})).map((t) => t.id));
+      await unmarkTabsSaving(ids.filter((id) => open.has(id)));
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+export interface SaveOptions {
+  /** A single tab saved explicitly: never rejected as a duplicate. */
+  explicitSingle?: boolean;
+  title?: string;
+  /** Destination folder. When given, auto-sort rules are not applied. */
+  folderId?: Id | null;
+  /** Close the browser tabs after saving (default: the closeOnSave setting). */
+  close?: boolean;
+  settings?: Settings;
+  /** Overrides saveInBackground for this save (e.g. saves started from the dashboard). */
+  background?: boolean;
+  now?: number;
+}
+
+export interface SaveResult {
+  ok: boolean;
+  groupIds: Id[];
+  /** Tabs written to the library. */
+  saved: number;
+  /** Tabs skipped as duplicates. */
+  duplicates: number;
+  error?: string;
+}
+
+/**
+ * Saves browser tabs into new group(s), one per auto-sort destination, as one undoable change ("Save tabs").
+ * Tabs are closed only after the write is confirmed; if it fails nothing is closed and the user is notified.
+ */
+export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}): Promise<SaveResult> {
+  const settings = opts.settings ?? (await loadSettings());
+  const now = opts.now ?? Date.now();
+  const source = tabs.filter((t) => !isNeverSaved(t));
+  if (!source.length) return { ok: true, groupIds: [], saved: 0, duplicates: 0 };
+
+  let store;
+  try {
+    store = await loadedStore();
+  } catch (e) {
+    return fail(e);
+  }
+
+  const groupInfo = await nativeGroupInfo(source);
+  const keep: { tab: chrome.tabs.Tab; saved: SavedTab }[] = [];
+  let duplicates = 0;
+  const seen = new Set<string>();
+  if (settings.rejectDuplicates && !opts.explicitSingle) {
+    for (const g of Object.values(store.getState().groups)) for (const t of g.tabs) seen.add(t.url);
+  }
+  for (const tab of source) {
+    const saved = toSavedTab(tab, groupInfo);
+    if (settings.rejectDuplicates && !opts.explicitSingle) {
+      if (seen.has(saved.url)) {
+        duplicates++;
+        continue;
+      }
+      seen.add(saved.url);
+    }
+    keep.push({ tab, saved });
+  }
+
+  const groupIds: Id[] = [];
+  if (keep.length) {
+    const rules = opts.folderId === undefined ? await loadRules() : [];
+    const state = store.getState();
+    const buckets = bucketByRules(
+      keep.map((k) => k.saved),
+      rules,
+      (id) => !!state.folders[id],
+      opts.folderId ?? null,
+    );
+    const title = opts.title ?? defaultGroupTitle(new Date(now));
+    const plan = buckets.map((b) => ({ id: newId(), bucket: b }));
+    try {
+      await store.apply('Save tabs', (s) =>
+        plan.reduce(
+          (acc, { id, bucket }) =>
+            createGroup(acc, {
+              id,
+              title,
+              folderId: bucket.folderId && acc.folders[bucket.folderId] ? bucket.folderId : null,
+              tabs: bucket.tabs,
+              tagIds: bucket.tagId ? [bucket.tagId] : [],
+              createdAt: now,
+            }),
+          s,
+        ),
+      );
+    } catch (e) {
+      return fail(e);
+    }
+    groupIds.push(...plan.map((p) => p.id));
+    try {
+      await recordActivity('saved', keep.length, now);
+    } catch (e) {
+      console.warn('Tabula Rasa: could not record activity', e);
+    }
+  }
+
+  const shouldClose = opts.close ?? settings.closeOnSave;
+  const background = opts.background ?? settings.saveInBackground;
+  // Duplicates are already in the library, so they close too.
+  const toClose = shouldClose ? source.map((t) => t.id).filter((id): id is number => id !== undefined) : [];
+  if (!background) {
+    try {
+      await openDashboard();
+    } catch (e) {
+      console.warn('Tabula Rasa: could not open the dashboard', e);
+    }
+  }
+  if (toClose.length) {
+    await closeSavedTabs(toClose);
+    try {
+      await recordActivity('closed', toClose.length, now);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (settings.showSaveNotification && keep.length) {
+    const n = keep.length;
+    await notify(SAVED_NOTIFICATION_PREFIX + now, 'Tabula Rasa', n === 1 ? 'Saved 1 tab.' : `Saved ${n} tabs.`, [{ title: 'Open' }]);
+  }
+  return { ok: true, groupIds, saved: keep.length, duplicates };
+
+  async function fail(e: unknown): Promise<SaveResult> {
+    console.error('Tabula Rasa: save failed', e);
+    await notify(FAILED_NOTIFICATION_PREFIX + now, "Couldn't save your tabs", 'Your tabs were left open. Please try again.');
+    return { ok: false, groupIds: [], saved: 0, duplicates: 0, error: errorMessage(e) };
+  }
+}
+
+/** Selects and saves in one step (toolbar, shortcut, context menu, page messages). */
+export async function saveByMode(mode: SaveMode, ctx: SelectContext = {}, opts: Omit<SaveOptions, 'explicitSingle'> = {}): Promise<SaveResult> {
+  const settings = ctx.settings ?? opts.settings ?? (await loadSettings());
+  const tabs = await selectTabs(mode, { ...ctx, settings });
+  return saveTabs(tabs, { ...opts, settings, explicitSingle: mode === 'tab' || (mode === 'selected' && tabs.length === 1) });
+}
+
+export interface SaveMessage {
+  type: 'save';
+  mode: SaveMode;
+  tabId?: number;
+  title?: string;
+  folderId?: Id | null;
+}
+
+export function isSaveMessage(m: unknown): m is SaveMessage {
+  return !!m && typeof m === 'object' && (m as SaveMessage).type === 'save' && SAVE_MODES.includes((m as SaveMessage).mode);
+}
+
+/** Handles `{ type: 'save', mode, tabId? }` from extension pages. */
+export async function handleSaveMessage(msg: SaveMessage): Promise<{ ok: boolean; groupIds?: Id[]; error?: string }> {
+  try {
+    let tab: chrome.tabs.Tab | undefined;
+    if (msg.tabId !== undefined) tab = await chrome.tabs.get(msg.tabId);
+    const opts: Omit<SaveOptions, 'explicitSingle'> = {};
+    if (msg.title !== undefined) opts.title = msg.title;
+    if (msg.folderId !== undefined) opts.folderId = msg.folderId;
+    const r = await saveByMode(msg.mode, { tab }, opts);
+    return r.ok ? { ok: true, groupIds: r.groupIds } : { ok: false, error: r.error };
+  } catch (e) {
+    return { ok: false, error: errorMessage(e) };
+  }
+}

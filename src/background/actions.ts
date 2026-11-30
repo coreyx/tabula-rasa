@@ -1,0 +1,144 @@
+/** Toolbar button, keyboard commands, omnibox and page messages (REQ-1.0.1, 1.0.10, 10.4, 17). */
+import { loadSettings, type Settings } from '../core/settings';
+import type { SavedTab } from '../core/model';
+import { isRestorable } from '../core/restore';
+import { loadedStore, openDashboard, POPUP_PAGE, SAVED_NOTIFICATION_PREFIX } from './common';
+import { openSidePanel } from './menus';
+import { handleSaveMessage, isSaveMessage, saveByMode } from './save';
+
+/** Keeps the toolbar popup in sync with the toolbarAction setting. */
+export async function syncActionPopup(settings?: Settings): Promise<void> {
+  const s = settings ?? (await loadSettings());
+  try {
+    await chrome.action.setPopup({ popup: s.toolbarAction === 'popup' ? POPUP_PAGE : '' });
+  } catch (e) {
+    console.warn('Tabula Rasa: setPopup failed', e);
+  }
+}
+
+/** Fires only when no popup is set. */
+export async function onActionClicked(tab?: chrome.tabs.Tab): Promise<void> {
+  const s = await loadSettings();
+  if (s.toolbarAction === 'save') {
+    await saveByMode('all', { tab, settings: s });
+  } else if (s.toolbarAction === 'dashboard') {
+    await openDashboard();
+  } else {
+    // Popup mode but the popup was not set (e.g. right after a settings change): set it and fall back.
+    await syncActionPopup(s);
+    const openPopup = (chrome.action as unknown as { openPopup?: () => Promise<void> }).openPopup;
+    try {
+      if (!openPopup) throw new Error('openPopup unavailable');
+      await openPopup.call(chrome.action);
+    } catch {
+      await openDashboard();
+    }
+  }
+}
+
+export async function onCommand(command: string, tab?: chrome.tabs.Tab): Promise<void> {
+  switch (command) {
+    case 'open-side-panel':
+      return openSidePanel(tab);
+    case 'save-all':
+      await saveByMode('all', { tab });
+      return;
+    case 'save-current-tab':
+      await saveByMode('tab', { tab });
+      return;
+    case 'open-dashboard':
+      await openDashboard();
+      return;
+  }
+}
+
+// ---------------- Omnibox ----------------
+
+export function escapeXml(s: string): string {
+  return s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!);
+}
+
+export const OMNIBOX_MAX = 8;
+
+export function searchSavedTabs(groups: Iterable<{ tabs: SavedTab[] }>, text: string, max = OMNIBOX_MAX): SavedTab[] {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const out: SavedTab[] = [];
+  const seen = new Set<string>();
+  for (const g of groups) {
+    for (const t of g.tabs) {
+      if (seen.has(t.url)) continue;
+      if (t.title.toLowerCase().includes(q) || t.url.toLowerCase().includes(q)) {
+        seen.add(t.url);
+        out.push(t);
+        if (out.length >= max) return out;
+      }
+    }
+  }
+  return out;
+}
+
+export async function omniboxSuggestions(text: string): Promise<chrome.omnibox.SuggestResult[]> {
+  const store = await loadedStore();
+  const groups = Object.values(store.getState().groups).sort((a, b) => b.createdAt - a.createdAt);
+  return searchSavedTabs(groups, text).map((t) => ({
+    content: t.url,
+    description: `${escapeXml(t.title || t.url)} - <url>${escapeXml(t.url)}</url>`,
+  }));
+}
+
+export async function onOmniboxInputChanged(text: string, suggest: (s: chrome.omnibox.SuggestResult[]) => void): Promise<void> {
+  try {
+    suggest(await omniboxSuggestions(text));
+  } catch (e) {
+    console.warn('Tabula Rasa: omnibox', e);
+    suggest([]);
+  }
+}
+
+export async function onOmniboxInputEntered(text: string, disposition: string = 'currentTab'): Promise<void> {
+  const store = await loadedStore();
+  const url = text.trim();
+  const match = Object.values(store.getState().groups).some((g) => g.tabs.some((t) => t.url === url));
+  if (match && isRestorable(url)) {
+    if (disposition === 'currentTab') {
+      const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      if (active?.id !== undefined) {
+        await chrome.tabs.update(active.id, { url });
+        return;
+      }
+    }
+    await chrome.tabs.create({ url, active: disposition !== 'newBackgroundTab' });
+    return;
+  }
+  await openDashboard(`#/saved?q=${encodeURIComponent(url)}`);
+}
+
+// ---------------- Messages and notifications ----------------
+
+/** runtime.onMessage listener. Returns true when it will answer asynchronously. */
+export function onMessage(msg: unknown, _sender: unknown, sendResponse: (r: unknown) => void): boolean {
+  if (isSaveMessage(msg)) {
+    void handleSaveMessage(msg).then(sendResponse);
+    return true;
+  }
+  if (msg && typeof msg === 'object' && (msg as { type?: string }).type === 'openDashboard') {
+    const route = (msg as { route?: string }).route;
+    void openDashboard(route).then(
+      () => sendResponse({ ok: true }),
+      (e) => sendResponse({ ok: false, error: String(e) }),
+    );
+    return true;
+  }
+  return false;
+}
+
+export async function onNotificationClicked(id: string): Promise<void> {
+  if (!id.startsWith(SAVED_NOTIFICATION_PREFIX)) return;
+  await openDashboard();
+  try {
+    await chrome.notifications.clear(id);
+  } catch {
+    /* ignore */
+  }
+}

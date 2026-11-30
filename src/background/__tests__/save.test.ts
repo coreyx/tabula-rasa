@@ -1,0 +1,323 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SAVING_TAB_IDS_KEY } from '../../core/history';
+import { emptyState } from '../../core/model';
+import { createFolder, createGroup } from '../../core/ops';
+import { RULES_KEY } from '../../core/rules';
+import { loadSettings } from '../../core/settings';
+import { loadActivity } from '../../core/stats';
+import { getStore, stateToKeys } from '../../core/store';
+import { onActionClicked, onMessage, onNotificationClicked } from '../actions';
+import { onMenuClicked } from '../menus';
+import {
+  closeSavedTabs,
+  handleSaveMessage,
+  isEligible,
+  markSaving,
+  saveByMode,
+  saveTabs,
+  selectTabs,
+  toSavedTab,
+  type SaveMode,
+} from '../save';
+import { dashUrl, fake, libraryGroups, resetBackground, setSettings } from './helpers';
+
+beforeEach(resetBackground);
+
+/** 5 normal tabs, 1 pinned (index 0, active) and 2 in a native group. */
+function standardWindow() {
+  const win = fake()._openWindow([
+    { url: 'https://pinned.com/', title: 'Pinned', pinned: true },
+    { url: 'https://a.com/', title: 'A', favIconUrl: 'https://a.com/favicon.ico' },
+    { url: 'https://b.com/', title: 'B' },
+    { url: 'https://c.com/', title: 'C' },
+    { url: 'https://d.com/', title: 'D' },
+    { url: 'https://e.com/', title: 'E' },
+    { url: 'https://g1.com/', title: 'G1' },
+    { url: 'https://g2.com/', title: 'G2' },
+  ]);
+  const ids = fake()._tabs.filter((t) => t.windowId === win).map((t) => t.id!);
+  fake()._addNativeGroup(win, [ids[6], ids[7]], 'Research', 'blue');
+  return { win, ids };
+}
+
+const urlsOf = (tabs: chrome.tabs.Tab[]) => tabs.map((t) => t.url);
+
+describe('acceptance 1.1: toolbar click saves the window', () => {
+  it('saves 7 tabs into one group and leaves only the pinned tab and the dashboard open', async () => {
+    const { win } = standardWindow();
+    const active = (await chrome.tabs.query({ active: true, windowId: win }))[0];
+    await onActionClicked(active);
+    const groups = await libraryGroups();
+    expect(groups).toHaveLength(1);
+    expect(groups[0].tabs).toHaveLength(7);
+    expect(groups[0].title).toBeTruthy();
+    const left = fake()._tabs.filter((t) => t.windowId === win);
+    expect(left.map((t) => t.url).sort()).toEqual([dashUrl(), 'https://pinned.com/'].sort());
+    // Acceptance 1.3: url, title, favicon and native group are kept.
+    const a = groups[0].tabs.find((t) => t.url === 'https://a.com/')!;
+    expect(a).toMatchObject({ title: 'A', favIconUrl: 'https://a.com/favicon.ico' });
+    expect(groups[0].tabs.find((t) => t.url === 'https://g1.com/')!.nativeGroup).toMatchObject({ title: 'Research', color: 'blue' });
+    expect(getStore().lastUndoLabel()).toBe('Save tabs');
+    const activity = await loadActivity();
+    expect(activity.allTime).toMatchObject({ saved: 7, closed: 7 });
+  });
+});
+
+describe('selectTabs', () => {
+  async function select(mode: SaveMode, tabIndex: number, patch: Partial<chrome.tabs.Tab> = {}) {
+    const { win } = standardWindow();
+    for (const t of fake()._tabs) if (t.windowId === win && patch.highlighted !== undefined) t.highlighted = false;
+    const all = await chrome.tabs.query({ windowId: win });
+    const tab = all[tabIndex];
+    return selectTabs(mode, { tab });
+  }
+
+  it('implements each mode', async () => {
+    expect(urlsOf(await select('tab', 0))).toEqual(['https://pinned.com/']);
+    expect(urlsOf(await select('all', 0))).toHaveLength(7);
+    expect(urlsOf(await select('all-except', 2))).not.toContain('https://b.com/');
+    expect(urlsOf(await select('left', 3))).toEqual(['https://a.com/', 'https://b.com/']);
+    expect(urlsOf(await select('right', 5))).toEqual(['https://g1.com/', 'https://g2.com/']);
+    expect(urlsOf(await select('group', 6))).toEqual(['https://g1.com/', 'https://g2.com/']);
+    expect(await select('group', 1)).toEqual([]);
+    expect(urlsOf(await select('window', 1))).toHaveLength(8);
+  });
+
+  it('selected: highlighted tabs, or just the context tab', async () => {
+    const { win } = standardWindow();
+    const tabs = fake()._tabs.filter((t) => t.windowId === win);
+    tabs[2].highlighted = true;
+    tabs[3].highlighted = true;
+    expect(urlsOf(await selectTabs('selected', { tab: tabs[2] }))).toEqual(['https://b.com/', 'https://c.com/']);
+    tabs[3].highlighted = false;
+    expect(urlsOf(await selectTabs('selected', { tab: tabs[0] }))).toEqual(['https://pinned.com/']);
+  });
+
+  it('all-windows covers every window', async () => {
+    standardWindow();
+    fake()._openWindow([{ url: 'https://w2.com/' }, { url: 'chrome://newtab/' }]);
+    expect(urlsOf(await selectTabs('all-windows'))).toContain('https://w2.com/');
+    expect(await selectTabs('all-windows')).toHaveLength(8);
+  });
+
+  it('respects includePinned and includeGrouped; window/group modes ignore them', async () => {
+    standardWindow();
+    await setSettings({ includePinned: true, includeGrouped: false });
+    const all = await selectTabs('all');
+    expect(urlsOf(all)).toContain('https://pinned.com/');
+    expect(urlsOf(all)).not.toContain('https://g1.com/');
+    expect(await selectTabs('window')).toHaveLength(8);
+    const g = fake()._tabs.find((t) => t.url === 'https://g1.com/')!;
+    expect(await selectTabs('group', { tab: g })).toHaveLength(2);
+  });
+
+  it("never selects Tabula Rasa's pages, the new tab page, empty or incognito tabs", async () => {
+    fake()._openWindow([
+      { url: dashUrl() },
+      { url: 'chrome://newtab/' },
+      { url: '' },
+      { url: 'about:blank' },
+      { url: 'https://x.com/', incognito: true },
+      { url: 'https://ok.com/' },
+    ]);
+    expect(urlsOf(await selectTabs('window'))).toEqual(['https://ok.com/']);
+    const s = await loadSettings();
+    expect(isEligible({ url: dashUrl() } as chrome.tabs.Tab, s, 'single')).toBe(false);
+  });
+
+  it('defaults to the active tab of the focused window', async () => {
+    standardWindow();
+    expect(urlsOf(await selectTabs('tab'))).toEqual(['https://pinned.com/']);
+    expect(await selectTabs('left')).toEqual([]);
+  });
+});
+
+describe('saveTabs', () => {
+  it('acceptance 1.4: duplicates are rejected unless saving a single tab explicitly', async () => {
+    await setSettings({ rejectDuplicates: true, closeOnSave: false });
+    await chrome.storage.local.set(stateToKeys(createGroup(emptyState(), { id: 'old', tabs: [{ id: 'x', url: 'https://a.com/', title: 'A' }] })));
+    fake()._openWindow([{ url: 'https://a.com/' }, { url: 'https://new.com/' }, { url: 'https://new.com/' }]);
+    const r = await saveByMode('all');
+    expect(r).toMatchObject({ ok: true, saved: 1, duplicates: 2 });
+    const a = fake()._tabs.find((t) => t.url === 'https://a.com/')!;
+    const r2 = await saveByMode('tab', { tab: a });
+    expect(r2).toMatchObject({ ok: true, saved: 1, duplicates: 0 });
+    // Everything already saved: nothing added.
+    const r3 = await saveByMode('all');
+    expect(r3).toMatchObject({ ok: true, saved: 0, groupIds: [] });
+    expect((await libraryGroups()).length).toBe(3);
+  });
+
+  it('acceptance 1.5: a failed write closes nothing and reports the error', async () => {
+    standardWindow();
+    const before = fake()._tabs.length;
+    await getStore().load();
+    (chrome.storage.local as unknown as { failNextSet: number }).failNextSet = 10;
+    const r = await saveByMode('all');
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/quota/i);
+    expect(fake()._tabs.length).toBe(before);
+    expect(fake()._notifications.at(-1)!.opts).toMatchObject({ title: "Couldn't save your tabs" });
+    (chrome.storage.local as unknown as { failNextSet: number }).failNextSet = 0;
+  });
+
+  it('acceptance 1.6: excluded sites are not saved by "save all"; removing them restores normal behaviour', async () => {
+    const { win } = standardWindow();
+    const b = fake()._tabs.find((t) => t.url === 'https://b.com/')!;
+    await onMenuClicked({ menuItemId: 'page:exclude-site', pageUrl: 'https://www.b.com/page', editable: false } as chrome.contextMenus.OnClickData, b);
+    expect((await loadSettings()).excludedSites).toEqual(['b.com']);
+    await setSettings({ closeOnSave: false, saveInBackground: true });
+    expect(urlsOf(await selectTabs('all', { tab: b }))).not.toContain('https://b.com/');
+    // Saving the excluded tab explicitly still works.
+    expect(urlsOf(await selectTabs('tab', { tab: b }))).toEqual(['https://b.com/']);
+    await setSettings({ excludedSites: [] });
+    expect(urlsOf(await selectTabs('all', { tab: b }))).toContain('https://b.com/');
+    expect(win).toBeGreaterThan(0);
+  });
+
+  it('acceptance 1.8: groups split by auto-sort rules land in their folders', async () => {
+    let s = createFolder(emptyState(), { id: 'dev', name: 'Dev' });
+    s = createFolder(s, { id: 'news', name: 'News' });
+    await chrome.storage.local.set({
+      ...stateToKeys(s),
+      [RULES_KEY]: [
+        { id: 'r1', match: 'domain', pattern: 'github.com', folderId: 'dev', tagId: 'tag-work', enabled: true },
+        { id: 'r2', match: 'title', pattern: 'news', folderId: 'news', enabled: true },
+        { id: 'r3', match: 'domain', pattern: 'x.com', folderId: 'gone', enabled: true },
+      ],
+    });
+    fake()._openWindow([
+      { url: 'https://github.com/a', title: 'Repo' },
+      { url: 'https://site.com/', title: 'Daily News' },
+      { url: 'https://gist.github.com/b', title: 'Gist' },
+      { url: 'https://x.com/', title: 'Other' },
+    ]);
+    const r = await saveByMode('all', {}, { title: 'Morning' });
+    expect(r.groupIds).toHaveLength(3);
+    const groups = await libraryGroups();
+    const byFolder = Object.fromEntries(groups.map((g) => [String(g.folderId), g]));
+    expect(byFolder.dev.tabs.map((t) => t.url)).toEqual(['https://github.com/a', 'https://gist.github.com/b']);
+    expect(byFolder.dev.tagIds).toEqual(['tag-work']);
+    expect(byFolder.news.tabs).toHaveLength(1);
+    expect(byFolder.null.tabs.map((t) => t.url)).toEqual(['https://x.com/']);
+    expect(groups.every((g) => g.title === 'Morning')).toBe(true);
+    expect(getStore().lastUndoLabel()).toBe('Save tabs');
+    await getStore().undo();
+    expect(await libraryGroups()).toHaveLength(0);
+  });
+
+  it('an explicit folder skips the rules', async () => {
+    let s = createFolder(emptyState(), { id: 'dev', name: 'Dev' });
+    s = createFolder(s, { id: 'pick', name: 'Pick' });
+    await chrome.storage.local.set({ ...stateToKeys(s), [RULES_KEY]: [{ id: 'r', match: 'domain', pattern: 'github.com', folderId: 'dev', enabled: true }] });
+    fake()._openWindow([{ url: 'https://github.com/' }]);
+    await saveByMode('all', {}, { folderId: 'pick' });
+    expect((await libraryGroups())[0].folderId).toBe('pick');
+  });
+
+  it('marks tabs as saving before closing them', async () => {
+    standardWindow();
+    await setSettings({ saveInBackground: true });
+    const removeSpy = vi.spyOn(chrome.tabs, 'remove');
+    let markedAtRemove: unknown;
+    removeSpy.mockImplementationOnce(async function (this: unknown, ids) {
+      markedAtRemove = (await chrome.storage.session.get(SAVING_TAB_IDS_KEY))[SAVING_TAB_IDS_KEY];
+      removeSpy.mockRestore();
+      return chrome.tabs.remove(ids as number[]);
+    });
+    await saveByMode('all');
+    expect(markedAtRemove).toHaveLength(7);
+    // Background: no dashboard opened since the pinned tab keeps the window alive.
+    expect(fake()._tabs.some((t) => t.url === dashUrl())).toBe(false);
+  });
+
+  it('keeps the window alive when closing all of its tabs in the background', async () => {
+    const win = fake()._openWindow([{ url: 'https://a.com/' }, { url: 'https://b.com/' }]);
+    await setSettings({ saveInBackground: true });
+    await saveByMode('all');
+    expect(fake()._windows.map((w) => w.id)).toEqual([win]);
+    expect(fake()._tabs.map((t) => t.url)).toEqual([dashUrl()]);
+  });
+
+  it('does not close tabs when closeOnSave is off or close: false', async () => {
+    fake()._openWindow([{ url: 'https://a.com/' }]);
+    await saveByMode('all', {}, { close: false, background: true });
+    expect(fake()._tabs).toHaveLength(1);
+    expect(await saveTabs([])).toMatchObject({ ok: true, saved: 0 });
+  });
+
+  it('shows a notification with an Open button that opens the dashboard', async () => {
+    fake()._openWindow([{ url: 'https://a.com/' }, { url: 'https://pin.com/', pinned: true }]);
+    await setSettings({ showSaveNotification: true, saveInBackground: true });
+    await saveByMode('all');
+    const n = fake()._notifications.at(-1)!;
+    expect(n.opts).toMatchObject({ message: 'Saved 1 tab.', buttons: [{ title: 'Open' }] });
+    await onNotificationClicked('other');
+    expect(fake()._tabs.some((t) => t.url === dashUrl())).toBe(false);
+    await onNotificationClicked(n.id);
+    expect(fake()._tabs.some((t) => t.url === dashUrl())).toBe(true);
+  });
+
+  it('reports a store load failure without closing anything', async () => {
+    fake()._openWindow([{ url: 'https://a.com/' }]);
+    vi.spyOn(getStore(), 'load').mockRejectedValueOnce(new Error('broken'));
+    const r = await saveByMode('all');
+    expect(r).toMatchObject({ ok: false, error: 'broken' });
+    expect(fake()._tabs).toHaveLength(1);
+  });
+});
+
+describe('helpers for pages', () => {
+  it('toSavedTab records pinned, group and drops huge data favicons', () => {
+    const groups = new Map([[5, { id: 5, title: 'T', color: 'red' } as chrome.tabGroups.TabGroup]]);
+    const t = toSavedTab({ url: 'https://a.com/', title: '', pinned: true, groupId: 5, favIconUrl: 'data:' + 'x'.repeat(5000) } as chrome.tabs.Tab, groups);
+    expect(t).toMatchObject({ url: 'https://a.com/', title: 'https://a.com/', pinned: true, nativeGroup: { key: '5', title: 'T', color: 'red' } });
+    expect(t.favIconUrl).toBeUndefined();
+    const u = toSavedTab({ pendingUrl: 'https://p.com/', groupId: 9, favIconUrl: 'data:small' } as chrome.tabs.Tab);
+    expect(u).toMatchObject({ url: 'https://p.com/', favIconUrl: 'data:small', nativeGroup: { key: '9', title: '', color: 'grey' } });
+    expect(u.pinned).toBeUndefined();
+  });
+
+  it('markSaving and closeSavedTabs', async () => {
+    const win = fake()._openWindow([{ url: 'https://a.com/' }]);
+    const id = fake()._tabs[0].id!;
+    await markSaving([42]);
+    await closeSavedTabs([id, id]);
+    expect((await chrome.storage.session.get(SAVING_TAB_IDS_KEY))[SAVING_TAB_IDS_KEY]).toEqual([42, id]);
+    expect(fake()._windows.map((w) => w.id)).toEqual([win]);
+    await closeSavedTabs([]);
+  });
+
+  it('closeSavedTabs unmarks tabs that failed to close', async () => {
+    fake()._openWindow([{ url: 'https://a.com/' }, { url: 'https://b.com/' }]);
+    const id = fake()._tabs[0].id!;
+    vi.spyOn(chrome.tabs, 'remove').mockRejectedValueOnce(new Error('nope'));
+    await closeSavedTabs([id]);
+    expect((await chrome.storage.session.get(SAVING_TAB_IDS_KEY))[SAVING_TAB_IDS_KEY]).toEqual([]);
+  });
+});
+
+describe('page messages', () => {
+  it('saves via { type: "save", mode, tabId } and answers asynchronously', async () => {
+    fake()._openWindow([{ url: 'https://a.com/' }, { url: 'https://b.com/' }]);
+    await setSettings({ saveInBackground: true });
+    const b = fake()._tabs[1];
+    const response = await new Promise<unknown>((resolve) => {
+      expect(onMessage({ type: 'save', mode: 'tab', tabId: b.id }, {}, resolve)).toBe(true);
+    });
+    expect(response).toMatchObject({ ok: true, groupIds: [expect.any(String)] });
+    expect(await handleSaveMessage({ type: 'save', mode: 'tab', tabId: 12345 })).toMatchObject({ ok: false });
+    expect(onMessage({ type: 'save', mode: 'bogus' }, {}, () => undefined)).toBe(false);
+    expect(onMessage(null, {}, () => undefined)).toBe(false);
+  });
+
+  it('reports failures in the response', async () => {
+    fake()._openWindow([{ url: 'https://a.com/' }]);
+    await getStore().load();
+    (chrome.storage.local as unknown as { failNextSet: number }).failNextSet = 10;
+    const r = await handleSaveMessage({ type: 'save', mode: 'all', title: 'T', folderId: null });
+    expect(r.ok).toBe(false);
+    expect(r.error).toBeTruthy();
+    (chrome.storage.local as unknown as { failNextSet: number }).failNextSet = 0;
+  });
+});
