@@ -22,7 +22,7 @@ async function mount() {
 }
 
 const firstTab = (store: Store) => {
-  const g = Object.values(store.state.groups).find((x) => x.tabs.length)!;
+  const g = Object.values(store.getState().groups).find((x) => x.tabs.length)!;
   return g.tabs[0];
 };
 
@@ -46,10 +46,10 @@ describe('editing a saved tab', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(findTab(store.state, tab.id)?.tab.url).toBe('https://example.org/new');
+    expect(findTab(store.getState(), tab.id)?.tab.url).toBe('https://example.org/new');
     const again = new Store();
     await again.load();
-    expect(findTab(again.state, tab.id)?.tab.url).toBe('https://example.org/new');
+    expect(findTab(again.getState(), tab.id)?.tab.url).toBe('https://example.org/new');
   });
 
   it('keeps the old link when the new one could run code', async () => {
@@ -62,7 +62,7 @@ describe('editing a saved tab', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(findTab(store.state, tab.id)?.tab.url).toBe(before);
+    expect(findTab(store.getState(), tab.id)?.tab.url).toBe(before);
     expect(await screen.findByText(/isn’t a link that can be opened/)).toBeInTheDocument();
   });
 
@@ -79,6 +79,6 @@ describe('editing a saved tab', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(findTab(store.state, tab.id)?.tab.title).toBe('Renamed');
+    expect(findTab(store.getState(), tab.id)?.tab.title).toBe('Renamed');
   });
 });
