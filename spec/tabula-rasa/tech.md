@@ -11,8 +11,8 @@ A Manifest V3 Chrome extension written in TypeScript, built with Vite, UI in Rea
 
 ### Extension platform
 **Choice:** Chrome Manifest V3 (service worker background, extension pages for the dashboard, popup and options).
-**Why:** MV2 is gone from the Chrome Web Store; MV3 is the only option for REQ-1..REQ-14. All features (saving tabs, tab groups, context menus, commands, new-tab override) are available in MV3. Works unchanged in Chromium browsers (Edge, Brave, Vivaldi, Arc).
-**Alternatives considered:** WebExtension polyfill for Firefox. Deferred: Firefox lacks `chrome.tabGroups`. The store layer is written so a Firefox port only needs an adapter.
+**Why:** MV2 is gone from the Chrome Web Store; MV3 is the only option for REQ-1..REQ-14. All features (saving tabs, tab groups, context menus, commands, new-tab override) are available in MV3. Target browser: Chrome only. Other Chromium browsers may work but are not tested or supported.
+**Alternatives considered:** WebExtension polyfill for other browsers. Out of scope: only Chrome is supported.
 
 ### Language
 **Choice:** TypeScript (strict), `typescript@6`.
@@ -62,7 +62,7 @@ A Manifest V3 Chrome extension written in TypeScript, built with Vite, UI in Rea
 **Choice:** TypeScript `tsc --noEmit` as the gate, Prettier for formatting. ESLint is left out of v1 to keep the dependency surface small; add `typescript-eslint` once TS 7 support settles.
 
 ## Constraints & risks
-- **Chrome-only APIs**: `chrome.tabGroups` (Chrome 89+) has no Firefox equivalent; group colors/titles degrade gracefully where unavailable.
+- **Chrome-only APIs**: `chrome.tabGroups`, `chrome.sidePanel` and the `favicon` permission are used freely, since Chrome is the only target.
 - **Whole-document writes**: simple and atomic, but every change rewrites the document. Mitigated by a debounced write queue; documented threshold to move to IndexedDB.
 - **dnd-kit maintenance pace**: stable but slow-moving. Contained behind our components.
 - **No real-browser tests in the build sandbox**: e2e must run on a local machine or Forgejo.

@@ -8,7 +8,7 @@ Classification: store listings, official sites and READMEs are **documented**; u
 
 ## Legal constraints
 - **The new-tab manager is CC BY-NC-ND 4.0**: ideas only, never code or assets.
-- **The list-style saver's name is a registered trademark**, and a fork was taken down for using it. Never use any competitor's name in the product name, branding or docs; describe its text format generically ("pipe text").
+- **The list-style saver's name is a registered trademark**, and a fork was taken down for using it. Never use any competitor's name in the product name or branding. Other apps may be named only to describe import and export compatibility ("Import from OneTab"), never in comparisons or marketing.
 - The reference extension itself is closed source: we clone behavior and UX, not code or assets.
 
 ## The list-style saver (about 2M users, 3.8 stars)
@@ -33,7 +33,7 @@ Classification: store listings, official sites and READMEs are **documented**; u
 - Canvas view, Zen mode, wallpapers, custom CSS (niche).
 
 ## What users complain about (category-wide)
-Data loss dominates: updates of the list-style saver wiping all tabs (Firefox add-on 1-star reviews, Mar-Aug 2026), Session Buddy v4 losing years of data, Toby paywalling and account deletion. Also: forced pinned tab, no control over deletion, no visible excluded-site list, no way to hide context menu items, exports that drop folders/stars.
+Data loss dominates: updates of the list-style saver wiping all tabs (Firefox add-on 1-star reviews, Mar-Aug 2026), other session managers losing years of data after an update, and a paywall followed by account deletion. Also: forced pinned tab, no control over deletion, no visible excluded-site list, no way to hide context menu items, exports that drop folders/stars.
 
 ## Ranked features to absorb (recommended)
 1. Automatic versioned local snapshots + snapshot before every migration + restore screen (+ optional scheduled JSON backups to Downloads).

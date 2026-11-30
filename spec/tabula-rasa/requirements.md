@@ -167,7 +167,7 @@ Source: [Ref], [List] restore settings.
 Source: [Ref], [List].
 
 - **9.0.1 (Ubiquitous)**: The system shall support selecting tabs and groups with checkboxes, Shift-click ranges and Ctrl/Cmd-click toggling, and select all visible.
-- **9.0.2 (State-Driven)**: While items are selected, the system shall show an action bar with: Restore, Delete, Move (to new group with optional name and folder, or to existing group), Merge (groups), Star, Tag, Copy as "Title - URL" / "URL only" / "Markdown" / pipe text, Export.
+- **9.0.2 (State-Driven)**: While items are selected, the system shall show an action bar with: Restore, Delete, Move (to new group with optional name and folder, or to existing group), Merge (groups), Star, Tag, Copy as "Title - URL" / "URL only" / "Markdown" / OneTab text, Export.
 - **9.0.3 (Ubiquitous)**: Bulk actions shall be undoable.
 
 #### Acceptance Criteria
@@ -240,9 +240,10 @@ Source: [Ref], [New] redo.
 Source: [Ref], [List] format, [NewTab] backups, [New] standalone HTML.
 
 - **15.0.1 (Ubiquitous)**: The system shall export everything as lossless JSON (folders, groups, tabs, tags, notes, stars, locks, settings).
-- **15.0.2 (Ubiquitous)**: The system shall import Tabula Rasa JSON, the reference extension's JSON export (best effort), pipe text (`URL | Title`, blank line between groups, bare URLs accepted), Session Buddy JSON, Tab Session Manager JSON, Toby JSON, and plain URL lists, choosing Merge or Replace (Replace takes a backup first).
+- **15.0.1a (Note)**: Other apps are named in this requirement only for import and export interoperability.
+- **15.0.2 (Ubiquitous)**: The system shall import Tabula Rasa JSON, TheTab JSON export (best effort), OneTab text (`URL | Title`, blank line between groups, bare URLs accepted), Session Buddy JSON, Tab Session Manager JSON, Toby JSON, and plain URL lists, choosing Merge or Replace (Replace takes a backup first).
 - **15.0.3 (Event-Driven)**: When the user drops an export file onto the dashboard, the system shall offer to import it.
-- **15.0.4 (Ubiquitous)**: The system shall export a group or selection as bookmarks HTML, Markdown, CSV, URL list, pipe text, or a standalone shareable HTML page.
+- **15.0.4 (Ubiquitous)**: The system shall export a group or selection as bookmarks HTML, Markdown, CSV, URL list, OneTab text, or a standalone shareable HTML page.
 - **15.0.5 (Unwanted Behavior)**: If an import contains invalid lines or entries, then the system shall import the valid ones and report how many were skipped.
 
 #### Acceptance Criteria

@@ -68,7 +68,7 @@ Legend: [D] documented on site/store, [CL] changelog only, [R] reviews only, [O]
 
 ### Import / export
 - Export JSON; import JSON with Merge or Replace (Replace takes a backup first); paste-or-upload modal; drop file on page. [D][CL]
-- Import sources: The reference extension's JSON export, pipe text, Session Buddy JSON, Tab Session Manager JSON. [D]
+- Import sources: The reference extension's JSON export, OneTab text, Session Buddy JSON, Tab Session Manager JSON. [D]
 - Per-group export as bookmarks HTML, Markdown, CSV, URL list. [CL]
 
 ### Backup and safety

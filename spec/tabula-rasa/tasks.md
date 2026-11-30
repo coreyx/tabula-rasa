@@ -33,8 +33,8 @@ This document defines the implementation plan as a numbered checklist. Each task
 - [ ] **TASK-4: Import / export**
   - **Associated Acceptance Criteria**: `15.1`, `15.2`, `15.3`
   - **Concrete Steps**:
-    1. Parsers: Tabula Rasa JSON, the reference extension's JSON export (best effort), pipe text, Session Buddy, Tab Session Manager, Toby, URL list; format auto-detect; skipped-line counting.
-    2. Exporters: JSON, pipe text, Markdown, CSV, bookmarks HTML, URL list, share HTML.
+    1. Parsers: Tabula Rasa JSON, TheTab JSON export (best effort), OneTab text, Session Buddy, Tab Session Manager, Toby, URL list; format auto-detect; skipped-line counting.
+    2. Exporters: JSON, OneTab text, Markdown, CSV, bookmarks HTML, URL list, share HTML.
     3. Fixture-based tests.
 
 - [ ] **TASK-5: Service worker**
