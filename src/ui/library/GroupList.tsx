@@ -1,0 +1,186 @@
+/** The main column: breadcrumb and subfolders, a "new group" drop zone, the groups, and an end zone. */
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { childFolders, folderPath, type Id } from '../../core/model';
+import { Icon } from '../components/Icon';
+import { useDragItem, useDropZone } from '../dnd/DndProvider';
+import { plural, t } from '../i18n';
+import { useActions } from './actions';
+import { isSpecialView, useLib } from './context';
+import { GroupCard } from './GroupCard';
+import type { VisibleResult } from './visible';
+
+export function GroupList({ visible }: { visible: VisibleResult }) {
+  const lib = useLib();
+  const actions = useActions();
+  const folderId: Id | null = isSpecialView(lib.folder) ? null : lib.folder;
+  const dropFolder = lib.folder === 'all' || lib.folder === 'starred' ? null : folderId;
+  const showFolder = lib.folder === 'all' || lib.folder === 'starred' || visible.includesSubfolders;
+  const searching = !!lib.query.trim();
+  const shown = useProgressive(visible, lib.folder + '\u0000' + lib.query);
+
+  return (
+    <div className="group-list">
+      <Breadcrumb />
+      {!searching && <NewGroupZone folderId={dropFolder} />}
+      {visible.groups.slice(0, shown.count).map((v) => (
+        <GroupCard key={v.group.id} group={v.group} tabs={v.tabs} narrowed={v.narrowed} showFolder={showFolder} />
+      ))}
+      {shown.count < visible.groups.length && (
+        <div ref={shown.sentinel} className="load-more">
+          <button type="button" className="btn" onClick={shown.more}>
+            {plural(visible.groups.length - shown.count, 'showMoreOne', 'Show $1 more group', 'showMore', 'Show $1 more groups')}
+          </button>
+        </div>
+      )}
+      {!visible.groups.length && (
+        <div className="empty-state">
+          {searching ? (
+            <>
+              <p>{t('noResults', 'Nothing matches “$1”.', [lib.query.trim()])}</p>
+              <button type="button" className="btn" onClick={() => lib.setQuery('')}>
+                {t('clearSearch', 'Clear search')}
+              </button>
+            </>
+          ) : lib.tagFilter.length ? (
+            <>
+              <p>{t('noTagResults', 'No groups have these tags here.')}</p>
+              <button type="button" className="btn" onClick={() => lib.setTagFilter([])}>
+                {t('clearTags', 'Clear tag filter')}
+              </button>
+            </>
+          ) : (
+            <>
+              <p>{lib.folder === 'starred' ? t('noStarred', 'Star a group or tab to see it here.') : t('emptyFolder', 'No groups here yet.')}</p>
+              <p className="muted">{t('emptyHint', 'Save your open tabs with the toolbar button, or drag groups in from another folder.')}</p>
+              {lib.folder !== 'starred' && (
+                <button type="button" className="btn" onClick={() => void actions.createGroup(dropFolder)}>
+                  <Icon name="plus" /> {t('newEmptyGroup', 'New empty group')}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      {!searching && <EndZone folderId={dropFolder} />}
+    </div>
+  );
+}
+
+/** Tabs rendered in the first pass; more load as the end of the list scrolls into view. */
+const TAB_BUDGET = 1500;
+
+/**
+ * Renders large libraries in slices so the first paint stays fast: groups up to about TAB_BUDGET tabs, then another
+ * slice each time the sentinel nears the viewport. Resets when the folder or search changes.
+ */
+function useProgressive(visible: VisibleResult, resetKey: string) {
+  const [budget, setBudget] = useState(TAB_BUDGET);
+  const sentinelEl = useRef<HTMLDivElement | null>(null);
+  useEffect(() => setBudget(TAB_BUDGET), [resetKey]);
+  const count = useMemo(() => {
+    let tabs = 0;
+    let i = 0;
+    for (; i < visible.groups.length; i++) {
+      tabs += Math.max(1, visible.groups[i].group.collapsed ? 1 : visible.groups[i].tabs.length);
+      if (tabs > budget && i >= 10) break;
+    }
+    return Math.min(visible.groups.length, i + 1);
+  }, [visible.groups, budget]);
+  const more = () => setBudget((b) => b + TAB_BUDGET);
+  const [observer] = useState(() =>
+    typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setBudget((b) => b + TAB_BUDGET), { rootMargin: '800px' }),
+  );
+  useEffect(() => () => observer?.disconnect(), [observer]);
+  const sentinel = (el: HTMLDivElement | null) => {
+    if (sentinelEl.current) observer?.unobserve(sentinelEl.current);
+    sentinelEl.current = el;
+    if (el) observer?.observe(el);
+  };
+  return { count, more, sentinel };
+}
+
+function Breadcrumb() {
+  const lib = useLib();
+  const actions = useActions();
+  if (isSpecialView(lib.folder)) {
+    const label = lib.folder === 'all' ? t('allGroups', 'All groups') : lib.folder === 'unfiled' ? t('unfiled', 'Unfiled') : t('starred', 'Starred');
+    return (
+      <div className="crumbs">
+        <h2>{label}</h2>
+      </div>
+    );
+  }
+  const path = folderPath(lib.state, lib.folder);
+  const subs = childFolders(lib.state, lib.folder);
+  return (
+    <div className="crumbs">
+      <nav aria-label={t('folderPath', 'Folder path')}>
+        {path.map((f, i) => (
+          <span key={f.id}>
+            {i > 0 && <span className="sep">/</span>}
+            {i < path.length - 1 ? (
+              <button type="button" className="link-btn" onClick={() => lib.setFolder(f.id)}>
+                {f.name}
+              </button>
+            ) : (
+              <h2 onDoubleClick={() => lib.setEditing({ kind: 'folder', id: f.id })} title={t('renameHint', 'Double-click to rename')}>
+                {f.name}
+              </h2>
+            )}
+          </span>
+        ))}
+      </nav>
+      {subs.length > 0 && (
+        <div className="subfolders" aria-label={t('subfolders', 'Subfolders')}>
+          {subs.map((f) => (
+            <SubfolderChip key={f.id} id={f.id} name={f.name} />
+          ))}
+        </div>
+      )}
+      <button type="button" className="btn ghost small" onClick={() => void actions.createFolder(lib.folder as Id)}>
+        <Icon name="folderPlus" size={14} /> {t('newSubfolder', 'New subfolder')}
+      </button>
+    </div>
+  );
+}
+
+/** Subfolder chips are drop targets too, so groups can go one level down without the sidebar. */
+const SubfolderChip = memo(function SubfolderChip({ id, name }: { id: Id; name: string }) {
+  const lib = useLib();
+  const dnd = useDragItem({ type: 'folder', id }, { type: 'folder', id });
+  return (
+    <button
+      ref={dnd.setNodeRef}
+      type="button"
+      className={'chip' + (dnd.indicator ? ' drop-inside' : '')}
+      {...dnd.rowProps}
+      onClick={() => lib.setFolder(id)}
+    >
+      <Icon name="folder" size={14} /> {name}
+    </button>
+  );
+});
+
+function NewGroupZone({ folderId }: { folderId: Id | null }) {
+  const z = useDropZone({ type: 'newGroup', folderId });
+  return (
+    <div ref={z.setNodeRef} className={'drop-zone new-group' + (z.visible ? ' visible' : '') + (z.indicator ? ' over' : '')} aria-hidden={!z.visible}>
+      <Icon name="plus" /> {t('dropNewGroup', 'Drop tabs here to make a new group')}
+    </div>
+  );
+}
+
+function EndZone({ folderId }: { folderId: Id | null }) {
+  const z = useDropZone({ type: 'groupListEnd', folderId });
+  return <div ref={z.setNodeRef} className={'drop-zone list-end' + (z.visible ? ' visible' : '') + (z.indicator ? ' over' : '')} aria-hidden />;
+}
+
+export function FooterTotals({ visible }: { visible: VisibleResult }) {
+  return (
+    <p className="footer-totals" aria-live="polite">
+      {plural(visible.groups.length, 'groupOne', '$1 group', 'groupMany', '$1 groups')} · {plural(visible.tabCount, 'tabOne', '$1 tab', 'tabMany', '$1 tabs')}
+    </p>
+  );
+}

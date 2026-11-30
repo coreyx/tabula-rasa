@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { groupsInFolder, childFolders } from '../../core/model';
+import { resolveDrop, type DropAction } from '../dnd/resolve';
+import { sampleState } from './fixture';
+
+const s = sampleState();
+const apply = (a: DropAction) => {
+  expect(a?.kind).toBe('apply');
+  return (a as Extract<DropAction, { kind: 'apply' }>).fn(s);
+};
+
+describe('resolveDrop: folders', () => {
+  it('nests a folder inside another', () => {
+    const next = apply(resolveDrop({ type: 'folder', id: 'home' }, { type: 'folder', id: 'work' }, 'inside', s));
+    expect(next.folders.home.parentId).toBe('work');
+  });
+  it('reorders folders before and after siblings', () => {
+    const next = apply(resolveDrop({ type: 'folder', id: 'home' }, { type: 'folder', id: 'work' }, 'before', s));
+    expect(childFolders(next, null).map((f) => f.id)).toEqual(['home', 'work']);
+  });
+  it('refuses to put a folder inside its own subfolder', () => {
+    const a = resolveDrop({ type: 'folder', id: 'work' }, { type: 'folder', id: 'sub' }, 'inside', s);
+    expect(a?.kind).toBe('refuse');
+  });
+  it('ignores a drop on itself or where it already is', () => {
+    expect(resolveDrop({ type: 'folder', id: 'work' }, { type: 'folder', id: 'work' }, 'inside', s)).toBeNull();
+    expect(resolveDrop({ type: 'folder', id: 'work' }, { type: 'folder', id: 'home' }, 'before', s)).toBeNull();
+  });
+  it('moves a subfolder to the top level on the root zone', () => {
+    const next = apply(resolveDrop({ type: 'folder', id: 'sub' }, { type: 'folderRoot' }, 'inside', s));
+    expect(next.folders.sub.parentId).toBeNull();
+  });
+});
+
+describe('resolveDrop: groups', () => {
+  it('moves groups into a folder from the sidebar', () => {
+    const next = apply(resolveDrop({ type: 'group', id: 'g4', ids: ['g4'] }, { type: 'folder', id: 'work' }, 'inside', s));
+    expect(next.groups.g4.folderId).toBe('work');
+  });
+  it('moves every selected group together', () => {
+    const next = apply(resolveDrop({ type: 'group', id: 'g4', ids: ['g4', 'g5'] }, { type: 'folder', id: 'sub' }, 'inside', s));
+    expect([next.groups.g4.folderId, next.groups.g5.folderId]).toEqual(['sub', 'sub']);
+  });
+  it('reorders within a folder and marks the drop as a reorder', () => {
+    const a = resolveDrop({ type: 'group', id: 'g2', ids: ['g2'] }, { type: 'group', id: 'g1' }, 'after', s);
+    expect(a && a.kind === 'apply' && a.reorders).toBe(true);
+    expect(groupsInFolder(apply(a), 'work').map((g) => g.id)).toEqual(['g1', 'g2']);
+  });
+  it('merges when dropped onto the middle of a group', () => {
+    const next = apply(resolveDrop({ type: 'group', id: 'g2', ids: ['g2'] }, { type: 'group', id: 'g1' }, 'inside', s));
+    expect(next.groups.g2).toBeUndefined();
+    expect(next.groups.g1.tabs.map((x) => x.id)).toContain('b1');
+  });
+  it('unfiles a group on the Unfiled row', () => {
+    const next = apply(resolveDrop({ type: 'group', id: 'g1', ids: ['g1'] }, { type: 'unfiled' }, 'inside', s));
+    expect(next.groups.g1.folderId).toBeNull();
+  });
+  it('does nothing when the group is already in that folder', () => {
+    expect(resolveDrop({ type: 'group', id: 'g1', ids: ['g1'] }, { type: 'folder', id: 'work' }, 'inside', s)).toBeNull();
+  });
+});
+
+describe('resolveDrop: tabs', () => {
+  it('reorders tabs within a group', () => {
+    const next = apply(resolveDrop({ type: 'tab', id: 'a1', ids: ['a1'], groupId: 'g1' }, { type: 'tab', id: 'a2', groupId: 'g1' }, 'after', s));
+    expect(next.groups.g1.tabs.map((x) => x.id)).toEqual(['a2', 'a1']);
+  });
+  it('moves tabs to another group at a position', () => {
+    const next = apply(resolveDrop({ type: 'tab', id: 'a1', ids: ['a1', 'a2'], groupId: 'g1' }, { type: 'tab', id: 'd1', groupId: 'g4' }, 'before', s));
+    expect(next.groups.g4.tabs.map((x) => x.id)).toEqual(['a1', 'a2', 'd1']);
+    expect(next.groups.g1).toBeUndefined(); // emptied groups are removed
+  });
+  it('makes a new group when tabs land on a folder, and reports its id for renaming', () => {
+    const a = resolveDrop({ type: 'tab', id: 'b1', ids: ['b1'], groupId: 'g2' }, { type: 'folder', id: 'home' }, 'inside', s, () => 'new1');
+    expect(a && a.kind === 'apply' && a.newGroupId).toBe('new1');
+    const next = apply(a);
+    expect(next.groups.new1.folderId).toBe('home');
+    expect(next.groups.new1.tabs.map((x) => x.id)).toEqual(['b1']);
+  });
+  it('makes a new group on the new-group zone', () => {
+    const next = apply(resolveDrop({ type: 'tab', id: 'e1', ids: ['e1'], groupId: 'g5' }, { type: 'newGroup', folderId: 'work' }, 'inside', s, () => 'new2'));
+    expect(next.groups.new2.folderId).toBe('work');
+  });
+  it('ignores a tab dropped on its own group card', () => {
+    expect(resolveDrop({ type: 'tab', id: 'a1', ids: ['a1'], groupId: 'g1' }, { type: 'group', id: 'g1' }, 'inside', s)).toBeNull();
+  });
+});
+
+describe('resolveDrop: live tabs from open windows', () => {
+  it('saves into an existing group at the drop position', () => {
+    const a = resolveDrop({ type: 'liveTab', tabId: 7, tabIds: [7] }, { type: 'tab', id: 'a2', groupId: 'g1' }, 'before', s);
+    expect(a).toEqual({ kind: 'live', source: { type: 'liveTab', tabId: 7, tabIds: [7] }, dest: { type: 'group', groupId: 'g1', index: 1 } });
+  });
+  it('saves a window as a new group in a folder', () => {
+    const a = resolveDrop({ type: 'liveWindow', windowId: 3 }, { type: 'folder', id: 'home' }, 'inside', s);
+    expect(a && a.kind === 'live' && a.dest).toEqual({ type: 'newGroup', folderId: 'home', index: 0 });
+  });
+  it('has nowhere to go on the folder root zone', () => {
+    expect(resolveDrop({ type: 'liveGroup', groupId: 1, windowId: 3 }, { type: 'folderRoot' }, 'inside', s)).toBeNull();
+  });
+});

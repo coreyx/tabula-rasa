@@ -1,0 +1,102 @@
+/* Design tokens. Bold = neo-brutalist, matching the reference extension (2px borders, square corners, uppercase tracked labels).
+   Minimal = softer: hairline borders, rounded corners, sentence-case labels. Light/dark via [data-theme]. */
+:root {
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 0.6875rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+
+  --primary: #2f5bff;
+  --primary-strong: #1f44d6;
+  --on-primary: #ffffff;
+  --danger: #d92d20;
+  --success: #12805c;
+  --warning: #b54708;
+  --star: #e8a400;
+
+  --bg: #f4f4f0;
+  --surface: #ffffff;
+  --surface-2: #ececE6;
+  --surface-3: #e0e0d8;
+  --text: #111111;
+  --text-2: #4a4a46;
+  --text-3: #6b6b66;
+  --border: #111111;
+  --border-soft: #c9c9c1;
+  --focus: #2f5bff;
+  --selected: #dfe6ff;
+  --drop: #2f5bff;
+  --drop-bg: rgba(47, 91, 255, 0.12);
+  --shadow: 3px 3px 0 #111111;
+  --overlay: rgba(0, 0, 0, 0.35);
+
+  --bw: 2px;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --label-transform: uppercase;
+  --label-spacing: 0.08em;
+  --label-weight: 800;
+
+  --pad: 12px;
+  --row-h: 34px;
+  --gap: 12px;
+
+  --t-fast: 120ms;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --primary: #5b7cff;
+  --primary-strong: #7d97ff;
+  --on-primary: #0b0b0b;
+  --danger: #ff6b5f;
+  --success: #3ccf91;
+  --warning: #f5a524;
+  --star: #ffc53d;
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --surface-2: #202024;
+  --surface-3: #2b2b31;
+  --text: #f2f2ee;
+  --text-2: #c4c4bd;
+  --text-3: #9a9a93;
+  --border: #e8e8e2;
+  --border-soft: #3a3a40;
+  --focus: #7d97ff;
+  --selected: #23305e;
+  --drop: #7d97ff;
+  --drop-bg: rgba(125, 151, 255, 0.16);
+  --shadow: 3px 3px 0 #000000;
+  --overlay: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+:root[data-style='minimal'] {
+  --bw: 1px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --label-transform: none;
+  --label-spacing: 0;
+  --label-weight: 600;
+  --border: var(--border-soft);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+:root[data-style='minimal'][data-theme='dark'] {
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-density='compact'] {
+  --pad: 8px;
+  --row-h: 28px;
+  --gap: 8px;
+}
+
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
