@@ -15,7 +15,9 @@
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "zip": "node scripts/zip.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "i18n": "node scripts/i18n.mjs",
+    "i18n:check": "node scripts/i18n.mjs --check"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

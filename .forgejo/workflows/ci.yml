@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: docker
+    container:
+      image: node:22
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Translations up to date
+        run: npm run i18n:check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Package
+        run: npm run zip
+
+      # Forgejo's artifact server speaks the v3 protocol; upload-artifact@v4 is not supported there.
+      - name: Upload extension zip
+        uses: actions/upload-artifact@v3
+        with:
+          name: tabula-rasa-extension
+          path: tabula-rasa-*.zip
+          if-no-files-found: error
+
+  e2e:
+    runs-on: docker
+    needs: build
+    container:
+      # Playwright's own image ships Chromium and its system libraries; keep the tag in step with package.json.
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: End-to-end tests
+        run: npm run e2e
+        env:
+          CI: 'true'

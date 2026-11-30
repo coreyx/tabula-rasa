@@ -1,0 +1,2516 @@
+{
+  "extName": {
+    "message": "Tabula Rasa",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Save your tabs into groups, organize them in folders by drag and drop, find anything fast, and never lose them.",
+    "description": "Store description"
+  },
+  "actionTitle": {
+    "message": "Tabula Rasa: save tabs",
+    "description": "Toolbar button tooltip"
+  },
+  "cmdSaveAll": {
+    "message": "Save all tabs in this window"
+  },
+  "cmdSidePanel": {
+    "message": "Open the side panel"
+  },
+  "cmdDashboard": {
+    "message": "Open Tabula Rasa"
+  },
+  "cmdSaveTab": {
+    "message": "Save the current tab"
+  },
+  "a11yCancelled": {
+    "message": "Cancelled."
+  },
+  "a11yDropped": {
+    "message": "Dropped."
+  },
+  "a11yFolder": {
+    "message": "folder"
+  },
+  "a11yGroup": {
+    "message": "group"
+  },
+  "a11yGroups": {
+    "message": "$1 groups"
+  },
+  "a11yInstructions": {
+    "message": "To move this item, press Space or Enter, use the arrow keys, then press Space or Enter again to drop it, or Escape to cancel."
+  },
+  "a11yNoTarget": {
+    "message": "Not over a drop target."
+  },
+  "a11yOpenTabs": {
+    "message": "open tabs"
+  },
+  "a11yPicked": {
+    "message": "Picked up $1. Use the arrow keys to move, Space to drop, Escape to cancel."
+  },
+  "a11yTab": {
+    "message": "tab"
+  },
+  "a11yTabs": {
+    "message": "$1 tabs"
+  },
+  "addNote": {
+    "message": "Add note"
+  },
+  "addWindow": {
+    "message": "Add this window’s tabs"
+  },
+  "allGroups": {
+    "message": "All groups"
+  },
+  "backups": {
+    "message": "Backups"
+  },
+  "bkActions": {
+    "message": "Actions"
+  },
+  "bkBackupNow": {
+    "message": "Back up now"
+  },
+  "bkBmDenied": {
+    "message": "The bookmark mirror needs permission to manage bookmarks."
+  },
+  "bkBmDone": {
+    "message": "Bookmarks folder updated"
+  },
+  "bkBmExplain": {
+    "message": "One-way: the folder is rebuilt from your library and nothing else in your bookmarks is touched. Turning it on asks for permission to manage bookmarks."
+  },
+  "bkBmFailed": {
+    "message": "Couldn’t update the bookmarks folder."
+  },
+  "bkBmNoPerm": {
+    "message": "Permission is missing, so the folder isn’t being updated."
+  },
+  "bkBmOff": {
+    "message": "Bookmark mirror turned off. The bookmarks folder was left in place."
+  },
+  "bkBmOn": {
+    "message": "Bookmark mirror turned on"
+  },
+  "bkBmRebuild": {
+    "message": "Update the folder now"
+  },
+  "bkBmToggle": {
+    "message": "Mirror my saved groups into a “Tabula Rasa” bookmarks folder"
+  },
+  "bkBookmarks": {
+    "message": "Bookmark mirror"
+  },
+  "bkContents": {
+    "message": "Contents"
+  },
+  "bkCrash": {
+    "message": "Crash protection"
+  },
+  "bkCrashBody": {
+    "message": "$1 tabs from $2 windows weren’t reopened."
+  },
+  "bkCrashDismiss": {
+    "message": "Dismiss"
+  },
+  "bkCrashHead": {
+    "message": "Your last browser session ended unexpectedly."
+  },
+  "bkCrashSave": {
+    "message": "Save them as groups"
+  },
+  "bkCrashToggle": {
+    "message": "Remember my open tabs every 5 minutes and offer them back after a crash"
+  },
+  "bkDaily": {
+    "message": "Every day"
+  },
+  "bkDelete": {
+    "message": "Delete"
+  },
+  "bkDeleteFrom": {
+    "message": "Delete snapshot from $1"
+  },
+  "bkDlDenied": {
+    "message": "Scheduled backups need permission to save files to Downloads."
+  },
+  "bkDlNoPerm": {
+    "message": "Permission to save files is missing."
+  },
+  "bkDownload": {
+    "message": "Download"
+  },
+  "bkDownloadFrom": {
+    "message": "Download snapshot from $1"
+  },
+  "bkExportLink": {
+    "message": "Export or import"
+  },
+  "bkFileDone": {
+    "message": "Backup saved to Downloads/$1"
+  },
+  "bkFileFailed": {
+    "message": "Backup failed: $1"
+  },
+  "bkFiles": {
+    "message": "Backup files"
+  },
+  "bkFilesExplain": {
+    "message": "Files go to Downloads/$1. This asks for permission to save files."
+  },
+  "bkGroupMany": {
+    "message": "$1 groups"
+  },
+  "bkGroupOne": {
+    "message": "1 group"
+  },
+  "bkKeep": {
+    "message": "Files to keep"
+  },
+  "bkLastBackup": {
+    "message": "Last backup: $1 ($2)."
+  },
+  "bkLoading": {
+    "message": "Loading…"
+  },
+  "bkNever": {
+    "message": "Never"
+  },
+  "bkNoBackup": {
+    "message": "No backup file saved yet."
+  },
+  "bkNoSnaps": {
+    "message": "No snapshots yet. One is taken shortly after your next change."
+  },
+  "bkOpRecoverMany": {
+    "message": "Recover $1 tabs"
+  },
+  "bkOpRecoverOne": {
+    "message": "Recover 1 tab"
+  },
+  "bkOpRestore": {
+    "message": "Restore snapshot from $1"
+  },
+  "bkOpSyncMany": {
+    "message": "Restore $1 groups from sync"
+  },
+  "bkOpSyncOne": {
+    "message": "Restore 1 group from sync"
+  },
+  "bkReasonAuto": {
+    "message": "Automatic"
+  },
+  "bkReasonDeleteAll": {
+    "message": "Before deleting everything"
+  },
+  "bkReasonImport": {
+    "message": "Before an import"
+  },
+  "bkReasonManual": {
+    "message": "Manual"
+  },
+  "bkReasonMigration": {
+    "message": "Before a data upgrade"
+  },
+  "bkReasonUpdate": {
+    "message": "Before an update"
+  },
+  "bkRecoveredTitle": {
+    "message": "Recovered $1"
+  },
+  "bkRestore": {
+    "message": "Restore"
+  },
+  "bkRestoreFailed": {
+    "message": "Couldn’t restore that snapshot. Your data wasn’t changed."
+  },
+  "bkRestoreFrom": {
+    "message": "Restore snapshot from $1"
+  },
+  "bkRestored": {
+    "message": "Snapshot restored"
+  },
+  "bkSchedule": {
+    "message": "Save a backup file"
+  },
+  "bkSnapDeleted": {
+    "message": "Snapshot deleted"
+  },
+  "bkSnapExplain": {
+    "message": "Taken automatically at most every 5 minutes while you make changes, and before updates, imports and deleting everything. Keeping the newest $1."
+  },
+  "bkSnapFailed": {
+    "message": "Couldn’t take a snapshot."
+  },
+  "bkSnapNow": {
+    "message": "Take a snapshot now"
+  },
+  "bkSnapTaken": {
+    "message": "Snapshot taken"
+  },
+  "bkSnapUnreadable": {
+    "message": "That snapshot couldn’t be read."
+  },
+  "bkSnapshots": {
+    "message": "Snapshots"
+  },
+  "bkStale": {
+    "message": "No scheduled backup has succeeded recently. Try “Back up now”."
+  },
+  "bkStaleError": {
+    "message": "The last scheduled backup failed: $1"
+  },
+  "bkStorage": {
+    "message": "Storage used: $1."
+  },
+  "bkSub": {
+    "message": "Tabula Rasa keeps copies of your saved tabs on this computer. Restoring a snapshot can be undone."
+  },
+  "bkSync": {
+    "message": "Sync safety net"
+  },
+  "bkSyncExplain": {
+    "message": "Links and titles only, within the browser’s 100 KB sync limit. If your library is ever empty (after reinstalling, say), you can restore from it."
+  },
+  "bkSyncNone": {
+    "message": "Nothing mirrored yet."
+  },
+  "bkSyncOfferHead": {
+    "message": "Your library is empty, but your browser’s sync storage has a copy."
+  },
+  "bkSyncOfferMany": {
+    "message": "$1 groups can be restored."
+  },
+  "bkSyncOfferOne": {
+    "message": "1 group can be restored."
+  },
+  "bkSyncRestore": {
+    "message": "Restore from sync"
+  },
+  "bkSyncRestored": {
+    "message": "Groups restored from sync"
+  },
+  "bkSyncStatus": {
+    "message": "Last mirrored $1: $2 of $3 groups, $4 tabs."
+  },
+  "bkSyncToggle": {
+    "message": "Keep a copy of my most recent groups in the browser’s sync storage"
+  },
+  "bkTabMany": {
+    "message": "$1 tabs"
+  },
+  "bkTabOne": {
+    "message": "1 tab"
+  },
+  "bkTitle": {
+    "message": "Backups"
+  },
+  "bkWeekly": {
+    "message": "Every week"
+  },
+  "bkWhen": {
+    "message": "When"
+  },
+  "bkWhy": {
+    "message": "Reason"
+  },
+  "bulkActions": {
+    "message": "Actions for selection"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "clearSearch": {
+    "message": "Clear search"
+  },
+  "clearSelection": {
+    "message": "Clear selection"
+  },
+  "clearTags": {
+    "message": "Clear tag filter"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "closePanel": {
+    "message": "Close panel"
+  },
+  "collapse": {
+    "message": "Collapse"
+  },
+  "collapseAll": {
+    "message": "Collapse all groups"
+  },
+  "color": {
+    "message": "Colour"
+  },
+  "colorBlue": {
+    "message": "Blue"
+  },
+  "colorGreen": {
+    "message": "Green"
+  },
+  "colorGrey": {
+    "message": "Grey"
+  },
+  "colorOrange": {
+    "message": "Orange"
+  },
+  "colorPink": {
+    "message": "Pink"
+  },
+  "colorPurple": {
+    "message": "Purple"
+  },
+  "colorRed": {
+    "message": "Red"
+  },
+  "colorTeal": {
+    "message": "Teal"
+  },
+  "colorYellow": {
+    "message": "Yellow"
+  },
+  "commandPalette": {
+    "message": "Commands and search"
+  },
+  "commandPaletteKey": {
+    "message": "Commands and search (Ctrl+K)"
+  },
+  "copied": {
+    "message": "Copied $1 links"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copyFailed": {
+    "message": "Couldn’t copy to the clipboard"
+  },
+  "copyMarkdown": {
+    "message": "Markdown"
+  },
+  "copyPipe": {
+    "message": "OneTab format (URL | Title)"
+  },
+  "copyTitleUrl": {
+    "message": "Titles and links"
+  },
+  "copyUrls": {
+    "message": "Links only"
+  },
+  "countOf": {
+    "message": "$1 of $2"
+  },
+  "countTitle": {
+    "message": "$1 groups, $2 tabs"
+  },
+  "crashGroupTitle": {
+    "message": "Recovered $1"
+  },
+  "crashTab": {
+    "message": "$1 tab from your last session (at $2) wasn’t reopened after Chrome closed unexpectedly."
+  },
+  "crashTabs": {
+    "message": "$1 tabs from your last session (at $2) weren’t reopened after Chrome closed unexpectedly."
+  },
+  "createFirstFolder": {
+    "message": "Create a folder"
+  },
+  "createFolderNamed": {
+    "message": "Create folder “$1” and move there"
+  },
+  "cvClearAll": {
+    "message": "Clear all"
+  },
+  "cvClearConfirm": {
+    "message": "Clear history"
+  },
+  "cvClearMsg": {
+    "message": "This removes all $1 recently closed tabs. It can’t be undone. Your saved groups aren’t affected."
+  },
+  "cvClearSel": {
+    "message": "Clear selection"
+  },
+  "cvClearTitle": {
+    "message": "Clear all history?"
+  },
+  "cvCleared": {
+    "message": "History cleared"
+  },
+  "cvCountMany": {
+    "message": "$1 closed tabs"
+  },
+  "cvCountOf": {
+    "message": "$1 of $2 closed tabs"
+  },
+  "cvCountOne": {
+    "message": "1 closed tab"
+  },
+  "cvDelete": {
+    "message": "Delete"
+  },
+  "cvDeleteEntry": {
+    "message": "Delete $1 from history"
+  },
+  "cvDeletedMany": {
+    "message": "Deleted $1 entries from history"
+  },
+  "cvDeletedOne": {
+    "message": "Deleted 1 entry from history"
+  },
+  "cvEmpty": {
+    "message": "Nothing here yet. Tabs you close will show up here."
+  },
+  "cvFolder": {
+    "message": "Folder"
+  },
+  "cvGroupName": {
+    "message": "Group name"
+  },
+  "cvLoading": {
+    "message": "Loading…"
+  },
+  "cvNoFolder": {
+    "message": "No folder (unfiled)"
+  },
+  "cvNoMatch": {
+    "message": "No closed tabs match."
+  },
+  "cvOff": {
+    "message": "Closed-tab history is turned off. Turn it on in Settings to start recording."
+  },
+  "cvOpSaveMany": {
+    "message": "Save $1 closed tabs"
+  },
+  "cvOpSaveOne": {
+    "message": "Save 1 closed tab"
+  },
+  "cvRange30": {
+    "message": "Last 30 days"
+  },
+  "cvRange7": {
+    "message": "Last 7 days"
+  },
+  "cvRangeAll": {
+    "message": "All"
+  },
+  "cvRangeLabel": {
+    "message": "Show entries from"
+  },
+  "cvRangeToday": {
+    "message": "Today"
+  },
+  "cvRangeYesterday": {
+    "message": "Yesterday"
+  },
+  "cvReopen": {
+    "message": "Reopen"
+  },
+  "cvReopenDay": {
+    "message": "Reopen all"
+  },
+  "cvReopenEntry": {
+    "message": "Reopen $1"
+  },
+  "cvReopenFailed": {
+    "message": "$1 tabs couldn’t be opened."
+  },
+  "cvReopenedMany": {
+    "message": "Reopened $1 tabs"
+  },
+  "cvReopenedOne": {
+    "message": "Reopened 1 tab"
+  },
+  "cvSaveConfirm": {
+    "message": "Save group"
+  },
+  "cvSaveEntry": {
+    "message": "Save $1 to a new group"
+  },
+  "cvSaveGroup": {
+    "message": "Save to a new group"
+  },
+  "cvSaveTitleMany": {
+    "message": "Save $1 tabs to a new group"
+  },
+  "cvSaveTitleOne": {
+    "message": "Save 1 tab to a new group"
+  },
+  "cvSavedTo": {
+    "message": "Saved to “$1”"
+  },
+  "cvSearchLabel": {
+    "message": "Search recently closed tabs"
+  },
+  "cvSearchPh": {
+    "message": "Search closed tabs…"
+  },
+  "cvSelActions": {
+    "message": "Actions for selected entries"
+  },
+  "cvSelMany": {
+    "message": "$1 selected"
+  },
+  "cvSelOne": {
+    "message": "1 selected"
+  },
+  "cvSelectDay": {
+    "message": "Select all from $1"
+  },
+  "cvSelectEntry": {
+    "message": "Select $1"
+  },
+  "cvShowMore": {
+    "message": "Show more ($1 left)"
+  },
+  "cvSub": {
+    "message": "Tabs you closed in the browser, kept for $1 days. Saving tabs with Tabula Rasa doesn’t add them here."
+  },
+  "cvTitle": {
+    "message": "Recently closed"
+  },
+  "cvUndoFailed": {
+    "message": "Couldn’t bring those entries back."
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "deleteFolderAll": {
+    "message": "Delete folder and its groups"
+  },
+  "deleteFolderKeep": {
+    "message": "Delete folder, keep its groups"
+  },
+  "deleteGroups": {
+    "message": "Delete $1 groups"
+  },
+  "deleteNamed": {
+    "message": "Delete $1"
+  },
+  "deleteTabs": {
+    "message": "Delete $1 tabs"
+  },
+  "dismiss": {
+    "message": "Dismiss"
+  },
+  "dragFolder": {
+    "message": "Drag to move or nest $1"
+  },
+  "dragGroup": {
+    "message": "Drag group $1"
+  },
+  "dragHint": {
+    "message": "Drag to move. Space to pick up with the keyboard."
+  },
+  "dragTab": {
+    "message": "Drag $1"
+  },
+  "dragTabGroup": {
+    "message": "Drag tab group $1"
+  },
+  "dragTip": {
+    "message": "Drag to move. Space to pick up with the keyboard."
+  },
+  "dragWindow": {
+    "message": "Drag window $1"
+  },
+  "dropNewGroup": {
+    "message": "Drop tabs here to make a new group"
+  },
+  "dropTopLevel": {
+    "message": "Drop here for top level"
+  },
+  "editLink": {
+    "message": "Edit link"
+  },
+  "editNote": {
+    "message": "Edit note"
+  },
+  "emptyFolder": {
+    "message": "No groups here yet."
+  },
+  "emptyGroup": {
+    "message": "No tabs yet. Drag tabs here."
+  },
+  "emptyHint": {
+    "message": "Save your open tabs with the toolbar button, or drag groups in from another folder."
+  },
+  "errFolderCycle": {
+    "message": "A folder can't go inside itself or one of its subfolders."
+  },
+  "errNoBackground": {
+    "message": "The extension’s background service didn’t answer. Try again."
+  },
+  "errSave": {
+    "message": "Couldn’t save those tabs."
+  },
+  "errSaveFailed": {
+    "message": "Couldn't save that change. Your data wasn't changed."
+  },
+  "excludeSite": {
+    "message": "Never save $1"
+  },
+  "expand": {
+    "message": "Expand"
+  },
+  "expandAll": {
+    "message": "Expand all groups"
+  },
+  "filterByTag": {
+    "message": "Show only $1"
+  },
+  "filterFolders": {
+    "message": "Filter folders and groups"
+  },
+  "folderActions": {
+    "message": "Actions for $1"
+  },
+  "folderName": {
+    "message": "Folder name"
+  },
+  "folderPath": {
+    "message": "Folder path"
+  },
+  "folders": {
+    "message": "Folders"
+  },
+  "goToFolder": {
+    "message": "Folder"
+  },
+  "groupMany": {
+    "message": "$1 groups"
+  },
+  "groupOne": {
+    "message": "$1 group"
+  },
+  "groupSelMany": {
+    "message": "$1 groups selected"
+  },
+  "groupSelOne": {
+    "message": "$1 group selected"
+  },
+  "groupTitle": {
+    "message": "Group title"
+  },
+  "home": {
+    "message": "Tabula Rasa home"
+  },
+  "importExport": {
+    "message": "Import and export"
+  },
+  "ioAndMore": {
+    "message": "and $1 more"
+  },
+  "ioChooseFile": {
+    "message": "Choose a file…"
+  },
+  "ioClear": {
+    "message": "Clear"
+  },
+  "ioConfirmBtn": {
+    "message": "Replace library"
+  },
+  "ioConfirmMsg": {
+    "message": "All $1 groups you have now will be replaced by the $2 groups in this import. A snapshot is taken first, so you can get them back from Backups."
+  },
+  "ioConfirmTitle": {
+    "message": "Replace your whole library?"
+  },
+  "ioCopied": {
+    "message": "Copied to the clipboard."
+  },
+  "ioCopy": {
+    "message": "Copy"
+  },
+  "ioCopyFailed": {
+    "message": "Couldn’t copy to the clipboard."
+  },
+  "ioDoMergeMany": {
+    "message": "Import $1 groups"
+  },
+  "ioDoMergeOne": {
+    "message": "Import 1 group"
+  },
+  "ioDoReplace": {
+    "message": "Replace my library…"
+  },
+  "ioDownload": {
+    "message": "Download"
+  },
+  "ioDownloadFailed": {
+    "message": "Couldn’t start the download."
+  },
+  "ioDownloaded": {
+    "message": "Download started."
+  },
+  "ioDropHint": {
+    "message": "or drop a file here"
+  },
+  "ioExCsv": {
+    "message": "Spreadsheet (CSV)"
+  },
+  "ioExCsvH": {
+    "message": "One row per tab."
+  },
+  "ioExHtml": {
+    "message": "Bookmarks file (HTML)"
+  },
+  "ioExHtmlH": {
+    "message": "Import it into any browser’s bookmarks."
+  },
+  "ioExJson": {
+    "message": "Full backup (JSON)"
+  },
+  "ioExJsonH": {
+    "message": "Everything, including folders, tags, notes, settings and auto-sort rules. Import it here to get it all back."
+  },
+  "ioExMd": {
+    "message": "Markdown"
+  },
+  "ioExMdH": {
+    "message": "A heading per group and a list of links."
+  },
+  "ioExPipe": {
+    "message": "OneTab text"
+  },
+  "ioExPipeH": {
+    "message": "One “URL | Title” per line, a blank line between groups. OneTab and many other tab tools can import it."
+  },
+  "ioExShare": {
+    "message": "Web page to share"
+  },
+  "ioExShareH": {
+    "message": "A simple page of links that opens in any browser."
+  },
+  "ioExSummary": {
+    "message": "$1 groups, $2 tabs."
+  },
+  "ioExUrls": {
+    "message": "List of links"
+  },
+  "ioExUrlsH": {
+    "message": "Just the addresses, one per line."
+  },
+  "ioExport": {
+    "message": "Export"
+  },
+  "ioFmtPipe": {
+    "message": "OneTab (URL | Title)"
+  },
+  "ioFmtRef": {
+    "message": "TheTab (JSON export)"
+  },
+  "ioFmtSb": {
+    "message": "Session Buddy (JSON)"
+  },
+  "ioFmtToby": {
+    "message": "Toby (JSON)"
+  },
+  "ioFmtTr": {
+    "message": "Tabula Rasa (JSON export)"
+  },
+  "ioFmtTsm": {
+    "message": "Tab Session Manager (JSON)"
+  },
+  "ioFmtUrls": {
+    "message": "List of URLs"
+  },
+  "ioFolders": {
+    "message": "Folders"
+  },
+  "ioFormat": {
+    "message": "Format"
+  },
+  "ioFound": {
+    "message": "Found: $1"
+  },
+  "ioGroups": {
+    "message": "Groups"
+  },
+  "ioHow": {
+    "message": "How to import"
+  },
+  "ioImport": {
+    "message": "Import"
+  },
+  "ioImportHelp": {
+    "message": "Tabula Rasa JSON, TheTab’s JSON export, OneTab text (URL | Title), Session Buddy, Tab Session Manager, Toby, or a plain list of links."
+  },
+  "ioImported": {
+    "message": "Imported $1 groups with $2 tabs."
+  },
+  "ioMerge": {
+    "message": "Merge"
+  },
+  "ioMergeHelp": {
+    "message": "Add to what you have. Can be undone."
+  },
+  "ioOpImport": {
+    "message": "Import $1 groups"
+  },
+  "ioOpReplace": {
+    "message": "Replace library with import"
+  },
+  "ioPasteLabel": {
+    "message": "Or paste text"
+  },
+  "ioPastePh": {
+    "message": "https://example.com | Example"
+  },
+  "ioPreview": {
+    "message": "Preview"
+  },
+  "ioReadFailed": {
+    "message": "Couldn’t read that file."
+  },
+  "ioReplace": {
+    "message": "Replace"
+  },
+  "ioReplaceFailed": {
+    "message": "Couldn’t replace your library. Nothing was changed."
+  },
+  "ioReplaceHelp": {
+    "message": "Remove everything and use the import instead. A snapshot is taken first."
+  },
+  "ioScope": {
+    "message": "What to export"
+  },
+  "ioScopeAll": {
+    "message": "All groups"
+  },
+  "ioShareTitle": {
+    "message": "Shared tabs"
+  },
+  "ioShowGroups": {
+    "message": "Show groups"
+  },
+  "ioSkippedMany": {
+    "message": "$1 invalid or unsafe entries will be skipped."
+  },
+  "ioSkippedOne": {
+    "message": "1 invalid or unsafe entry will be skipped."
+  },
+  "ioSub": {
+    "message": "Bring tabs in from other tools, or take everything with you. Nothing leaves this computer unless you share the file."
+  },
+  "ioTabMany": {
+    "message": "$1 tabs"
+  },
+  "ioTabOne": {
+    "message": "1 tab"
+  },
+  "ioTabs": {
+    "message": "Tabs"
+  },
+  "ioTags": {
+    "message": "Tags"
+  },
+  "ioTarget": {
+    "message": "Put imported groups in"
+  },
+  "ioTitle": {
+    "message": "Import and export"
+  },
+  "ioTooBig": {
+    "message": "That file is too large to import (over 50 MB)."
+  },
+  "ioTopLevel": {
+    "message": "Top level"
+  },
+  "ioUntitled": {
+    "message": "Untitled group"
+  },
+  "ioWithHistory": {
+    "message": "Include recently closed tabs"
+  },
+  "ioWithSettings": {
+    "message": "Also use the settings from this file"
+  },
+  "liveHint": {
+    "message": "Drag a tab, a tab group or a whole window onto a group or folder to save it."
+  },
+  "liveTabs": {
+    "message": "Live tabs"
+  },
+  "loadFailed": {
+    "message": "Tabula Rasa couldn’t read its saved data."
+  },
+  "loadFailedHint": {
+    "message": "Nothing was changed. Try reloading this page; if it keeps happening, restore a backup from Settings."
+  },
+  "lock": {
+    "message": "Lock"
+  },
+  "lockedNoDelete": {
+    "message": "Locked groups can’t be deleted. Unlock them first."
+  },
+  "lockedSkipped": {
+    "message": "$1 locked groups were kept."
+  },
+  "menu": {
+    "message": "Menu"
+  },
+  "merge": {
+    "message": "Merge"
+  },
+  "mergeSelected": {
+    "message": "Merge into one group"
+  },
+  "more": {
+    "message": "More"
+  },
+  "moreFor": {
+    "message": "More for $1"
+  },
+  "moveFolderTitle": {
+    "message": "Move folder to…"
+  },
+  "moveGroupTitle": {
+    "message": "Move group to…"
+  },
+  "moveGroupsTitle": {
+    "message": "Move $1 groups to…"
+  },
+  "moveTabTitle": {
+    "message": "Move tab to…"
+  },
+  "moveTabsTitle": {
+    "message": "Move $1 tabs to…"
+  },
+  "moveTo": {
+    "message": "Move to…"
+  },
+  "newEmptyGroup": {
+    "message": "New empty group"
+  },
+  "newFolder": {
+    "message": "New folder"
+  },
+  "newFolderTip": {
+    "message": "New folder (N)"
+  },
+  "newGroup": {
+    "message": "New group"
+  },
+  "newGroupFromTabs": {
+    "message": "Move to a new group"
+  },
+  "newGroupHere": {
+    "message": "New empty group here"
+  },
+  "newGroupNamed": {
+    "message": "New group “$1”"
+  },
+  "newSubfolder": {
+    "message": "New subfolder"
+  },
+  "newTag": {
+    "message": "New tag…"
+  },
+  "newTagPrompt": {
+    "message": "Tag name"
+  },
+  "noColor": {
+    "message": "None"
+  },
+  "noFolderMatch": {
+    "message": "No folders match."
+  },
+  "noMatches": {
+    "message": "No matches"
+  },
+  "noResults": {
+    "message": "Nothing matches “$1”."
+  },
+  "noStarred": {
+    "message": "Star a group or tab to see it here."
+  },
+  "noTabsToAdd": {
+    "message": "No tabs in this window to add."
+  },
+  "noTagResults": {
+    "message": "No groups have these tags here."
+  },
+  "notNow": {
+    "message": "Not now"
+  },
+  "note": {
+    "message": "Note"
+  },
+  "notePh": {
+    "message": "Add a note"
+  },
+  "nothingToSave": {
+    "message": "Nothing there can be saved."
+  },
+  "opAddWindow": {
+    "message": "Add $1 tabs to $2"
+  },
+  "opCreateFolder": {
+    "message": "Create folder"
+  },
+  "opCreateGroup": {
+    "message": "Create group"
+  },
+  "opCreateTag": {
+    "message": "Create tag"
+  },
+  "opDeleteFolder": {
+    "message": "Delete folder $1"
+  },
+  "opDeleteFolderKeep": {
+    "message": "Delete folder $1 (groups kept)"
+  },
+  "opDeleteGroup": {
+    "message": "Delete $1"
+  },
+  "opDeleteGroups": {
+    "message": "Delete $1 groups"
+  },
+  "opDeleteTab": {
+    "message": "Delete tab"
+  },
+  "opDeleteTabs": {
+    "message": "Delete $1 tabs"
+  },
+  "opDeleteTag": {
+    "message": "Delete tag"
+  },
+  "opEditNote": {
+    "message": "Edit note"
+  },
+  "opEditUrl": {
+    "message": "Edit link"
+  },
+  "opFolderColor": {
+    "message": "Change folder colour"
+  },
+  "opLock": {
+    "message": "Lock"
+  },
+  "opMerge": {
+    "message": "Merge into $1"
+  },
+  "opMoveFolder": {
+    "message": "Move folder"
+  },
+  "opMoveGroup": {
+    "message": "Move group"
+  },
+  "opMoveGroups": {
+    "message": "Move $1 groups"
+  },
+  "opMoveTab": {
+    "message": "Move tab"
+  },
+  "opMoveTabs": {
+    "message": "Move $1 tabs"
+  },
+  "opNestFolder": {
+    "message": "Move folder into $1"
+  },
+  "opNewGroupFromTab": {
+    "message": "Move tab to a new group"
+  },
+  "opNewGroupFromTabs": {
+    "message": "Move $1 tabs to a new group"
+  },
+  "opRecolorTag": {
+    "message": "Change tag colour"
+  },
+  "opRenameFolder": {
+    "message": "Rename folder"
+  },
+  "opRenameGroup": {
+    "message": "Rename group"
+  },
+  "opRenameTab": {
+    "message": "Rename tab"
+  },
+  "opRenameTag": {
+    "message": "Rename tag"
+  },
+  "opReplace": {
+    "message": "Replace $1 with this window"
+  },
+  "opRestoreSync": {
+    "message": "Restore from Chrome sync"
+  },
+  "opSaveCrash": {
+    "message": "Save tabs from last session"
+  },
+  "opSaveInto": {
+    "message": "Save $1 tabs into a group"
+  },
+  "opSaveNew": {
+    "message": "Save $1 tabs as a new group"
+  },
+  "opStar": {
+    "message": "Star"
+  },
+  "opTags": {
+    "message": "Change tags"
+  },
+  "opUnlock": {
+    "message": "Unlock"
+  },
+  "opUnstar": {
+    "message": "Unstar"
+  },
+  "open": {
+    "message": "Open"
+  },
+  "openDashboard": {
+    "message": "Open the full dashboard"
+  },
+  "openKeep": {
+    "message": "Open and keep in list"
+  },
+  "openNewWindow": {
+    "message": "Open in new window"
+  },
+  "openSidePanel": {
+    "message": "Open in side panel"
+  },
+  "openTabs": {
+    "message": "Open $1 tabs"
+  },
+  "opened": {
+    "message": "Opened and removed from the list"
+  },
+  "palettePh": {
+    "message": "Type a command, folder or tab"
+  },
+  "pickFolderPh": {
+    "message": "Type to find or create a folder"
+  },
+  "pickGroupPh": {
+    "message": "Type to find a group or name a new one"
+  },
+  "pinnedTab": {
+    "message": "Was pinned"
+  },
+  "ppDashboard": {
+    "message": "Open dashboard"
+  },
+  "ppEmpty": {
+    "message": "Nothing saved yet. Save your tabs to clear your browser."
+  },
+  "ppFind": {
+    "message": "Find a saved tab"
+  },
+  "ppHitsMany": {
+    "message": "$1 results"
+  },
+  "ppHitsOne": {
+    "message": "1 result"
+  },
+  "ppLoadError": {
+    "message": "Couldn’t load your saved tabs."
+  },
+  "ppLoading": {
+    "message": "Loading…"
+  },
+  "ppMore": {
+    "message": "More ways to save"
+  },
+  "ppName": {
+    "message": "Tabula Rasa"
+  },
+  "ppNoHits": {
+    "message": "No saved tabs match."
+  },
+  "ppNothing": {
+    "message": "There were no tabs to save."
+  },
+  "ppOpenFailed": {
+    "message": "That tab couldn’t be opened."
+  },
+  "ppOpened": {
+    "message": "Opened."
+  },
+  "ppRestoreGroup": {
+    "message": "Restore $1"
+  },
+  "ppRestoredMany": {
+    "message": "Opened $1 tabs."
+  },
+  "ppRestoredOne": {
+    "message": "Opened 1 tab."
+  },
+  "ppResults": {
+    "message": "Search results"
+  },
+  "ppSaveAll": {
+    "message": "Save all tabs"
+  },
+  "ppSaveAllWindows": {
+    "message": "All windows"
+  },
+  "ppSaveExcept": {
+    "message": "All except this tab"
+  },
+  "ppSaveFailed": {
+    "message": "Couldn’t save: $1"
+  },
+  "ppSaveGroup": {
+    "message": "This tab group"
+  },
+  "ppSaveHead": {
+    "message": "Save tabs"
+  },
+  "ppSaveLeft": {
+    "message": "Tabs to the left"
+  },
+  "ppSaveRight": {
+    "message": "Tabs to the right"
+  },
+  "ppSaveSelected": {
+    "message": "Selected tabs"
+  },
+  "ppSaveTab": {
+    "message": "This tab"
+  },
+  "ppSaveWindow": {
+    "message": "This window"
+  },
+  "ppSaved": {
+    "message": "Saved."
+  },
+  "ppSaving": {
+    "message": "Saving…"
+  },
+  "ppSearchLabel": {
+    "message": "Search saved tabs"
+  },
+  "ppSearchPhMany": {
+    "message": "Search $1 saved tabs…"
+  },
+  "ppSearchPhOne": {
+    "message": "Search 1 saved tab…"
+  },
+  "ppSidePanel": {
+    "message": "Open side panel"
+  },
+  "ppStarHint": {
+    "message": "Star groups or tabs in Tabula Rasa to see them here."
+  },
+  "ppStarred": {
+    "message": "Starred"
+  },
+  "ppTabMany": {
+    "message": "$1 tabs"
+  },
+  "ppTabOne": {
+    "message": "1 tab"
+  },
+  "ppUnknown": {
+    "message": "unknown error"
+  },
+  "ppUntitled": {
+    "message": "Untitled group"
+  },
+  "recentlyClosed": {
+    "message": "Recently closed"
+  },
+  "redo": {
+    "message": "Redo"
+  },
+  "redoNamed": {
+    "message": "Redo $1"
+  },
+  "redone": {
+    "message": "Redid: $1"
+  },
+  "reload": {
+    "message": "Reload"
+  },
+  "rename": {
+    "message": "Rename"
+  },
+  "renameHint": {
+    "message": "Double-click to rename"
+  },
+  "reopen": {
+    "message": "Reopen them"
+  },
+  "replaceWindow": {
+    "message": "Replace with this window’s tabs"
+  },
+  "restore": {
+    "message": "Restore"
+  },
+  "restoreFailed": {
+    "message": "Couldn’t restore that group."
+  },
+  "restoreFailedTab": {
+    "message": "$1 tab couldn’t be opened."
+  },
+  "restoreFailedTabs": {
+    "message": "$1 tabs couldn’t be opened."
+  },
+  "restoreGroups": {
+    "message": "Restore $1 groups"
+  },
+  "restoreHint": {
+    "message": "Open all tabs. Shift-click to keep the group."
+  },
+  "restoreKeep": {
+    "message": "Restore and keep"
+  },
+  "restoreSkipped": {
+    "message": "$1 tabs couldn’t be opened and were kept."
+  },
+  "restoreWindow": {
+    "message": "Restore in new window"
+  },
+  "restored": {
+    "message": "Restored"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saveAllTabs": {
+    "message": "Save all tabs in this window"
+  },
+  "saveAllWindows": {
+    "message": "Save tabs from all windows"
+  },
+  "saveAsGroup": {
+    "message": "Save as a group"
+  },
+  "saveTabs": {
+    "message": "Save tabs"
+  },
+  "saveThisTab": {
+    "message": "Save this tab"
+  },
+  "saveWindowAll": {
+    "message": "Save this window, pinned and grouped too"
+  },
+  "savedGroups": {
+    "message": "Saved groups"
+  },
+  "savedTabs": {
+    "message": "Saved tabs"
+  },
+  "scDelete": {
+    "message": "Delete"
+  },
+  "scEscape": {
+    "message": "Clear selection, close dialogs"
+  },
+  "scFolderNest": {
+    "message": "Nest or un-nest folder"
+  },
+  "scFolderOrder": {
+    "message": "Reorder folder (in the sidebar)"
+  },
+  "scHelp": {
+    "message": "This list"
+  },
+  "scKeyDrag": {
+    "message": "Pick up, move with arrows, Space to drop"
+  },
+  "scMove": {
+    "message": "Move to…"
+  },
+  "scNextPrev": {
+    "message": "Next or previous group"
+  },
+  "scNote": {
+    "message": "Edit note"
+  },
+  "scOnHandle": {
+    "message": "on a handle"
+  },
+  "scPalette": {
+    "message": "Commands and search"
+  },
+  "scRedo": {
+    "message": "Redo"
+  },
+  "scRename": {
+    "message": "Rename"
+  },
+  "scRestore": {
+    "message": "Restore group, or open tab"
+  },
+  "scSearch": {
+    "message": "Search"
+  },
+  "scSelect": {
+    "message": "Select (Shift for a range)"
+  },
+  "scStarLock": {
+    "message": "Star or lock"
+  },
+  "scUndo": {
+    "message": "Undo"
+  },
+  "seAddRule": {
+    "message": "Add rule"
+  },
+  "seAddTag": {
+    "message": "Add tag"
+  },
+  "seAppearance": {
+    "message": "Appearance"
+  },
+  "seBackupDaily": {
+    "message": "Every day"
+  },
+  "seBackupOff": {
+    "message": "Never"
+  },
+  "seBackupWeekly": {
+    "message": "Every week"
+  },
+  "seBackups": {
+    "message": "Backups"
+  },
+  "seBackupsLink": {
+    "message": "Open the Backups page"
+  },
+  "seBmDenied": {
+    "message": "The bookmark mirror needs permission to manage bookmarks."
+  },
+  "seBmMirror": {
+    "message": "Bookmark mirror"
+  },
+  "seBmMirrorH": {
+    "message": "Mirror saved groups into a “Tabula Rasa” bookmarks folder. Asks for permission."
+  },
+  "seCloseOnSave": {
+    "message": "Close tabs after saving them"
+  },
+  "seCmdAction": {
+    "message": "Click the toolbar button"
+  },
+  "seCmdDashboard": {
+    "message": "Open Tabula Rasa"
+  },
+  "seCmdSaveAll": {
+    "message": "Save all tabs"
+  },
+  "seCmdSaveTab": {
+    "message": "Save the current tab"
+  },
+  "seCmdSidePanel": {
+    "message": "Open the side panel"
+  },
+  "seCrash": {
+    "message": "Crash protection"
+  },
+  "seCrashH": {
+    "message": "Remember open tabs every 5 minutes and offer them back after a crash."
+  },
+  "seDensity": {
+    "message": "Density"
+  },
+  "seDensityComfy": {
+    "message": "Comfortable"
+  },
+  "seDensityCompact": {
+    "message": "Compact"
+  },
+  "seDlDenied": {
+    "message": "Backup files need permission to save files to Downloads."
+  },
+  "seFavicons": {
+    "message": "Show site icons"
+  },
+  "seFileBackups": {
+    "message": "Save backup files to Downloads"
+  },
+  "seFileBackupsH": {
+    "message": "Asks for permission to save files."
+  },
+  "seFileKeep": {
+    "message": "Backup files to keep"
+  },
+  "seFoundMany": {
+    "message": "$1 sections match"
+  },
+  "seFoundOne": {
+    "message": "1 section matches"
+  },
+  "seGeneral": {
+    "message": "General"
+  },
+  "seGroupSort": {
+    "message": "Sort groups by"
+  },
+  "seHistory": {
+    "message": "Recently closed"
+  },
+  "seHistoryDays": {
+    "message": "Days to keep closed tabs"
+  },
+  "seHistoryOn": {
+    "message": "Keep a history of tabs I close"
+  },
+  "seHistoryOnH": {
+    "message": "Stored only on this computer."
+  },
+  "seIncludeGrouped": {
+    "message": "Include tabs in tab groups"
+  },
+  "seIncludeGroupedH": {
+    "message": "Tab group names and colours are saved too."
+  },
+  "seIncludePinned": {
+    "message": "Include pinned tabs"
+  },
+  "seIncludePinnedH": {
+    "message": "Saving a whole window always includes them."
+  },
+  "seKeyDelete": {
+    "message": "Delete"
+  },
+  "seKeyEsc": {
+    "message": "Cancel or clear"
+  },
+  "seKeyHelp": {
+    "message": "Show all shortcuts"
+  },
+  "seKeyMove": {
+    "message": "Move between items"
+  },
+  "seKeyNotSet": {
+    "message": "Not set"
+  },
+  "seKeyOpen": {
+    "message": "Open the focused item"
+  },
+  "seKeyPalette": {
+    "message": "Command palette"
+  },
+  "seKeyRedo": {
+    "message": "Redo"
+  },
+  "seKeyRename": {
+    "message": "Rename"
+  },
+  "seKeySearch": {
+    "message": "Search"
+  },
+  "seKeySelect": {
+    "message": "Select the focused item"
+  },
+  "seKeyUndo": {
+    "message": "Undo"
+  },
+  "seKeysBrowser": {
+    "message": "Anywhere in the browser"
+  },
+  "seKeysChange": {
+    "message": "Change browser shortcuts"
+  },
+  "seKeysPage": {
+    "message": "On the dashboard"
+  },
+  "seLangAuto": {
+    "message": "Same as the browser"
+  },
+  "seLangEn": {
+    "message": "English"
+  },
+  "seLanguage": {
+    "message": "Language"
+  },
+  "seLanguageH": {
+    "message": "English is the only language so far. Translations are welcome."
+  },
+  "seLivePanel": {
+    "message": "Show the open tabs panel on the dashboard"
+  },
+  "seLoading": {
+    "message": "Loading…"
+  },
+  "seMenus": {
+    "message": "Add Tabula Rasa to the right-click menu"
+  },
+  "seMotion": {
+    "message": "Animations"
+  },
+  "seMotionOff": {
+    "message": "Full motion"
+  },
+  "seMotionOn": {
+    "message": "Reduce motion"
+  },
+  "seMotionSystem": {
+    "message": "Match my system"
+  },
+  "seNewTagColor": {
+    "message": "New tag colour"
+  },
+  "seNewTagName": {
+    "message": "New tag name"
+  },
+  "seNewTagPh": {
+    "message": "New tag name"
+  },
+  "seNoMatch": {
+    "message": "No settings match “$1”."
+  },
+  "seNoRules": {
+    "message": "No rules yet."
+  },
+  "seNoSites": {
+    "message": "No sites excluded."
+  },
+  "seNoTags": {
+    "message": "No tags yet."
+  },
+  "seOpenOnStart": {
+    "message": "Open Tabula Rasa when the browser starts"
+  },
+  "seRange": {
+    "message": "From $1 to $2."
+  },
+  "seRejectDup": {
+    "message": "Don’t save a tab that is already saved"
+  },
+  "seRemoveAfter": {
+    "message": "Remove tabs from the list when I open them"
+  },
+  "seRemoveAfterH": {
+    "message": "Locked groups are always kept. Shift-click to keep a tab once."
+  },
+  "seRestoreBg": {
+    "message": "Open restored tabs in the background"
+  },
+  "seRestoreGroups": {
+    "message": "Recreate tab groups when restoring"
+  },
+  "seRestoring": {
+    "message": "Restoring"
+  },
+  "seRuleBadRegex": {
+    "message": "This isn’t a valid regular expression."
+  },
+  "seRuleChooseFolder": {
+    "message": "Choose a folder…"
+  },
+  "seRuleDelete": {
+    "message": "Delete rule $1"
+  },
+  "seRuleDomain": {
+    "message": "Site is"
+  },
+  "seRuleDomainPh": {
+    "message": "example.com"
+  },
+  "seRuleDown": {
+    "message": "Move rule $1 down"
+  },
+  "seRuleEnabled": {
+    "message": "Rule $1 is on"
+  },
+  "seRuleFolder": {
+    "message": "Rule $1: folder"
+  },
+  "seRuleMatch": {
+    "message": "Rule $1: how to match"
+  },
+  "seRuleNoFolder": {
+    "message": "Choose a folder."
+  },
+  "seRuleNoPattern": {
+    "message": "Enter what to match."
+  },
+  "seRuleNoTag": {
+    "message": "No tag"
+  },
+  "seRulePattern": {
+    "message": "Rule $1: what to match"
+  },
+  "seRulePatternPh": {
+    "message": "text"
+  },
+  "seRuleRegex": {
+    "message": "Matches regular expression"
+  },
+  "seRuleRegexPh": {
+    "message": "^https://docs\\."
+  },
+  "seRuleTag": {
+    "message": "Rule $1: tag to add"
+  },
+  "seRuleTitle": {
+    "message": "Title contains"
+  },
+  "seRuleUp": {
+    "message": "Move rule $1 up"
+  },
+  "seRuleUrl": {
+    "message": "Link contains"
+  },
+  "seRules": {
+    "message": "Auto-sort rules"
+  },
+  "seRulesHelp": {
+    "message": "When you save tabs, each one is checked against these rules from top to bottom and filed into the folder of the first rule it matches. Tabs that match no rule are saved as usual."
+  },
+  "seRulesKw": {
+    "message": "rules auto sort file folder domain regex automatic"
+  },
+  "seRulesNoFolders": {
+    "message": "Create a folder first: rules file tabs into folders."
+  },
+  "seSaveBg": {
+    "message": "Stay on the current page after saving"
+  },
+  "seSaveBgH": {
+    "message": "Otherwise Tabula Rasa opens to show what you saved."
+  },
+  "seSaveNotif": {
+    "message": "Show a notification after saving"
+  },
+  "seSaving": {
+    "message": "Saving"
+  },
+  "seSearchLabel": {
+    "message": "Search settings"
+  },
+  "seSearchPh": {
+    "message": "Search settings…"
+  },
+  "seSections": {
+    "message": "Settings sections"
+  },
+  "seShortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "seShortcutsKw": {
+    "message": "keys keyboard hotkey shortcut command"
+  },
+  "seSidebarWidth": {
+    "message": "Sidebar width in pixels"
+  },
+  "seSiteAdd": {
+    "message": "Add site"
+  },
+  "seSiteAddLabel": {
+    "message": "Site to exclude"
+  },
+  "seSiteInvalid": {
+    "message": "Enter a site like example.com."
+  },
+  "seSitePh": {
+    "message": "example.com"
+  },
+  "seSiteRemove": {
+    "message": "Stop excluding $1"
+  },
+  "seSites": {
+    "message": "Excluded sites"
+  },
+  "seSitesHelp": {
+    "message": "Tabs from these sites (and their subdomains) are never saved by “save all” actions. Saving a single tab still works."
+  },
+  "seSitesKw": {
+    "message": "never save block exclude domain website"
+  },
+  "seSnapKw": {
+    "message": "backup snapshot"
+  },
+  "seSnapLimit": {
+    "message": "Snapshots to keep"
+  },
+  "seSortCount": {
+    "message": "Number of tabs"
+  },
+  "seSortDomain": {
+    "message": "Site"
+  },
+  "seSortManual": {
+    "message": "Manual (drag order)"
+  },
+  "seSortNewest": {
+    "message": "Newest first"
+  },
+  "seSortOldest": {
+    "message": "Oldest first"
+  },
+  "seSortTitle": {
+    "message": "Title"
+  },
+  "seStartClosed": {
+    "message": "Recently closed"
+  },
+  "seStartSaved": {
+    "message": "Saved tabs"
+  },
+  "seStartStarred": {
+    "message": "Starred"
+  },
+  "seStartTab": {
+    "message": "Page to show first"
+  },
+  "seStyle": {
+    "message": "Style"
+  },
+  "seStyleBold": {
+    "message": "Bold"
+  },
+  "seStyleMinimal": {
+    "message": "Minimal"
+  },
+  "seSub": {
+    "message": "Changes apply right away and in every open Tabula Rasa page."
+  },
+  "seSyncNet": {
+    "message": "Sync safety net"
+  },
+  "seSyncNetH": {
+    "message": "Keep a copy of your most recent groups in the browser’s sync storage."
+  },
+  "seTabSort": {
+    "message": "Sort tabs in a group by"
+  },
+  "seTagColor": {
+    "message": "Colour of $1"
+  },
+  "seTagDelete": {
+    "message": "Delete tag $1"
+  },
+  "seTagEmpty": {
+    "message": "Enter a name for the tag."
+  },
+  "seTagExists": {
+    "message": "A tag called “$1” already exists."
+  },
+  "seTagGroupMany": {
+    "message": "$1 groups"
+  },
+  "seTagGroupOne": {
+    "message": "1 group"
+  },
+  "seTagName": {
+    "message": "Name of tag $1"
+  },
+  "seTags": {
+    "message": "Tags"
+  },
+  "seTagsHelp": {
+    "message": "Click a tag on the dashboard to show only groups with it. Deleting a tag removes it from its groups; you can undo that."
+  },
+  "seTagsKw": {
+    "message": "tag label colour color rename delete create"
+  },
+  "seTheme": {
+    "message": "Theme"
+  },
+  "seThemeDark": {
+    "message": "Dark"
+  },
+  "seThemeLight": {
+    "message": "Light"
+  },
+  "seThemeSystem": {
+    "message": "Match my system"
+  },
+  "seTitle": {
+    "message": "Settings"
+  },
+  "seToolbar": {
+    "message": "When I click the toolbar button"
+  },
+  "seToolbarDash": {
+    "message": "Just open Tabula Rasa"
+  },
+  "seToolbarPopup": {
+    "message": "Show a menu with save options"
+  },
+  "seToolbarSave": {
+    "message": "Save all tabs in the window"
+  },
+  "seWelcome": {
+    "message": "Show the welcome tour again"
+  },
+  "seWelcomeKw": {
+    "message": "onboarding introduction help"
+  },
+  "seWhatsNew": {
+    "message": "Show what’s new after an update"
+  },
+  "seWhere": {
+    "message": "Open restored groups in"
+  },
+  "seWhereCurrent": {
+    "message": "Always this window"
+  },
+  "seWhereNew": {
+    "message": "Always a new window"
+  },
+  "seWhereSmart": {
+    "message": "This window, or a new one if Tabula Rasa is the only tab"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "searchHelp": {
+    "message": "Words match titles, links and notes. Try folder:work, tag:reading, is:starred, -word, \"exact phrase\", a|b"
+  },
+  "searchPh": {
+    "message": "Search tabs…  /"
+  },
+  "searchShort": {
+    "message": "Search tabs…"
+  },
+  "selectAllVisible": {
+    "message": "Select all"
+  },
+  "selectGroup": {
+    "message": "Select group $1"
+  },
+  "selectTab": {
+    "message": "Select $1"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "showFolder": {
+    "message": "Show folder"
+  },
+  "showMore": {
+    "message": "Show $1 more groups"
+  },
+  "showMoreOne": {
+    "message": "Show $1 more group"
+  },
+  "skipToMain": {
+    "message": "Skip to saved groups"
+  },
+  "sortBy": {
+    "message": "Sort groups by"
+  },
+  "sortCount": {
+    "message": "Most tabs"
+  },
+  "sortManual": {
+    "message": "My order"
+  },
+  "sortNewest": {
+    "message": "Newest first"
+  },
+  "sortOldest": {
+    "message": "Oldest first"
+  },
+  "sortTitle": {
+    "message": "Title A–Z"
+  },
+  "stAch100": {
+    "message": "Hundred club"
+  },
+  "stAch1000": {
+    "message": "Thousand tabs"
+  },
+  "stAch1000D": {
+    "message": "Save 1,000 tabs."
+  },
+  "stAch100D": {
+    "message": "Save 100 tabs."
+  },
+  "stAchCount": {
+    "message": "$1 of $2"
+  },
+  "stAchFirstSave": {
+    "message": "First save"
+  },
+  "stAchFirstSaveD": {
+    "message": "Save your first tab."
+  },
+  "stAchFolders": {
+    "message": "Architect"
+  },
+  "stAchFoldersD": {
+    "message": "Create 10 folders."
+  },
+  "stAchInbox": {
+    "message": "Inbox zero"
+  },
+  "stAchInboxD": {
+    "message": "Have saved groups and file every one of them into a folder."
+  },
+  "stAchRestore": {
+    "message": "Welcome back"
+  },
+  "stAchRestoreD": {
+    "message": "Restore tabs for the first time."
+  },
+  "stAchStreak": {
+    "message": "On a roll"
+  },
+  "stAchStreakD": {
+    "message": "Save tabs 7 days in a row."
+  },
+  "stAchievements": {
+    "message": "Achievements"
+  },
+  "stActivity": {
+    "message": "Last 30 days"
+  },
+  "stBarTitle": {
+    "message": "$1: $2 saved, $3 restored"
+  },
+  "stChartSummary": {
+    "message": "In the last 30 days you saved $1 tabs and restored $2 tabs."
+  },
+  "stDate": {
+    "message": "Date"
+  },
+  "stDayMany": {
+    "message": "$1 days"
+  },
+  "stDayOne": {
+    "message": "1 day"
+  },
+  "stFolders": {
+    "message": "Folders"
+  },
+  "stGb": {
+    "message": "$1 GB"
+  },
+  "stGroups": {
+    "message": "Saved groups"
+  },
+  "stHeatCell": {
+    "message": "$1: $2 tabs saved"
+  },
+  "stHeatFuture": {
+    "message": "$1: still to come"
+  },
+  "stHeatSummary": {
+    "message": "$1 tabs saved in the last four weeks."
+  },
+  "stHeatmap": {
+    "message": "Tabs saved by weekday, last 4 weeks"
+  },
+  "stLevel1": {
+    "message": "Newcomer"
+  },
+  "stLevel10": {
+    "message": "Legend"
+  },
+  "stLevel2": {
+    "message": "Tab Tamer"
+  },
+  "stLevel3": {
+    "message": "Tidy Browser"
+  },
+  "stLevel4": {
+    "message": "Tab Collector"
+  },
+  "stLevel5": {
+    "message": "Organizer"
+  },
+  "stLevel6": {
+    "message": "Curator"
+  },
+  "stLevel7": {
+    "message": "Archivist"
+  },
+  "stLevel8": {
+    "message": "Librarian"
+  },
+  "stLevel9": {
+    "message": "Tab Master"
+  },
+  "stLevelHead": {
+    "message": "Level"
+  },
+  "stLevelN": {
+    "message": "Level $1"
+  },
+  "stLevelProgress": {
+    "message": "Progress to the next level"
+  },
+  "stLoading": {
+    "message": "Loading…"
+  },
+  "stLocked": {
+    "message": "Locked groups"
+  },
+  "stLockedAch": {
+    "message": "(not yet unlocked)"
+  },
+  "stLongest": {
+    "message": "Longest: $1"
+  },
+  "stMb": {
+    "message": "$1 MB"
+  },
+  "stMemory": {
+    "message": "Estimated memory saved"
+  },
+  "stMemoryNote": {
+    "message": "A rough estimate: about $1 MB for every tab you saved and closed."
+  },
+  "stNextLevel": {
+    "message": "$1 more saved tabs to level $2"
+  },
+  "stNoDomains": {
+    "message": "Save some tabs to see your top sites."
+  },
+  "stPct": {
+    "message": "$1 percent"
+  },
+  "stRestoredAll": {
+    "message": "Tabs restored, all time"
+  },
+  "stRestoredKey": {
+    "message": "Restored"
+  },
+  "stSavedAll": {
+    "message": "Tabs saved, all time"
+  },
+  "stSavedKey": {
+    "message": "Saved"
+  },
+  "stShowTable": {
+    "message": "Show as a table"
+  },
+  "stStarred": {
+    "message": "Starred"
+  },
+  "stStreak": {
+    "message": "Saving streak"
+  },
+  "stSub": {
+    "message": "Worked out on this computer from your own data. Nothing is sent anywhere."
+  },
+  "stTabMany": {
+    "message": "$1 tabs"
+  },
+  "stTabOne": {
+    "message": "1 tab"
+  },
+  "stTabs": {
+    "message": "Saved tabs"
+  },
+  "stTitle": {
+    "message": "Statistics"
+  },
+  "stTopDomains": {
+    "message": "Top sites in your saved tabs"
+  },
+  "stTopLevel": {
+    "message": "Top level reached"
+  },
+  "stUnlocked": {
+    "message": "(unlocked)"
+  },
+  "star": {
+    "message": "Star"
+  },
+  "starred": {
+    "message": "Starred"
+  },
+  "stats": {
+    "message": "Statistics"
+  },
+  "subfolders": {
+    "message": "Subfolders"
+  },
+  "switchedManual": {
+    "message": "Switched to manual order so your arrangement sticks."
+  },
+  "syncOffer": {
+    "message": "Restore from Chrome sync"
+  },
+  "syncOfferMany": {
+    "message": "Your library is empty, but Chrome sync has a backup of $1 groups ($2 tabs). Restore them?"
+  },
+  "syncOfferOne": {
+    "message": "Your library is empty, but Chrome sync has a backup of $1 group ($2 tabs). Restore it?"
+  },
+  "tabGroup": {
+    "message": "Tab group"
+  },
+  "tabLink": {
+    "message": "Link"
+  },
+  "tabMany": {
+    "message": "$1 tabs"
+  },
+  "tabOne": {
+    "message": "$1 tab"
+  },
+  "tabSelMany": {
+    "message": "$1 tabs selected"
+  },
+  "tabSelOne": {
+    "message": "$1 tab selected"
+  },
+  "tabTitle": {
+    "message": "Tab title"
+  },
+  "tabsIn": {
+    "message": "Tabs in $1"
+  },
+  "tags": {
+    "message": "Tags"
+  },
+  "thisWindow": {
+    "message": "This window"
+  },
+  "today": {
+    "message": "Today"
+  },
+  "toggleLive": {
+    "message": "Show or hide live tabs"
+  },
+  "toggleTheme": {
+    "message": "Switch light or dark"
+  },
+  "topLevel": {
+    "message": "Top level"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "undoNamed": {
+    "message": "Undo $1"
+  },
+  "undone": {
+    "message": "Undid: $1"
+  },
+  "unfiled": {
+    "message": "Unfiled"
+  },
+  "unlock": {
+    "message": "Unlock"
+  },
+  "unstar": {
+    "message": "Unstar"
+  },
+  "untitled": {
+    "message": "Untitled"
+  },
+  "vAgoDay": {
+    "message": "1 day ago"
+  },
+  "vAgoDays": {
+    "message": "$1 days ago"
+  },
+  "vAgoHour": {
+    "message": "1 hour ago"
+  },
+  "vAgoHours": {
+    "message": "$1 hours ago"
+  },
+  "vAgoMinute": {
+    "message": "1 minute ago"
+  },
+  "vAgoMinutes": {
+    "message": "$1 minutes ago"
+  },
+  "vAgoNow": {
+    "message": "just now"
+  },
+  "vBytes": {
+    "message": "$1 B"
+  },
+  "vKilobytes": {
+    "message": "$1 KB"
+  },
+  "vMegabytes": {
+    "message": "$1 MB"
+  },
+  "vToday": {
+    "message": "Today"
+  },
+  "vYesterday": {
+    "message": "Yesterday"
+  },
+  "views": {
+    "message": "Views"
+  },
+  "whatsNew": {
+    "message": "What’s new"
+  },
+  "wholeWindow": {
+    "message": "Whole window"
+  },
+  "windowN": {
+    "message": "Window $1"
+  },
+  "wlBack": {
+    "message": "Back"
+  },
+  "wlBk1": {
+    "message": "Tabula Rasa takes snapshots of your library automatically and keeps a small copy in your browser’s sync storage. You can also save backup files to your Downloads folder."
+  },
+  "wlBk2": {
+    "message": "Everything stays on your computer: no account, no tracking."
+  },
+  "wlDocTitle": {
+    "message": "Welcome to Tabula Rasa"
+  },
+  "wlFind1": {
+    "message": "Search titles, links and notes as you type. Press / to jump to the search box."
+  },
+  "wlFind2": {
+    "message": "Press"
+  },
+  "wlFind3": {
+    "message": "for the command palette, or type"
+  },
+  "wlFind4": {
+    "message": "and a space in the address bar to search your saved tabs from anywhere."
+  },
+  "wlFind5": {
+    "message": "Open the side panel with"
+  },
+  "wlFind6": {
+    "message": "to keep your saved tabs next to the page you’re reading."
+  },
+  "wlImportBody": {
+    "message": "Import its export file, or a list of links, and pick up where you left off."
+  },
+  "wlImportHead": {
+    "message": "Coming from another tab saver?"
+  },
+  "wlImportLink": {
+    "message": "Import your tabs"
+  },
+  "wlKicker": {
+    "message": "Welcome to"
+  },
+  "wlName": {
+    "message": "Tabula Rasa"
+  },
+  "wlNext": {
+    "message": "Next"
+  },
+  "wlNotSet": {
+    "message": "not set"
+  },
+  "wlNothing": {
+    "message": "There were no other tabs in this window to save."
+  },
+  "wlOpen": {
+    "message": "Open Tabula Rasa"
+  },
+  "wlOrg1": {
+    "message": "Make folders inside folders, then drag groups and tabs where you want them. Double-click any name to rename it."
+  },
+  "wlOrg2": {
+    "message": "Add tags, notes and stars, lock groups you want to keep, and set up rules that file new tabs into folders for you."
+  },
+  "wlOrg3": {
+    "message": "Made a mistake? Press"
+  },
+  "wlOrg4": {
+    "message": "to undo it."
+  },
+  "wlPinBody": {
+    "message": "Click the puzzle-piece Extensions button at the top right of Chrome, then the pin next to Tabula Rasa."
+  },
+  "wlPinHead": {
+    "message": "Pin Tabula Rasa so it’s always one click away."
+  },
+  "wlSave1": {
+    "message": "Click the Tabula Rasa button in the toolbar, or press"
+  },
+  "wlSave2": {
+    "message": "Your open tabs are saved into a new, dated group and closed, so your browser is clear again."
+  },
+  "wlSave3": {
+    "message": "Right-click a page or a tab for more: just this tab, the tabs to the left or right, a tab group, or every window."
+  },
+  "wlSaveFailed": {
+    "message": "Couldn’t save your tabs: $1"
+  },
+  "wlSaveNow": {
+    "message": "Save my open tabs now"
+  },
+  "wlSaveNowHint": {
+    "message": "Optional. Saves and closes the other tabs in this window."
+  },
+  "wlSaved": {
+    "message": "Saved! Your tabs are waiting in Tabula Rasa."
+  },
+  "wlSaving": {
+    "message": "Saving your tabs…"
+  },
+  "wlSkip": {
+    "message": "Skip the tour"
+  },
+  "wlStepBackup": {
+    "message": "Never lose a tab"
+  },
+  "wlStepFind": {
+    "message": "Find anything"
+  },
+  "wlStepOf": {
+    "message": "Step $1 of $2"
+  },
+  "wlStepOrganize": {
+    "message": "Organize your way"
+  },
+  "wlStepSave": {
+    "message": "Save your tabs"
+  },
+  "wlStepsLabel": {
+    "message": "Steps"
+  },
+  "wlTagline": {
+    "message": "Save your tabs, clear your browser, and find them again whenever you need them."
+  },
+  "wn010Intro": {
+    "message": "The first release of Tabula Rasa, a free and open-source tab saver."
+  },
+  "wn010a": {
+    "message": "Save all tabs, one tab, the tabs to the left or right, a tab group, a window or every window, from the toolbar, the right-click menu or Ctrl+Shift+1."
+  },
+  "wn010b": {
+    "message": "Nested folders you can rename, reorder and nest by dragging. Drag handles stay put whichever folder you open."
+  },
+  "wn010c": {
+    "message": "Groups with notes, tags, stars and locks, and undo and redo for every change."
+  },
+  "wn010d": {
+    "message": "Fast search with operators, a command palette (Ctrl+K) and the “tr” keyword in the address bar."
+  },
+  "wn010e": {
+    "message": "A side panel, a live panel of your open tabs you can drag from, and a toolbar menu."
+  },
+  "wn010f": {
+    "message": "Recently closed tabs, kept for as long as you choose."
+  },
+  "wn010g": {
+    "message": "Automatic snapshots, a sync safety net, an optional bookmark mirror and scheduled backup files."
+  },
+  "wn010h": {
+    "message": "Import from OneTab, TheTab and other tab tools and export to JSON, OneTab text, Markdown, bookmarks, CSV or a shareable page."
+  },
+  "wn010i": {
+    "message": "Statistics, light and dark themes, Bold and Minimal styles, and full keyboard control."
+  },
+  "wn010j": {
+    "message": "No accounts, no tracking and no network access. Everything stays on your computer."
+  },
+  "wnCurrent": {
+    "message": "You’re using version $1."
+  },
+  "wnTitle": {
+    "message": "What’s new"
+  },
+  "wnVersion": {
+    "message": "Version $1"
+  },
+  "yesterday": {
+    "message": "Yesterday"
+  }
+}
