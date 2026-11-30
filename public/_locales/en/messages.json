@@ -68,6 +68,9 @@
   "backups": {
     "message": "Backups"
   },
+  "badUrl": {
+    "message": "That isn’t a link that can be opened, so the old one was kept."
+  },
   "bkActions": {
     "message": "Actions"
   },

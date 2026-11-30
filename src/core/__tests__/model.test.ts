@@ -88,3 +88,22 @@ describe('migrations', () => {
     expect(Object.keys(m.tags).length).toBeGreaterThan(0);
   });
 });
+
+describe('normalizeEditedUrl', () => {
+  it('keeps full links and adds https:// to bare hosts', async () => {
+    const { normalizeEditedUrl } = await import('../model');
+    expect(normalizeEditedUrl('https://example.com/a?b=1')).toBe('https://example.com/a?b=1');
+    expect(normalizeEditedUrl('  example.com/page ')).toBe('https://example.com/page');
+    expect(normalizeEditedUrl('localhost:3000/x')).toBe('https://localhost:3000/x');
+    expect(normalizeEditedUrl('http://intranet/wiki')).toBe('http://intranet/wiki');
+    expect(normalizeEditedUrl('mailto:a@example.com')).toBe('mailto:a@example.com');
+    expect(normalizeEditedUrl('chrome://newtab/')).toBe('chrome://newtab/');
+  });
+
+  it('refuses links that run code, blanks, spaces and bare words', async () => {
+    const { normalizeEditedUrl } = await import('../model');
+    for (const bad of ['javascript:alert(1)', 'JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x', '', '   ', 'two words.com', 'notes', 'http://']) {
+      expect(normalizeEditedUrl(bad), bad).toBeNull();
+    }
+  });
+});

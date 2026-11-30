@@ -208,6 +208,32 @@ export function domainOf(url: string): string {
 
 // ---------- Validation ----------
 
+/** Schemes that run code or embed content instead of opening a page. */
+const BLOCKED_SCHEMES = new Set(['javascript:', 'data:', 'vbscript:', 'blob:']);
+/** Schemes written without `//` that a saved tab can still use. */
+const BARE_SCHEME = /^(mailto|about|chrome|file|view-source):/i;
+
+/**
+ * Turns what someone typed as a tab's link into a URL Chrome can open, or null if it can't be one.
+ * "example.com/page" gets https:// added, because without a scheme Chrome would treat it as a path
+ * inside the extension.
+ */
+export function normalizeEditedUrl(input: string): string | null {
+  const v = input.trim();
+  if (!v || /\s/.test(v)) return null;
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(v) || BARE_SCHEME.test(v) || /^(javascript|data|vbscript|blob):/i.test(v);
+  let u: URL;
+  try {
+    u = new URL(hasScheme ? v : 'https://' + v);
+  } catch {
+    return null;
+  }
+  if (BLOCKED_SCHEMES.has(u.protocol)) return null;
+  // A bare word like "notes" is far more likely a typo than a host.
+  if (!hasScheme && !u.hostname.includes('.') && u.hostname !== 'localhost') return null;
+  return u.href;
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export function isValidTab(v: unknown): v is SavedTab {

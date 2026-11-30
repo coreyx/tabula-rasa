@@ -1,6 +1,6 @@
 /** All library edits the UI performs, each one undoable with an Undo toast. */
 import { useMemo } from 'react';
-import { findTab, folderPath, newId, type Group, type Id, type LibraryState, type SavedTab, type TabGroupColor } from '../../core/model';
+import { findTab, folderPath, newId, normalizeEditedUrl, type Group, type Id, type LibraryState, type SavedTab, type TabGroupColor } from '../../core/model';
 import * as ops from '../../core/ops';
 import { copyText } from '../../core/io';
 import { openSavedTab, restoreGroup, restoreTabs } from '../../core/restore';
@@ -203,7 +203,14 @@ export function useActions() {
         return ok ? id : null;
       },
       renameTab: (id: Id, title: string) => run(t('opRenameTab', 'Rename tab'), (s) => ops.updateTab(s, id, { title }), { quiet: true }),
-      editTabUrl: (id: Id, url: string) => run(t('opEditUrl', 'Edit link'), (s) => ops.updateTab(s, id, { url }), { quiet: true }),
+      editTabUrl: async (id: Id, typed: string) => {
+        const url = normalizeEditedUrl(typed);
+        if (!url) {
+          toast(t('badUrl', 'That isn’t a link that can be opened, so the old one was kept.'), { kind: 'error' });
+          return false;
+        }
+        return run(t('opEditUrl', 'Edit link'), (s) => ops.updateTab(s, id, { url }), { quiet: true });
+      },
       toggleTabStar: (ids: Id[]) => {
         const on = !ids.every((id) => findTab(st(), id)?.tab.starred);
         return run(on ? t('opStar', 'Star') : t('opUnstar', 'Unstar'), (s) => ops.setTabsStarred(s, ids, on), { quiet: true });

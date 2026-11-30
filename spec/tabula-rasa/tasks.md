@@ -59,7 +59,7 @@ This document defines the implementation plan as a numbered checklist. Each task
     2. App shell: header, view switch, search, main menu, sidebar, tag chips, toolbar, footer, hash routing.
     3. Store hooks (`useLibrary`, `useSettings`), selection model, keybindings, i18n helper.
 
-- [ ] **TASK-8: Library views and editing**
+- [x] **TASK-8: Library views and editing**
   - **Associated Acceptance Criteria**: `5.1`-`5.5`, `6.1`, `6.2`, `6.4`, `7.2`, `7.3`, `9.1`-`9.3`, `12.1`, `18.1`, `18.2`, `27.1`-`27.3`
   - **Concrete Steps**:
     1. FolderTree (create, rename 4 ways, color, collapse, delete with keep/delete, move menu).
