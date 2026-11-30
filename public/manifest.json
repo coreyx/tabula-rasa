@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "Tabula Rasa",
+  "description": "__MSG_extDescription__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "__MSG_actionTitle__", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "omnibox": { "keyword": "tr" },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "tabGroups",
+    "contextMenus",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "favicon"
+  ],
+  "optional_permissions": ["bookmarks", "downloads"],
+  "commands": {
+    "save-all": { "suggested_key": { "default": "Ctrl+Shift+1", "mac": "Command+Shift+1" }, "description": "__MSG_cmdSaveAll__" },
+    "open-side-panel": { "suggested_key": { "default": "Ctrl+Shift+2", "mac": "Command+Shift+2" }, "description": "__MSG_cmdSidePanel__" },
+    "open-dashboard": { "description": "__MSG_cmdDashboard__" },
+    "save-current-tab": { "description": "__MSG_cmdSaveTab__" }
+  },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

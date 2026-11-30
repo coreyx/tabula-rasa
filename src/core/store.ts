@@ -1,0 +1,428 @@
+/**
+ * Store: loads the library from chrome.storage.local, applies pure operations, writes only changed keys,
+ * keeps a persisted undo/redo history, and stays in sync with other extension pages via storage.onChanged.
+ */
+import { emptyState, migrate, needsMigration, repairState, validateState, type Group, type Id, type LibraryState } from './model';
+
+export const CORE_KEY = 'core';
+export const UNDO_KEY = 'undo';
+export const GROUP_PREFIX = 'g:';
+export const groupKey = (id: Id) => GROUP_PREFIX + id;
+
+const MAX_UNDO = 50;
+const MAX_UNDO_BYTES = 5_000_000;
+
+export type KeyValues = Record<string, unknown>;
+
+export interface UndoEntry {
+  label: string;
+  at: number;
+  /** Value of each touched key before the change (null = key absent). */
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+}
+
+interface UndoState {
+  past: UndoEntry[];
+  future: UndoEntry[];
+}
+
+export interface StorageLike {
+  get(keys: string | string[] | null): Promise<KeyValues>;
+  set(items: KeyValues): Promise<void>;
+  remove(keys: string | string[]): Promise<void>;
+}
+
+export interface StoreEvent {
+  type: 'change' | 'undo' | 'redo' | 'error' | 'external';
+  label?: string;
+  error?: unknown;
+}
+
+interface CoreRecord {
+  version: number;
+  folders: LibraryState['folders'];
+  tags: LibraryState['tags'];
+  deletedDefaultTags: Id[];
+}
+
+export function stateToKeys(state: LibraryState): KeyValues {
+  const out: KeyValues = {
+    [CORE_KEY]: {
+      version: state.version,
+      folders: state.folders,
+      tags: state.tags,
+      deletedDefaultTags: state.deletedDefaultTags,
+    } satisfies CoreRecord,
+  };
+  for (const g of Object.values(state.groups)) out[groupKey(g.id)] = g;
+  return out;
+}
+
+export function keysToState(raw: KeyValues): LibraryState | null {
+  const core = raw[CORE_KEY] as CoreRecord | undefined;
+  if (!core) return null;
+  const groups: Record<Id, Group> = {};
+  for (const [k, v] of Object.entries(raw)) if (k.startsWith(GROUP_PREFIX) && v) groups[k.slice(GROUP_PREFIX.length)] = v as Group;
+  return {
+    version: core.version,
+    folders: core.folders ?? {},
+    tags: core.tags ?? {},
+    deletedDefaultTags: core.deletedDefaultTags ?? [],
+    groups,
+  };
+}
+
+/** Keys whose values differ between two states (by reference, since ops are immutable). */
+export function diffStates(prev: LibraryState, next: LibraryState): { before: KeyValues; after: KeyValues } {
+  const before: KeyValues = {};
+  const after: KeyValues = {};
+  if (
+    prev.folders !== next.folders ||
+    prev.tags !== next.tags ||
+    prev.version !== next.version ||
+    prev.deletedDefaultTags !== next.deletedDefaultTags
+  ) {
+    before[CORE_KEY] = stateToKeys({ ...prev, groups: {} })[CORE_KEY];
+    after[CORE_KEY] = stateToKeys({ ...next, groups: {} })[CORE_KEY];
+  }
+  if (prev.groups !== next.groups) {
+    for (const [id, g] of Object.entries(next.groups)) {
+      if (prev.groups[id] !== g) {
+        before[groupKey(id)] = prev.groups[id] ?? null;
+        after[groupKey(id)] = g;
+      }
+    }
+    for (const id of Object.keys(prev.groups)) {
+      if (!(id in next.groups)) {
+        before[groupKey(id)] = prev.groups[id];
+        after[groupKey(id)] = null;
+      }
+    }
+  }
+  return { before, after };
+}
+
+async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      await new Promise((r) => setTimeout(r, 50 * 2 ** i));
+    }
+  }
+  throw last;
+}
+
+export function chromeLocal(): StorageLike {
+  return chrome.storage.local as unknown as StorageLike;
+}
+
+export interface StoreOptions {
+  storage?: StorageLike;
+  /** Called with the raw data before a schema migration so a snapshot can be taken. */
+  onBeforeMigrate?: (raw: KeyValues) => Promise<void>;
+  /** Subscribe to storage changes; defaults to chrome.storage.onChanged for the local area. */
+  listen?: (cb: (changes: Record<string, { newValue?: unknown }>) => void) => () => void;
+}
+
+export class Store {
+  private state: LibraryState = emptyState();
+  private undoState: UndoState = { past: [], future: [] };
+  private listeners = new Set<(e: StoreEvent) => void>();
+  private queue: Promise<unknown> = Promise.resolve();
+  private loaded = false;
+  private unlisten?: () => void;
+  /** JSON of values this store wrote, per key, so storage.onChanged echoes of our own writes are ignored even if late. */
+  private ownWrites = new Map<string, string[]>();
+  /** Set when stored data failed validation; the UI offers recovery. */
+  corrupt: { errors: string[]; raw: KeyValues } | null = null;
+  readonly storage: StorageLike;
+  private opts: StoreOptions;
+
+  constructor(opts: StoreOptions = {}) {
+    this.opts = opts;
+    this.storage = opts.storage ?? chromeLocal();
+  }
+
+  get isLoaded() {
+    return this.loaded;
+  }
+
+  getState(): LibraryState {
+    return this.state;
+  }
+
+  canUndo() {
+    return this.undoState.past.length > 0;
+  }
+  canRedo() {
+    return this.undoState.future.length > 0;
+  }
+  lastUndoLabel() {
+    return this.undoState.past.at(-1)?.label;
+  }
+  lastRedoLabel() {
+    return this.undoState.future.at(-1)?.label;
+  }
+
+  subscribe(cb: (e: StoreEvent) => void): () => void {
+    this.listeners.add(cb);
+    return () => this.listeners.delete(cb);
+  }
+
+  private emit(e: StoreEvent) {
+    for (const l of this.listeners) l(e);
+  }
+
+  async load(): Promise<LibraryState> {
+    const raw = await this.storage.get(null);
+    let state = keysToState(raw);
+    if (!state) {
+      state = emptyState();
+      await this.storage.set(stateToKeys(state));
+    } else {
+      if (needsMigration(state)) {
+        await this.opts.onBeforeMigrate?.(raw);
+        state = migrate(state as unknown as Record<string, unknown>);
+        await this.storage.set(stateToKeys(state));
+      }
+      const v = validateState(state);
+      if (!v.ok) {
+        // Never overwrite bad data: keep a copy and work on the valid subset in memory only.
+        this.corrupt = { errors: v.errors, raw };
+        state = salvage(state);
+      } else {
+        state = repairState(state);
+      }
+    }
+    const undo = raw[UNDO_KEY] as UndoState | undefined;
+    if (undo && Array.isArray(undo.past) && Array.isArray(undo.future)) this.undoState = undo;
+    this.state = state;
+    this.loaded = true;
+    this.startListening();
+    this.emit({ type: 'external' });
+    return state;
+  }
+
+  private startListening() {
+    if (this.unlisten) return;
+    const listen =
+      this.opts.listen ??
+      ((cb) => {
+        const fn = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+          if (area === 'local') cb(changes);
+        };
+        chrome.storage.onChanged.addListener(fn);
+        return () => chrome.storage.onChanged.removeListener(fn);
+      });
+    this.unlisten = listen((changes) => this.onExternalChange(changes));
+  }
+
+  dispose() {
+    this.unlisten?.();
+    this.unlisten = undefined;
+    this.listeners.clear();
+  }
+
+  /** Applies storage changes made by another context (or echoes of our own writes, which are no-ops). */
+  onExternalChange(changes: Record<string, { newValue?: unknown }>) {
+    let next = this.state;
+    let groups: Record<Id, Group> | null = null;
+    let touched = false;
+    for (const [key, change] of Object.entries(changes)) {
+      if (this.isOwnEcho(key, change.newValue)) continue;
+      if (key === CORE_KEY && change.newValue) {
+        const core = change.newValue as CoreRecord;
+        if (
+          JSON.stringify(core) !==
+          JSON.stringify(stateToKeys({ ...this.state, groups: {} })[CORE_KEY])
+        ) {
+          next = { ...next, version: core.version, folders: core.folders, tags: core.tags, deletedDefaultTags: core.deletedDefaultTags ?? [] };
+          touched = true;
+        }
+      } else if (key.startsWith(GROUP_PREFIX)) {
+        const id = key.slice(GROUP_PREFIX.length);
+        const cur = this.state.groups[id];
+        const nv = change.newValue as Group | undefined;
+        if (nv === undefined && !cur) continue;
+        if (nv && cur && JSON.stringify(nv) === JSON.stringify(cur)) continue;
+        groups ??= { ...next.groups };
+        if (nv) groups[id] = nv;
+        else delete groups[id];
+        touched = true;
+      } else if (key === UNDO_KEY && change.newValue) {
+        this.undoState = change.newValue as UndoState;
+      }
+    }
+    if (groups) next = { ...next, groups };
+    if (touched) {
+      this.state = next;
+      this.emit({ type: 'external' });
+    }
+  }
+
+  private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(fn, fn);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async write(after: KeyValues, extra: KeyValues = {}) {
+    const set: KeyValues = { ...extra };
+    const remove: string[] = [];
+    for (const [k, v] of Object.entries(after)) {
+      if (v === null || v === undefined) remove.push(k);
+      else set[k] = v;
+    }
+    for (const [k, v] of Object.entries(set)) this.noteOwnWrite(k, v);
+    for (const k of remove) this.noteOwnWrite(k, null);
+    if (Object.keys(set).length) await withRetry(() => this.storage.set(set));
+    if (remove.length) await withRetry(() => this.storage.remove(remove));
+  }
+
+  private noteOwnWrite(key: string, value: unknown) {
+    const list = this.ownWrites.get(key) ?? [];
+    list.push(JSON.stringify(value ?? null));
+    if (list.length > 20) list.shift();
+    this.ownWrites.set(key, list);
+  }
+
+  /** True (and forgets it) if this change is an echo of one of our own writes. */
+  private isOwnEcho(key: string, value: unknown): boolean {
+    const list = this.ownWrites.get(key);
+    if (!list) return false;
+    const i = list.indexOf(JSON.stringify(value ?? null));
+    if (i < 0) return false;
+    list.splice(0, i + 1);
+    if (!list.length) this.ownWrites.delete(key);
+    return true;
+  }
+
+  private trimUndo(u: UndoState): UndoState {
+    let past = u.past.slice(-MAX_UNDO);
+    while (past.length > 1 && JSON.stringify(past).length > MAX_UNDO_BYTES) past = past.slice(1);
+    const future = u.future.slice(-MAX_UNDO);
+    return { past, future };
+  }
+
+  /**
+   * Applies `fn` to the current state, persists the changed keys and records an undo entry.
+   * Resolves once the write is confirmed; rejects (leaving state unchanged) if it fails.
+   */
+  apply(label: string, fn: (s: LibraryState) => LibraryState, opts: { undoable?: boolean } = {}): Promise<LibraryState> {
+    return this.enqueue(async () => {
+      const prev = this.state;
+      const next = fn(prev);
+      if (next === prev) return prev;
+      const { before, after } = diffStates(prev, next);
+      if (!Object.keys(after).length) {
+        this.state = next;
+        return next;
+      }
+      const undoable = opts.undoable !== false;
+      const undo = undoable
+        ? this.trimUndo({ past: [...this.undoState.past, { label, at: Date.now(), before, after }], future: [] })
+        : this.undoState;
+      this.state = next;
+      try {
+        await this.write(after, undoable ? { [UNDO_KEY]: undo } : {});
+      } catch (error) {
+        this.state = prev;
+        this.emit({ type: 'error', label, error });
+        throw error;
+      }
+      this.undoState = undo;
+      this.emit({ type: 'change', label });
+      return next;
+    });
+  }
+
+  /** Replaces the whole library (import-replace, snapshot restore). Undoable. */
+  replaceAll(label: string, state: LibraryState): Promise<LibraryState> {
+    return this.apply(label, () => repairState(state));
+  }
+
+  private applyKeys(values: KeyValues): LibraryState {
+    const raw: KeyValues = { ...stateToKeys(this.state) };
+    for (const [k, v] of Object.entries(values)) {
+      if (v === null || v === undefined) delete raw[k];
+      else raw[k] = v;
+    }
+    return keysToState(raw) ?? emptyState();
+  }
+
+  undo(): Promise<string | undefined> {
+    return this.enqueue(async () => {
+      const entry = this.undoState.past.at(-1);
+      if (!entry) return undefined;
+      const prev = this.state;
+      const undo = { past: this.undoState.past.slice(0, -1), future: [...this.undoState.future, entry] };
+      this.state = this.applyKeys(entry.before);
+      try {
+        await this.write(entry.before, { [UNDO_KEY]: undo });
+      } catch (error) {
+        this.state = prev;
+        this.emit({ type: 'error', label: entry.label, error });
+        throw error;
+      }
+      this.undoState = undo;
+      this.emit({ type: 'undo', label: entry.label });
+      return entry.label;
+    });
+  }
+
+  redo(): Promise<string | undefined> {
+    return this.enqueue(async () => {
+      const entry = this.undoState.future.at(-1);
+      if (!entry) return undefined;
+      const prev = this.state;
+      const undo = { past: [...this.undoState.past, entry], future: this.undoState.future.slice(0, -1) };
+      this.state = this.applyKeys(entry.after);
+      try {
+        await this.write(entry.after, { [UNDO_KEY]: undo });
+      } catch (error) {
+        this.state = prev;
+        this.emit({ type: 'error', label: entry.label, error });
+        throw error;
+      }
+      this.undoState = undo;
+      this.emit({ type: 'redo', label: entry.label });
+      return entry.label;
+    });
+  }
+
+  /** Waits for queued writes to finish. */
+  flush(): Promise<void> {
+    return this.queue.then(() => undefined);
+  }
+}
+
+/** Keeps only the valid parts of a state that failed validation. */
+function salvage(s: LibraryState): LibraryState {
+  const base = emptyState();
+  const pick = <T,>(rec: unknown, ok: (v: unknown) => boolean): Record<string, T> => {
+    const out: Record<string, T> = {};
+    if (rec && typeof rec === 'object') for (const [k, v] of Object.entries(rec)) if (ok(v)) out[k] = v as T;
+    return out;
+  };
+  return repairState({
+    ...base,
+    version: typeof s.version === 'number' ? s.version : base.version,
+    folders: pick(s.folders, (v) => validateState({ version: 1, folders: { x: v }, tags: {}, groups: {} }).ok),
+    tags: pick(s.tags, (v) => validateState({ version: 1, folders: {}, tags: { x: v }, groups: {} }).ok),
+    groups: pick(s.groups, (v) => validateState({ version: 1, folders: {}, tags: {}, groups: { x: v } }).ok),
+  });
+}
+
+let shared: Store | null = null;
+/** One store per JS context. */
+export function getStore(): Store {
+  shared ??= new Store();
+  return shared;
+}
+export function setStoreForTests(s: Store | null) {
+  shared = s;
+}
