@@ -75,6 +75,9 @@ kbd { font: var(--fs-xs) var(--mono); padding: 1px 5px; border: 1px solid var(--
 .tree-row { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row-h); padding: 0 4px; border-radius: var(--radius-sm); cursor: pointer; user-select: none; }
 .tree-row:hover { background: var(--surface-2); }
 .tree-row.active { background: var(--selected); font-weight: 700; }
+/* Muted text falls just under 4.5:1 on the selection tint in both themes, so selected and active rows use the
+   secondary text colour for it instead. */
+.tree-row.active, .group-card.selected, .tab-row.selected, .picker-item.active, .v-selbar, .v-row.sel { --text-3: var(--text-2); }
 .tree-row.selected { box-shadow: inset 0 0 0 1px var(--primary); }
 .tree-row.dragging { opacity: 0.4; }
 .tree-indent { width: calc(var(--depth, 0) * 14px); flex: none; }
