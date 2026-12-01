@@ -56,7 +56,7 @@ Ran the full suite with coverage (`npm run coverage`) after the last change, plu
 - Type check (`tsc --noEmit`): **Passed**
 - ESLint, including the catalogue rule: **Passed**
 - Message catalogue matches the code (`npm run i18n:check`): **Passed**
-- 400 unit and component tests in 39 files, with coverage thresholds met: **Passed**. They include keyboard-only core
+- 400 unit and component tests in 37 files, with coverage thresholds met: **Passed**. They include keyboard-only core
   flows, axe on every dashboard view (contrast excluded, since jsdom has no layout), folder depth projection, the drag
   handle regression under folder switching, search and every sort order, and whole-dashboard file drop.
 - Production build and zip (24 files, valid archive with `manifest.json` at its root): **Passed**
