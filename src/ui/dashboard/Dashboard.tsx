@@ -107,7 +107,14 @@ function DashboardBody({ visible }: { visible: VisibleResult }) {
       if (mod && e.key.toLowerCase() === 'z') return e.preventDefault(), void (e.shiftKey ? actions.redo() : actions.undo());
       if (mod && e.key.toLowerCase() === 'y') return e.preventDefault(), void actions.redo();
       if (mod || e.altKey) return;
-      if (e.key === '/') return e.preventDefault(), (go('saved'), setTimeout(() => searchRef.current?.focus()));
+      if (e.key === '/') {
+        e.preventDefault();
+        // Focus at once when the search box is already on screen, so keys typed straight after / land in it. Other
+        // views first switch to the library, where the box mounts on the next render.
+        if (searchRef.current) return searchRef.current.focus();
+        go('saved');
+        return void setTimeout(() => searchRef.current?.focus());
+      }
       if (e.key === '?') return e.preventDefault(), setHelp(true);
       if (e.key === 'Escape') return lib.setSelection(emptySelection()), lib.setTagFilter([]);
       if (e.key === 'j' || e.key === 'k') {
