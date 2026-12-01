@@ -89,6 +89,6 @@ This document defines the implementation plan as a numbered checklist. Each task
   - **Associated Acceptance Criteria**: `25.1`, `25.2`, `26.1`, `29.1`
   - **Concrete Steps**: keyboard-only flow tests, accessibility checks, 20k-tab benchmark fixture, string catalogue check, Playwright e2e suite for the real unpacked build (runs on a local machine or the Forgejo runner).
 
-- [ ] **TASK-14: Release prep**
+- [x] **TASK-14: Release prep**
   - **Associated Acceptance Criteria**: infrastructure
   - **Concrete Steps**: version 0.1.0, CHANGELOG, RELEASE_NOTES, zip build, load-unpacked instructions.

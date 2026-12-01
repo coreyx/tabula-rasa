@@ -231,7 +231,7 @@ function Toolbar({
               }}
               placeholder={t('searchPh', 'Search tabs…  /')}
               aria-label={t('search', 'Search')}
-              title={t('searchHelp', 'Words match titles, links and notes. Try folder:work, tag:reading, is:starred, -word, "exact phrase", a|b')}
+              title={t('searchHelp', 'Words match titles, links and notes. Try #work for a folder, @reading for a tag, is:starred, -word, "exact phrase", a|b')}
             />
           </div>
           <label className="sort">

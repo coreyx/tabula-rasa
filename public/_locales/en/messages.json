@@ -1968,7 +1968,7 @@
     "message": "Search"
   },
   "searchHelp": {
-    "message": "Words match titles, links and notes. Try folder:work, tag:reading, is:starred, -word, \"exact phrase\", a|b"
+    "message": "Words match titles, links and notes. Try #work for a folder, @reading for a tag, is:starred, -word, \"exact phrase\", a|b"
   },
   "searchPh": {
     "message": "Search tabs…  /"

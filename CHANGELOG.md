@@ -6,12 +6,38 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
-## 0.1.0
+## 0.1.0 - 2026-12-01
 
-First release.
+First release. Chrome only (Manifest V3).
 
 ### Added
-- Save open tabs into groups; organise groups into nested folders by drag and drop.
-- Search with operators (`#folder`, `@tag`, `is:starred`, `is:locked`, `is:pinned`, `-term`, `a|b`), sorting, and a Starred view.
-- Import from Tabula Rasa JSON, TheTab's JSON export, OneTab text (URL | Title), Session Buddy, Tab Session Manager, Toby and plain URL lists.
-- Export as lossless JSON, OneTab text, Markdown, CSV, bookmarks HTML, URL list and a standalone shareable HTML page.
+- Save the current tab, selected tabs, the whole window or every window into groups, from the toolbar, the right-click
+  menu, keyboard shortcuts (Ctrl/Cmd+Shift+1 saves the window) or the live tabs panel. Pinned tabs and excluded sites
+  can be skipped, and duplicates are handled by a setting.
+- Nested folders with optional colours. Rename a folder by double-click, F2 or its menu; reorder, nest and un-nest folders by dragging, with
+  the nesting depth following how far the folder is dragged sideways; Alt+arrow keys do the same from the keyboard.
+- Drag handles on every folder, group and tab in every view, whatever folder is open, whatever is searched and however
+  the list is sorted. Drag groups onto folders, tabs between groups, onto a "new group" zone or onto another group to
+  merge; drag several selected items at once; drag open tabs, tab groups and windows in from the live tabs panel.
+- Search as you type across titles, links and notes, accent- and case-insensitive, with `"phrases"`, `-exclusions`,
+  `a|b`, `#folder`, `@tag` and `is:starred` / `is:locked` / `is:pinned`. A command palette (Ctrl/Cmd+K) and an
+  address-bar keyword (`tr`).
+- Sort groups by your own order, newest, oldest, title or tab count, and tabs by your own order, title or website.
+- Group actions: rename, note, star, lock, tag, collapse, restore (here or in a new window, optionally keeping the
+  group), move, merge, add or replace with the current window's tabs, copy in several formats and delete. Edit a saved
+  tab's title or link in place; links are checked before they are saved.
+- Undo and redo for every change, with a toast after each action.
+- Starred view, Recently closed history with restore, tags with filter chips, and auto-sort rules that file new groups
+  by site, title or URL pattern.
+- Import Tabula Rasa JSON, TheTab's JSON export, OneTab text (URL | Title), Session Buddy, Tab Session Manager, Toby and
+  plain link lists, by choosing a file, pasting text or dropping a file anywhere on the dashboard. Merge or Replace
+  (Replace takes a snapshot first); invalid entries are skipped and counted.
+- Export everything as lossless JSON, or a group or selection as OneTab text, Markdown, CSV, bookmarks HTML, a link list
+  or a standalone shareable HTML page.
+- Backups: rolling local snapshots with one-click restore (undoable), optional scheduled backup files in Downloads, a
+  sync safety net that offers to restore recent groups when local data is empty, an optional one-way bookmarks mirror
+  and crash recovery for open windows.
+- Side panel (Ctrl/Cmd+Shift+2), toolbar popup, statistics, searchable settings, a welcome page and a What's new page.
+- Light and dark themes, full keyboard use with a shortcuts overlay (?), screen-reader announcements for drag and drop,
+  and every user-visible string in the message catalogue.
+- Stays responsive with 20,000 saved tabs: the first screen renders a slice and the rest loads as you scroll.
