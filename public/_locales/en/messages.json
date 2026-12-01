@@ -320,6 +320,9 @@
   "bkWhy": {
     "message": "Reason"
   },
+  "brandMark": {
+    "message": "TABULA RASA"
+  },
   "bulkActions": {
     "message": "Actions for selection"
   },

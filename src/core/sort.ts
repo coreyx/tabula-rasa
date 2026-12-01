@@ -63,6 +63,15 @@ export interface DateLabels {
   yesterday: string;
 }
 
+// toLocale*String builds a new formatter on every call, which shows up when a thousand group cards render; reuse them.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function fmt(locale: string | undefined, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = (locale ?? '') + JSON.stringify(opts);
+  let f = formatters.get(key);
+  if (!f) formatters.set(key, (f = new Intl.DateTimeFormat(locale, opts)));
+  return f;
+}
+
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /**
@@ -77,7 +86,7 @@ export function formatGroupDate(
 ): string {
   const d = new Date(ts);
   const n = new Date(now);
-  const time = d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  const time = fmt(locale, { hour: 'numeric', minute: '2-digit' }).format(d);
   const today = startOfDay(n);
   const day = startOfDay(d);
   if (day === today) return `${labels.today}, ${time}`;
@@ -86,5 +95,5 @@ export function formatGroupDate(
   if (day === y) return `${labels.yesterday}, ${time}`;
   const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
   if (d.getFullYear() !== n.getFullYear()) opts.year = 'numeric';
-  return `${d.toLocaleDateString(locale, opts)}, ${time}`;
+  return `${fmt(locale, opts).format(d)}, ${time}`;
 }

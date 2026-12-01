@@ -208,7 +208,7 @@ function Toolbar({
   return (
     <header className="toolbar">
       <button type="button" className="brand" onClick={() => (go('saved'), lib.setFolder('all'))} aria-label={t('home', 'Tabula Rasa home')}>
-        TABULA RASA
+        {t('brandMark', 'TABULA RASA')}
       </button>
       <nav className="segmented" aria-label={t('views', 'Views')}>
         {nav.map(([path, label, icon]) => (

@@ -38,3 +38,36 @@ describe('20,000 tabs', () => {
     console.info(`20k tabs: all ${all.toFixed(1)} ms, search ${search.toFixed(1)} ms, sorted folder ${sorted.toFixed(1)} ms`);
   });
 });
+
+describe('20,000 tabs on the dashboard', () => {
+  it('renders only the first slice and applies a search', { timeout: 30_000 }, async () => {
+    const { act, render, screen } = await import('@testing-library/react');
+    const { createElement } = await import('react');
+    const { Store, stateToKeys } = await import('../../core/store');
+    const { Dashboard } = await import('../dashboard/Dashboard');
+    const { resetSettingsCache } = await import('../hooks');
+    await chrome.storage.local.set(stateToKeys(bigLibrary()));
+    resetSettingsCache();
+    const store = new Store();
+    await store.load();
+    const t0 = performance.now();
+    render(createElement(Dashboard, { store }));
+    await screen.findAllByRole('region', {}, { timeout: 5000 });
+    const first = performance.now() - t0;
+    const input = screen.getByRole('searchbox', { name: 'Search' });
+    const { fireEvent } = await import('@testing-library/react');
+    const t1 = performance.now();
+    await act(async () => {
+      fireEvent.change(input, { target: { value: 'topic 42' } });
+      await new Promise((r) => setTimeout(r, 130)); // the search waits for a 120 ms typing pause
+    });
+    const search = performance.now() - t1 - 130;
+    console.info(`20k tabs in jsdom: first render ${first.toFixed(0)} ms, search ${search.toFixed(0)} ms`);
+    // jsdom with React's development build is many times slower than Chromium running the production build, and its
+    // timings swing with machine load, so this only catches order-of-magnitude regressions (such as rendering every
+    // group at once). The real budgets (500 ms, 100 ms) are checked in e2e/perf.spec.ts.
+    expect(first).toBeLessThan(8000);
+    expect(search).toBeLessThan(8000);
+    expect(document.querySelectorAll('.tab-row').length).toBeLessThan(2000);
+  });
+});

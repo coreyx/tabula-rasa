@@ -67,7 +67,9 @@ export function GroupList({ visible }: { visible: VisibleResult }) {
   );
 }
 
-/** Tabs rendered in the first pass; more load as the end of the list scrolls into view. */
+/** Tabs rendered in the first pass: a couple of screens' worth, so the first paint stays well under budget (REQ-26). */
+const FIRST_BUDGET = 400;
+/** Tabs added each time the end of the rendered list nears the viewport. */
 const TAB_BUDGET = 1500;
 
 /**
@@ -75,9 +77,9 @@ const TAB_BUDGET = 1500;
  * slice each time the sentinel nears the viewport. Resets when the folder or search changes.
  */
 function useProgressive(visible: VisibleResult, resetKey: string) {
-  const [budget, setBudget] = useState(TAB_BUDGET);
+  const [budget, setBudget] = useState(FIRST_BUDGET);
   const sentinelEl = useRef<HTMLDivElement | null>(null);
-  useEffect(() => setBudget(TAB_BUDGET), [resetKey]);
+  useEffect(() => setBudget(FIRST_BUDGET), [resetKey]);
   const count = useMemo(() => {
     let tabs = 0;
     let i = 0;

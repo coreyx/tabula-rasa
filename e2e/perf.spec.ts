@@ -1,0 +1,44 @@
+/**
+ * AC 26.1 in real Chromium: with 20,000 saved tabs the dashboard's first render stays under 500 ms and a search
+ * keystroke shows results within the 120 ms typing pause plus 100 ms of work.
+ */
+import { benchLibrary } from './bench';
+import { expect, seed, test } from './fixtures';
+
+// The budgets are for a mid-range laptop. Shared CI runners are slower and noisier, so CI allows twice the time and
+// still catches real regressions; run `npm run e2e` locally to check the exact budgets.
+const slack = process.env.CI ? 2 : 1;
+
+test('20,000 tabs render and search within budget', async ({ dashboard: page }) => {
+  test.setTimeout(90_000);
+  await seed(page, benchLibrary());
+  // Measure the reload in the page itself: navigation start to the first group card on screen.
+  await page.reload();
+  await page.locator('.group-card').first().waitFor();
+  const firstCard = await page.evaluate(() => performance.now());
+  console.info(`20k tabs: first group card after ${firstCard.toFixed(0)} ms`);
+  expect(firstCard).toBeLessThan(500 * slack);
+
+  const search = page.getByRole('searchbox', { name: 'Search' });
+  await search.focus();
+  const ms = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const input = document.querySelector<HTMLInputElement>('input[type="search"]')!;
+        const before = document.querySelector('.footer-totals, .group-list')?.textContent;
+        const t0 = performance.now();
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        setter.call(input, 'topic 42');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const check = () => {
+          const now = document.querySelector('.footer-totals, .group-list')?.textContent;
+          if (now !== before) requestAnimationFrame(() => resolve(performance.now() - t0));
+          else if (performance.now() - t0 > 5000) resolve(Infinity);
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      }),
+  );
+  console.info(`20k tabs: search results shown after ${ms.toFixed(0)} ms`);
+  expect(ms).toBeLessThan(120 + 100 * slack);
+});

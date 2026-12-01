@@ -85,7 +85,7 @@ This document defines the implementation plan as a numbered checklist. Each task
   - **Associated Acceptance Criteria**: `17.1`, `17.3`, `20.1`, `20.2`, `23.1`
   - **Concrete Steps**: LivePanel (windows, tabs, native groups, live updates, draggable); sidepanel.html; popup.html; welcome.html.
 
-- [ ] **TASK-13: Quality pass**
+- [x] **TASK-13: Quality pass**
   - **Associated Acceptance Criteria**: `25.1`, `25.2`, `26.1`, `29.1`
   - **Concrete Steps**: keyboard-only flow tests, accessibility checks, 20k-tab benchmark fixture, string catalogue check, Playwright e2e suite for the real unpacked build (runs on a local machine or the Forgejo runner).
 

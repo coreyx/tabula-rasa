@@ -57,7 +57,7 @@ function SidePanelBody({ visible }: { visible: VisibleResult }) {
   return (
     <div className="app sidepanel">
       <header className="toolbar">
-        <span className="brand">TABULA RASA</span>
+        <span className="brand">{t('brandMark', 'TABULA RASA')}</span>
         <span className="spacer" />
         <IconButton disabled={!undo.canUndo} aria-label={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} title={undo.undoLabel ? t('undoNamed', 'Undo $1', [undo.undoLabel]) : t('undo', 'Undo')} onClick={() => void actions.undo()}>
           <Icon name="undo" />

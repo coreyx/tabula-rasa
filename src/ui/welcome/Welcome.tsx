@@ -105,7 +105,10 @@ export function Welcome() {
         <>
           <p>{t('wlFind1', 'Search titles, links and notes as you type. Press / to jump to the search box.')}</p>
           <p>
-            {t('wlFind2', 'Press')} <kbd>{mod}+K</kbd> {t('wlFind3', 'for the command palette, or type')} <kbd>tr</kbd>{' '}
+            {t('wlFind2', 'Press')} <kbd>{mod}+K</kbd> {t('wlFind3', 'for the command palette, or type')}{' '}
+            {/* The address-bar keyword from the manifest; it is typed literally, so it is not translated. */}
+            {/* eslint-disable-next-line local/no-literal-ui-text */}
+            <kbd>tr</kbd>{' '}
             {t('wlFind4', 'and a space in the address bar to search your saved tabs from anywhere.')}
           </p>
           <p>

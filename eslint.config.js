@@ -3,6 +3,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+import noLiteralUiText from './scripts/eslint/no-literal-ui-text.mjs';
 
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**', 'node_modules/**', '*.zip'] },
@@ -25,6 +26,13 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
     },
+  },
+  {
+    // Every user-visible string goes through the message catalogue (REQ-29). Tests may use literal text.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/__tests__/**'],
+    plugins: { local: { rules: { 'no-literal-ui-text': noLiteralUiText } } },
+    rules: { 'local/no-literal-ui-text': 'error' },
   },
   {
     files: ['scripts/**/*.mjs', '*.config.{js,ts}'],

@@ -133,7 +133,7 @@ export const GroupCard = memo(function GroupCard({ group, tabs, narrowed, showFo
   const cls = ['group-card', selected && 'selected', dnd.isDragging && 'dragging', dnd.indicator && 'drop-' + dnd.indicator, group.locked && 'locked'].filter(Boolean).join(' ');
 
   return (
-    <section ref={dnd.setNodeRef} className={cls} tabIndex={0} data-group-id={group.id} aria-label={title} aria-selected={selected} {...dnd.rowProps} onKeyDown={onKeyDown}>
+    <section ref={dnd.setNodeRef} className={cls} tabIndex={0} data-group-id={group.id} aria-label={title} {...dnd.rowProps} onKeyDown={onKeyDown}>
       <header
         className="group-head"
         onContextMenu={(e) => {

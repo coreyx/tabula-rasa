@@ -93,7 +93,6 @@ export const TabRow = memo(function TabRow({ tab, group }: Props) {
       className={cls}
       tabIndex={0}
       data-tab-id={tab.id}
-      aria-selected={selected}
       {...dnd.rowProps}
       onKeyDown={onKeyDown}
       onContextMenu={(e) => {
