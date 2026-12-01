@@ -39,12 +39,16 @@ test('core flows by keyboard alone', async ({ dashboard: page }) => {
   await page.keyboard.press('Enter');
   await expect(folders.getByText('Renamed', { exact: true })).toBeVisible();
 
-  // Focus is always visible on the focused element.
-  const outline = await page.evaluate(() => {
-    const s = getComputedStyle(document.activeElement!);
-    return s.outlineStyle !== 'none' || s.boxShadow !== 'none';
-  });
-  expect(outline).toBe(true);
+  // Focus returns to the renamed row, and the focused element always shows a focus ring.
+  await expect(folders.getByRole('treeitem', { name: /Renamed/ })).toBeFocused();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const s = getComputedStyle(document.activeElement!);
+        return s.outlineStyle !== 'none' || s.boxShadow !== 'none';
+      }),
+    )
+    .toBe(true);
 
   // Restore the focused group with Enter: a new tab opens.
   await folders.getByText('All groups', { exact: true }).click();

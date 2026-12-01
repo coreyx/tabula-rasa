@@ -73,6 +73,14 @@ describe('keyboard-only core flows', () => {
     expect(card('Delta')).not.toBeNull();
   });
 
+  it('focuses search on the same key press, so typing straight after / is not lost', async () => {
+    await mount();
+    document.body.focus();
+    // A raw event with no awaited timers in between, as a fast typist or Playwright sends it.
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveFocus();
+  });
+
   it('moves a group to a folder with M, then undoes it with Ctrl+Z', async () => {
     const { user, store } = await mount();
     await jTo(user, 'Epsilon');
@@ -97,6 +105,19 @@ describe('keyboard-only core flows', () => {
     await waitFor(() => expect(input).toHaveFocus()); // the editor takes focus on the next frame
     await user.keyboard('{Control>}a{/Control}Household{Enter}');
     await waitFor(() => expect(store.getState().folders.home.name).toBe('Household'));
+    // Focus goes back to the row rather than dropping to the page.
+    await waitFor(() => expect(row).toHaveFocus());
+  });
+
+  it('returns focus to the row when a rename is cancelled with Esc', async () => {
+    const { user } = await mount();
+    const nav = screen.getByRole('navigation', { name: /folders/i });
+    const row = await tabTo(user, (el) => el.getAttribute('role') === 'treeitem' && within(el).queryByText('Home') !== null && nav.contains(el));
+    await user.keyboard('{F2}');
+    const input = await within(nav).findByRole('textbox', { name: 'Folder name' });
+    await waitFor(() => expect(input).toHaveFocus());
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(row).toHaveFocus());
   });
 
   it('restores a group with Enter', async () => {

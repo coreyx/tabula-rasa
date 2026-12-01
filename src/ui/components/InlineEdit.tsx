@@ -45,13 +45,27 @@ export function InlineEdit({ value, editing, onCommit, onCancel, multiline, plac
     done.current = true;
     onCancel();
   };
+  /**
+   * After Enter or Esc the editor unmounts, which would drop focus to the page and strand keyboard users. Hand focus
+   * back to the row or card that hosts the editor. Blur saves leave focus where the user moved it.
+   */
+  const returnFocus = () => {
+    const host = ref.current?.parentElement?.closest<HTMLElement>('[tabindex]');
+    if (!host) return;
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (host.isConnected && (!active || active === document.body)) host.focus();
+    });
+  };
   const onKeyDown = (e: KeyboardEvent) => {
     e.stopPropagation();
     if (e.key === 'Escape') {
       e.preventDefault();
+      returnFocus();
       cancel();
     } else if (e.key === 'Enter' && !(multiline && e.shiftKey)) {
       e.preventDefault();
+      returnFocus();
       commit();
     }
   };
