@@ -6,6 +6,11 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
+### Added
+- Rename the open folder from its heading above the groups: double-click the name or press the pencil button beside
+  it, then Enter to save or Esc to cancel. It works in the side panel too, and for a folder hidden inside a collapsed
+  parent in the folder tree.
+
 ### Changed
 - The toolbar button now opens the save menu by default on new installs, so a first click offers This tab, This
   window and All windows instead of saving and closing every tab. Installs that already have a toolbar setting keep
