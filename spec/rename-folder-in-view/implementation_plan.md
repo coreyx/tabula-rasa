@@ -57,7 +57,7 @@ None at this time.
 
 #### [NEW] `src/ui/__tests__/folderheading.test.tsx`
 
-- [ ] **TASK-5:** Component tests on `GroupList` inside `LibraryShell` with a folder open, for the dashboard and side panel surfaces.
+- [x] **TASK-5:** Component tests on `GroupList` inside `LibraryShell` with a folder open, for the dashboard and side panel surfaces.
   - Double-clicking the heading shows a "Folder name" text box holding the folder's name; typing a new name and Enter saves it to the store and shows it in the heading.
   - The pencil button opens the same editor.
   - Esc keeps the old name; a blank name keeps the old name.
