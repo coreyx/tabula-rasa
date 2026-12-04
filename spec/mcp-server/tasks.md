@@ -25,7 +25,7 @@ The browser facts the design rests on are confirmed, and batches and reads work 
     2. Create `src/agent/schemas.ts`: tool input and result schemas and the batch operation union from design.md, with `IdOrRef`.
     3. Unit tests: every operation shape accepted and rejected as expected; unknown tools, wrong types and oversized requests produce `invalid` or `too-large` with the failing path; a different protocol version produces `version-mismatch` naming both versions.
 
-- [ ] **TASK-3: Pure batch engine**
+- [x] **TASK-3: Pure batch engine**
   - **Associated Acceptance Criteria**: `4.1`, `4.2`, `4.3`, `4.5`
   - **Concrete Steps**:
     1. Create `src/agent/batch.ts`: assign ids to temporary references, map each operation to its core op, fold over the state, collect counts, `created` and `skipped`.
