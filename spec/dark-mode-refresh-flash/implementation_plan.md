@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Apply the saved theme before the first paint
