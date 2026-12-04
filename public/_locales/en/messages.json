@@ -2445,10 +2445,10 @@
     "message": "Pin Tabula Rasa so it’s always one click away."
   },
   "wlSave1": {
-    "message": "Click the Tabula Rasa button in the toolbar, or press"
+    "message": "Click the Tabula Rasa button in the toolbar to choose what to save, or press"
   },
   "wlSave2": {
-    "message": "Your open tabs are saved into a new, dated group and closed, so your browser is clear again."
+    "message": "to save every tab in the window into a new, dated group and close them, so your browser is clear again."
   },
   "wlSave3": {
     "message": "Right-click a page or a tab for more: just this tab, the tabs to the left or right, a tab group, or every window."

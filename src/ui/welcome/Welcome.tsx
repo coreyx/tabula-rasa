@@ -77,8 +77,8 @@ export function Welcome() {
       body: (
         <>
           <p>
-            {t('wlSave1', 'Click the Tabula Rasa button in the toolbar, or press')} <Kbd k={keys['save-all']} />.{' '}
-            {t('wlSave2', 'Your open tabs are saved into a new, dated group and closed, so your browser is clear again.')}
+            {t('wlSave1', 'Click the Tabula Rasa button in the toolbar to choose what to save, or press')} <Kbd k={keys['save-all']} />{' '}
+            {t('wlSave2', 'to save every tab in the window into a new, dated group and close them, so your browser is clear again.')}
           </p>
           <p>{t('wlSave3', 'Right-click a page or a tab for more: just this tab, the tabs to the left or right, a tab group, or every window.')}</p>
           <div className="wl-tip">

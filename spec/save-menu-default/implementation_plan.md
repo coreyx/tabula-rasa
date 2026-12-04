@@ -39,7 +39,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/welcome/Welcome.tsx` and `public/_locales/en/messages.json`
 
-- [ ] **TASK-3:** Reword the first welcome step to match the new default: `wlSave1` becomes "Click the Tabula Rasa button in the toolbar to choose what to save, or press", and `wlSave2` becomes "to save every tab in the window into a new, dated group and close them, so your browser is clear again." Fallback strings in `Welcome.tsx` match the catalogue, and the welcome test covers the new wording.
+- [x] **TASK-3:** Reword the first welcome step to match the new default: `wlSave1` becomes "Click the Tabula Rasa button in the toolbar to choose what to save, or press", and `wlSave2` becomes "to save every tab in the window into a new, dated group and close them, so your browser is clear again." Fallback strings in `Welcome.tsx` match the catalogue, and the welcome test covers the new wording.
 
 ### Browser test
 

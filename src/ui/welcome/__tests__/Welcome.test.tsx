@@ -33,6 +33,9 @@ describe('Welcome', () => {
     expect(stepTitle()).toHaveTextContent('Save your tabs');
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
     expect(screen.getByText(/Pin Tabula Rasa/)).toBeInTheDocument();
+    // The toolbar button opens the save menu by default; the shortcut still saves the whole window.
+    expect(screen.getByText(/toolbar to choose what to save, or press/)).toBeInTheDocument();
+    expect(screen.getByText(/to save every tab in the window into a new, dated group/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
