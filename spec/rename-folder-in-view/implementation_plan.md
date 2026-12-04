@@ -35,7 +35,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/library/GroupList.tsx`
 
-- [ ] **TASK-2:** In `Breadcrumb`, make the current folder's name editable in place.
+- [x] **TASK-2:** In `Breadcrumb`, make the current folder's name editable in place.
   - The last crumb becomes `<h2 className="crumb-current" tabIndex={-1}>`, so `InlineEdit` hands focus back to the heading after Enter or Esc.
   - Not editing: the name, with `onDoubleClick` setting `{ kind: 'folderHeading', id }` and the existing "Double-click to rename" tooltip, followed by an `IconButton` with the `edit` icon, class `crumb-rename`, `aria-label` "Rename $1" and tooltip "Rename folder", which sets the same edit target.
   - Editing: an `InlineEdit` with `ariaLabel` "Folder name" and class `crumb-edit`, committing through the existing `actions.renameFolder(id, value)` and clearing the edit target on commit and cancel.

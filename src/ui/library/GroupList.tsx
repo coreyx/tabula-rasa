@@ -8,7 +8,8 @@ import { useActions } from './actions';
 import { isSpecialView, useLib } from './context';
 import { GroupCard } from './GroupCard';
 import type { VisibleResult } from './visible';
-import { Button } from '../components/Button';
+import { Button, IconButton } from '../components/Button';
+import { InlineEdit } from '../components/InlineEdit';
 
 export function GroupList({ visible }: { visible: VisibleResult }) {
   const lib = useLib();
@@ -128,9 +129,7 @@ function Breadcrumb() {
                 {f.name}
               </button>
             ) : (
-              <h2 onDoubleClick={() => lib.setEditing({ kind: 'folder', id: f.id })} title={t('renameHint', 'Double-click to rename')}>
-                {f.name}
-              </h2>
+              <CurrentFolderName id={f.id} name={f.name} />
             )}
           </span>
         ))}
@@ -146,6 +145,44 @@ function Breadcrumb() {
         <Icon name="folderPlus" size={14} /> {t('newSubfolder', 'New subfolder')}
       </Button>
     </div>
+  );
+}
+
+/**
+ * The open folder's name at the end of the path, renamed in place by double-click or the pencil button beside it.
+ * It edits here rather than in the folder tree, which may be scrolled away, inside a collapsed parent, or absent, as
+ * in the side panel. The heading takes focus back after Enter or Esc (it's the editor's nearest `[tabindex]` host).
+ */
+function CurrentFolderName({ id, name }: { id: Id; name: string }) {
+  const lib = useLib();
+  const actions = useActions();
+  const editing = lib.editing?.kind === 'folderHeading' && lib.editing.id === id;
+  const startEditing = () => lib.setEditing({ kind: 'folderHeading', id });
+  return (
+    <h2 className="crumb-current" tabIndex={-1}>
+      {editing ? (
+        <InlineEdit
+          value={name}
+          editing
+          ariaLabel={t('folderName', 'Folder name')}
+          className="crumb-edit"
+          onCommit={(v) => {
+            lib.setEditing(null);
+            void actions.renameFolder(id, v);
+          }}
+          onCancel={() => lib.setEditing(null)}
+        />
+      ) : (
+        <>
+          <span onDoubleClick={startEditing} title={t('renameHint', 'Double-click to rename')}>
+            {name}
+          </span>
+          <IconButton className="crumb-rename" aria-label={t('renameNamed', 'Rename $1', [name])} title={t('renameFolder', 'Rename folder')} onClick={startEditing}>
+            <Icon name="edit" size={14} />
+          </IconButton>
+        </>
+      )}
+    </h2>
   );
 }
 
