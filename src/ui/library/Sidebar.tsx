@@ -117,7 +117,7 @@ export function Sidebar() {
         }}
       >
         <SpecialRow kind="all" label={t('allGroups', 'All groups')} count={totals.groups} tabs={totals.tabs} />
-        <SpecialRow kind="unfiled" label={t('unfiled', 'Unfiled')} count={totals.unfiledGroups} tabs={totals.unfiledTabs} />
+        <UnfiledRow count={totals.unfiledGroups} tabs={totals.unfiledTabs} />
         <SpecialRow kind="starred" label={t('starred', 'Starred')} count={totals.starred} tabs={totals.starredTabs} />
         <div className="tree-sep" />
         {flat.map((f, i) => (
@@ -135,18 +135,43 @@ export function Sidebar() {
   );
 }
 
-function SpecialRow({ kind, label, count, tabs }: { kind: 'all' | 'unfiled' | 'starred'; label: string; count: number; tabs: number }) {
+/**
+ * The Unfiled row, the only special row that takes drops: a group or tab dropped on it moves out of its folder. It
+ * alone registers the drop zone, so the All groups and Starred rows add no empty drop targets.
+ */
+function UnfiledRow({ count, tabs }: { count: number; tabs: number }) {
+  const drop = useDropZone({ type: 'unfiled' });
+  return <SpecialRow kind="unfiled" label={t('unfiled', 'Unfiled')} count={count} tabs={tabs} dropRef={drop.setNodeRef} dropping={!!drop.indicator} />;
+}
+
+/**
+ * One of the fixed rows above the folders (All groups, Unfiled, Starred). `dropRef` and `dropping` come from the
+ * caller when the row is a drop target, so only the row that takes drops registers one.
+ */
+function SpecialRow({
+  kind,
+  label,
+  count,
+  tabs,
+  dropRef,
+  dropping = false,
+}: {
+  kind: 'all' | 'unfiled' | 'starred';
+  label: string;
+  count: number;
+  tabs: number;
+  dropRef?: (el: HTMLElement | null) => void;
+  dropping?: boolean;
+}) {
   const lib = useLib();
   const active = lib.folder === kind && !lib.query;
-  const drop = useDropZone({ type: 'unfiled' });
-  const ref = kind === 'unfiled' ? drop.setNodeRef : undefined;
   return (
     <div
-      ref={ref}
+      ref={dropRef}
       role="treeitem"
       aria-selected={active}
       tabIndex={0}
-      className={'tree-row special' + (active ? ' active' : '') + (kind === 'unfiled' && drop.indicator ? ' drop-inside' : '')}
+      className={'tree-row special' + (active ? ' active' : '') + (dropping ? ' drop-inside' : '')}
       onClick={() => {
         lib.setFolder(kind);
         lib.setQuery('');

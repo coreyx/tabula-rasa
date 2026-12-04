@@ -57,7 +57,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/library/Sidebar.tsx`
 
-- [ ] **TASK-4:** Use the new hook results and register the Unfiled drop zone only on the Unfiled row.
+- [x] **TASK-4:** Use the new hook results and register the Unfiled drop zone only on the Unfiled row.
   - `FolderRow` reads the drop depth from `useDragItem` instead of calling `useDropDepth` with the folder's drop data.
   - `SpecialRow` calls `useDropZone({ type: 'unfiled' })` only for the Unfiled row (moved into a small `UnfiledRow` wrapper or a conditional child), so the All groups and Starred rows register no drop target.
 
