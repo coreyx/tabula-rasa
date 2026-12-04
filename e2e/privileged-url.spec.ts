@@ -74,9 +74,9 @@ test('a saved file:// tab opens with file access, and is kept with a message wit
   const details = await context.newPage();
   await details.goto(`chrome://extensions/?id=${extensionId}`);
   const fileAccess = details.locator('extensions-detail-view #allow-on-file-urls cr-toggle');
-  await expect(fileAccess).toHaveAttribute('aria-pressed', 'true');
+  await expect(fileAccess).toHaveAttribute('aria-checked', 'true');
   await fileAccess.click();
-  await expect(fileAccess).toHaveAttribute('aria-pressed', 'false');
+  await expect(fileAccess).toHaveAttribute('aria-checked', 'false');
 
   const again = await context.newPage();
   await expect(async () => {
