@@ -58,7 +58,7 @@ None at this time.
 
 #### [NEW] `test/theme-init.test.ts`
 
-- [ ] **TASK-5:** Unit tests in jsdom.
+- [x] **TASK-5:** Unit tests in jsdom.
   - Runs `public/theme-init.js` against a stubbed `localStorage` and `matchMedia` and checks the attributes for: saved Dark on a light system; saved Match my system on a dark and on a light system; no copy on a dark system; invalid JSON and unknown values (defaults, no error); Minimal, Compact and reduced motion.
   - Checks that `useApplyAppearance` writes the copy, that the settings cache starts from a saved copy, and that `APPEARANCE_KEY` matches the key the script reads.
   - Checks that each of the four source HTML pages loads `theme-init.js` as a classic script in `<head>`, before any module script or stylesheet.
