@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 ---
 
 # Tabula Rasa Tech Stack
@@ -47,11 +47,12 @@ A Manifest V3 Chrome extension written in TypeScript, built with Vite, UI in Rea
 ### Testing
 **Choice:** Vitest 5 (+ `@vitest/coverage-v8`), jsdom 31 and Testing Library for components, a hand-written in-memory fake of the `chrome.*` APIs we use; Playwright for end-to-end runs against the real unpacked build.
 **Why:** Fast, TS-native, same config as Vite. The fake keeps store and service-worker logic testable without a browser. Real-Chromium e2e is the only way to verify `tabs`/`tabGroups` behavior and drag handles end to end.
-**Note:** Playwright cannot download browsers in the cloud sandbox this was built in, so the e2e suite is written to run on a local machine or the Forgejo runner.
+**Note:** Playwright cannot download browsers in the cloud sandbox this was built in, so the e2e suite is written to run on a local machine or in CI.
 
 ### CI
-**Choice:** A Forgejo Actions workflow in `.forgejo/workflows/ci.yml` (typecheck, lint, unit tests with coverage, build, and the zip artifact). No `.github/workflows`.
-**Why:** CI runs on a self-hosted Forgejo, so no GitHub Actions minutes are used.
+**Choice:** One workflow in `.github/workflows/ci.yml`: typecheck, lint, string catalogue check, unit tests with coverage, build and the zip artifact, plus the Playwright e2e suite in the official Playwright container.
+**Why:** GitHub Actions runs it from that folder, and Forgejo Actions reads `.github/workflows` whenever there is no `.forgejo/workflows`, so the same file runs on GitHub and on a self-hosted Forgejo runner. Jobs use `runs-on: ubuntu-latest`, so the Forgejo runner needs that label.
+**Alternatives considered:** a separate `.forgejo/workflows` copy (two files to keep in step).
 
 ### Rendering large lists
 **Choice:** CSS `content-visibility: auto` with `contain-intrinsic-size` on group cards and collapsed-by-default rendering of very large groups, instead of a JS virtualization library.
@@ -59,11 +60,11 @@ A Manifest V3 Chrome extension written in TypeScript, built with Vite, UI in Rea
 **Alternatives considered:** `@tanstack/react-virtual` (works with dnd-kit only with careful overlay handling; held in reserve if the benchmark misses budget).
 
 ### Linting/formatting
-**Choice:** TypeScript `tsc --noEmit` as the gate, Prettier for formatting. ESLint is left out of v1 to keep the dependency surface small; add `typescript-eslint` once TS 7 support settles.
+**Choice:** TypeScript `tsc --noEmit` as the type gate, ESLint with `typescript-eslint` and the React Hooks rules for linting, Prettier for formatting.
 
 ## Constraints & risks
 - **Chrome-only APIs**: `chrome.tabGroups`, `chrome.sidePanel` and the `favicon` permission are used freely, since Chrome is the only target.
 - **Whole-document writes**: simple and atomic, but every change rewrites the document. Mitigated by a debounced write queue; documented threshold to move to IndexedDB.
 - **dnd-kit maintenance pace**: stable but slow-moving. Contained behind our components.
-- **No real-browser tests in the build sandbox**: e2e must run on a local machine or Forgejo.
+- **No real-browser tests in the build sandbox**: e2e must run on a local machine or in CI.
 - **License**: project is MIT (all runtime dependencies are MIT).

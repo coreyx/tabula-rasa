@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 ---
 
 # Implementation Tasks: Tabula Rasa
@@ -13,7 +13,7 @@ This document defines the implementation plan as a numbered checklist. Each task
   - **Concrete Steps**:
     1. package.json, tsconfig, Vite multi-entry build (dashboard, sidepanel, popup, welcome, service worker), manifest.json with permissions per design, icons, `_locales/en`.
     2. Vitest config with jsdom, coverage thresholds; fake `chrome` API in `test/chrome-fake.ts`.
-    3. Forgejo CI workflow (typecheck, test, build, zip). README, LICENSE (MIT), CHANGELOG.
+    3. CI workflow in `.github/workflows` for GitHub and Forgejo (typecheck, test, build, zip). README, LICENSE (MIT), CHANGELOG.
 
 - [x] **TASK-2: Core model, ops and store**
   - **Associated Acceptance Criteria**: `2.1`, `2.2`, `2.3`, `2.4`, `14.1`, `14.2`, `14.3`
@@ -87,7 +87,7 @@ This document defines the implementation plan as a numbered checklist. Each task
 
 - [x] **TASK-13: Quality pass**
   - **Associated Acceptance Criteria**: `25.1`, `25.2`, `26.1`, `29.1`
-  - **Concrete Steps**: keyboard-only flow tests, accessibility checks, 20k-tab benchmark fixture, string catalogue check, Playwright e2e suite for the real unpacked build (runs on a local machine or the Forgejo runner).
+  - **Concrete Steps**: keyboard-only flow tests, accessibility checks, 20k-tab benchmark fixture, string catalogue check, Playwright e2e suite for the real unpacked build (runs on a local machine or in CI).
 
 - [x] **TASK-14: Release prep**
   - **Associated Acceptance Criteria**: infrastructure
