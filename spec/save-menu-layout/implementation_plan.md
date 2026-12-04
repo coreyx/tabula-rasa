@@ -38,7 +38,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/styles/views.css`
 
-- [ ] **TASK-2:** Remove `max-width: 100vw` from `.v-popup`, keeping `width: 360px`, with a short comment saying why a viewport-relative width can't be used in an action popup: Chrome sizes the popup window from its content, so `vw` units shrink the content to the window's small starting size.
+- [x] **TASK-2:** Remove `max-width: 100vw` from `.v-popup`, keeping `width: 360px`, with a short comment saying why a viewport-relative width can't be used in an action popup: Chrome sizes the popup window from its content, so `vw` units shrink the content to the window's small starting size.
 
 ## Verification Plan
 
