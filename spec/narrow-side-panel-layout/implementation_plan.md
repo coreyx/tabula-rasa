@@ -32,7 +32,7 @@ None at this time. The two widths above are judgment calls from the measured siz
 
 #### [MODIFY] `src/ui/styles/app.css`
 
-- [ ] **TASK-1:** Make the group card header respond to the card's width.
+- [x] **TASK-1:** Make the group card header respond to the card's width.
   - Add `container-type: inline-size` to `.group-card`, so its own width drives the rules below in every surface.
   - `@container (max-width: 479px)`: hide `.group-actions` icon buttons for star, lock and delete (`display: none`), except a star button with `.on`, so a starred group keeps its filled star. The More button and Restore stay. Mark the three buttons in `GroupCard.tsx` with classes (`act-star`, `act-lock`, `act-delete`) so the rules don't depend on button order.
   - `@container (max-width: 359px)`: hide Restore's text label visually with the same clip technique as `.sr-only`, so the button keeps its accessible name, and tighten its padding to an icon-sized button.
