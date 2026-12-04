@@ -26,7 +26,7 @@ None at this time.
 
 #### [NEW] `e2e/save-menu.spec.ts`
 
-- [ ] **TASK-1:** Browser test of the real toolbar popup.
+- [x] **TASK-1:** Browser test of the real toolbar popup.
   - Seeds a library with a starred group and sets the toolbar click to the popup, in the bold light and minimal dark looks.
   - Opens the popup from the service worker with `chrome.action.openPopup()`, then reads the popup's window from the dashboard through `chrome.extension.getViews({ type: 'popup' })`, since Playwright doesn't hand back the popup as a page.
   - Checks that the popup window and `.v-popup` are at least 360px wide and the page doesn't scroll sideways.
