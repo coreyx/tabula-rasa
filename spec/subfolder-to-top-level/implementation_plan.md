@@ -50,7 +50,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/dnd/resolve.ts`
 
-- [ ] **TASK-3:** Start the projected depth from the gap's level.
+- [x] **TASK-3:** Start the projected depth from the gap's level.
   - In `projectFolder`, the starting depth is the depth of the row above the line (0 when there is none). When the line is the folder's own current spot (the row above it is the row that sits above the folder now), the starting depth is the folder's own depth instead. The horizontal offset then adds or removes levels from there, and the existing clamp to what the gap allows stays, which also lifts the depth to the row below when that row is the first child of the row above.
   - Update the doc comments of `projectFolder` and `resolveDrop` to describe the gap-based starting level.
   - Update the folder tree sentence in `spec/tabula-rasa/design.md` (decision 2) to say that the projected depth starts from the level of the gap.

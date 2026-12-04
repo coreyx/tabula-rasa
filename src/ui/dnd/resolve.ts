@@ -14,7 +14,8 @@ export type DropAction =
 
 /**
  * @param dx Horizontal drag offset in pixels. When given for a folder dropped before or after another folder, the
- *   folder's nesting depth is projected from it (see projectFolder); without it the folder becomes the target's sibling.
+ *   folder's nesting depth is projected from it, starting from the level of the gap it is dropped in (see
+ *   projectFolder); without it the folder becomes the target's sibling.
  */
 export function resolveDrop(active: DragData, over: DropData, position: DropPosition, state: LibraryState, makeId: () => Id = newId, dx?: number): DropAction {
   switch (active.type) {
@@ -59,15 +60,23 @@ export interface FolderProjection {
 
 /**
  * Where folder `id` lands when dropped in the gap before or after `targetId`, with its depth projected from the
- * horizontal drag offset (the flattened-tree pattern): moving right by one indent nests one level deeper, moving left
- * un-nests. The depth is clamped to what the gap allows: no deeper than one below the row above, and no shallower than
- * the row below, so the folder never steals the row below's parent. Returns null if either folder isn't in the tree or
- * the target is inside the dragged folder (that case is refused by the caller).
+ * horizontal drag offset (the flattened-tree pattern). The projection starts from the gap's own level, the depth of
+ * the row above it, so a line between two top-level folders means top level and a line between or after the rows of
+ * a sub-folder list means that list, whatever level the folder had before. The folder's own current spot is the one
+ * exception: there it starts from the folder's own depth, so dropping it back where it was changes nothing. Moving
+ * right by one indent then nests one level deeper, moving left un-nests. The depth is clamped to what the gap allows:
+ * no deeper than one below the row above, and no shallower than the row below, so the folder never steals the row
+ * below's parent (which also makes the line above a first sub-folder mean that sub-folder list). Returns null if
+ * either folder isn't in the tree or the target is inside the dragged folder (that case is refused by the caller).
  */
 export function projectFolder(state: LibraryState, id: Id, targetId: Id, position: 'before' | 'after', dx: number): FolderProjection | null {
   const rows = folderRows(state);
-  const self = rows.find((r) => r.id === id);
-  if (!self) return null;
+  const at = rows.findIndex((r) => r.id === id);
+  if (at < 0) return null;
+  const self = rows[at];
+  // The row shown right above the folder now; the gap below it is the folder's own spot. It is never one of the
+  // folder's descendants, since those come after the folder.
+  const above = rows[at - 1];
   const moving = descendantFolderIds(state, id);
   moving.add(id);
   const list = rows.filter((r) => !moving.has(r.id));
@@ -77,7 +86,8 @@ export function projectFolder(state: LibraryState, id: Id, targetId: Id, positio
   const next = position === 'before' ? list[ti] : list[ti + 1];
   const max = prev ? prev.depth + 1 : 0;
   const min = next ? next.depth : 0;
-  const depth = Math.max(min, Math.min(max, self.depth + Math.round(dx / FOLDER_INDENT)));
+  const start = !prev ? 0 : prev.id === above?.id ? self.depth : prev.depth;
+  const depth = Math.max(min, Math.min(max, start + Math.round(dx / FOLDER_INDENT)));
   if (!prev) return { parentId: null, index: 0, depth: 0 };
   if (depth === prev.depth + 1) return { parentId: prev.id, index: 0, depth };
   // Climb from the row above to its ancestor at the projected depth; the folder goes right after that ancestor.
