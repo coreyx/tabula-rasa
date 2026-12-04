@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Toolbar button opens the save menu by default
