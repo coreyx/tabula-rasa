@@ -77,6 +77,22 @@ export function useActions() {
     };
     const st = () => store.getState();
     const groupName = (g?: Group) => (g?.title || t('untitled', 'Untitled'));
+    /** An error toast about file access, with a button to the extension's details page where the switch is. */
+    const fileAccessToast = (msg: string) =>
+      toast(msg, {
+        kind: 'error',
+        action: { label: t('openSettings', 'Open settings'), run: () => void chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }) },
+      });
+    /**
+     * Tells the user which restored tabs were kept because they couldn't be opened. When every kept tab is a file link
+     * without file access, the message says how to fix that instead of the general one.
+     */
+    const reportKept = (r: { failed: Id[]; needFileAccess: Id[] }) => {
+      if (!r.failed.length) return;
+      if (r.needFileAccess.length === r.failed.length)
+        fileAccessToast(t('fileAccessMany', 'Turn on “Allow access to file URLs” for Tabula Rasa to open file links. $1 tabs were kept.', [r.failed.length]));
+      else toast(t('restoreSkipped', '$1 tabs couldn’t be opened and were kept.', [r.failed.length]), { kind: 'error' });
+    };
 
     return {
       run,
@@ -167,7 +183,7 @@ export function useActions() {
               removeAfter: !opts.keep && s.removeAfterRestore,
               asWindow: opts.asWindow,
             });
-            if (r.failed.length) toast(t('restoreSkipped', '$1 tabs couldn’t be opened and were kept.', [r.failed.length]), { kind: 'error' });
+            reportKept(r);
           } catch {
             toast(t('restoreFailed', 'Couldn’t restore that group.'), { kind: 'error' });
           }
@@ -179,6 +195,7 @@ export function useActions() {
         const tabs = tabIds.map((id) => findTab(st(), id)?.tab).filter((x): x is SavedTab => !!x);
         const r = await restoreTabs(tabs, { where: opts.asWindow ? 'new' : 'current', background: s.restoreInBackground, nativeGroups: s.restoreNativeGroups });
         if (!opts.keep && s.removeAfterRestore && r.opened.length) await run(t('restored', 'Restored'), (x) => ops.deleteTabs(x, r.opened));
+        reportKept(r);
         lib.setSelection(emptySelection());
       },
 
@@ -187,8 +204,10 @@ export function useActions() {
         const keep = !!(e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) || !lib.settings.removeAfterRestore;
         const background = !!(e && (e.ctrlKey || e.metaKey || e.button === 1));
         const before = store.getState();
-        await openSavedTab(store, tabId, { keep, background });
-        if (store.getState() !== before) toast(t('opened', 'Opened and removed from the list'), { onUndo: () => void store.undo() });
+        const r = await openSavedTab(store, tabId, { keep, background });
+        if (r.reason === 'file-access') fileAccessToast(t('fileAccessOne', 'Turn on “Allow access to file URLs” for Tabula Rasa to open file links. The tab was kept.'));
+        else if (r.reason) toast(t('openBlocked', 'Chrome doesn’t let extensions open that page, so it was kept.'), { kind: 'error' });
+        else if (store.getState() !== before) toast(t('opened', 'Opened and removed from the list'), { onUndo: () => void store.undo() });
       },
       deleteTabs: (ids: Id[]) => {
         lib.setSelection(emptySelection());

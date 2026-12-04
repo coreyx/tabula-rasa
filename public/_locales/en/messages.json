@@ -671,6 +671,12 @@
   "expandAll": {
     "message": "Expand all groups"
   },
+  "fileAccessMany": {
+    "message": "Turn on “Allow access to file URLs” for Tabula Rasa to open file links. $1 tabs were kept."
+  },
+  "fileAccessOne": {
+    "message": "Turn on “Allow access to file URLs” for Tabula Rasa to open file links. The tab was kept."
+  },
   "filterByTag": {
     "message": "Show only $1"
   },
@@ -1175,6 +1181,9 @@
   "open": {
     "message": "Open"
   },
+  "openBlocked": {
+    "message": "Chrome doesn’t let extensions open that page, so it was kept."
+  },
   "openDashboard": {
     "message": "Open the full dashboard"
   },
@@ -1183,6 +1192,9 @@
   },
   "openNewWindow": {
     "message": "Open in new window"
+  },
+  "openSettings": {
+    "message": "Open settings"
   },
   "openSidePanel": {
     "message": "Open in side panel"

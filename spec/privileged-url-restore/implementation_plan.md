@@ -49,7 +49,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/library/actions.ts`, `public/_locales/en/messages.json`
 
-- [ ] **TASK-3:** Tell the user when a tab is kept because it couldn't be opened.
+- [x] **TASK-3:** Tell the user when a tab is kept because it couldn't be opened.
   - `openTab`: when `openSavedTab` returns a reason, show an error toast. `file-access`: "Turn on “Allow access to file URLs” for Tabula Rasa to open file links. The tab was kept." with an **Open settings** action that opens `chrome://extensions/?id=<extension id>`. `blocked` or `error`: "Chrome doesn’t let extensions open that page, so it was kept."
   - `restoreTabIds`: when tabs fail, show the same toast `restoreGroups` shows ("$1 tabs couldn’t be opened and were kept.").
   - `restoreGroups` and `restoreTabIds`: when every failed tab is in `needFileAccess`, show the file-access message (with its action) instead of the general one.
