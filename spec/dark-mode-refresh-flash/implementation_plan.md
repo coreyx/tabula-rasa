@@ -65,7 +65,7 @@ None at this time.
 
 #### [NEW] `e2e/theme-refresh.spec.ts`
 
-- [ ] **TASK-6:** Browser regression test in real Chromium.
+- [x] **TASK-6:** Browser regression test in real Chromium.
   - An init script records the computed `--bg` of `<html>` on every animation frame from the start of the document until the page has rendered.
   - Dark: saves `theme: 'dark'` with the system in light mode, loads the page once, then reloads it, and checks every recorded frame shows the dark background and none the light one. Runs for `dashboard.html` and `sidepanel.html`.
   - Match my system: saves `theme: 'system'`, emulates a dark system, clears the copy, and reloads, so the path with no copy is covered too. Same check, same two pages.
