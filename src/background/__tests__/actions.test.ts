@@ -78,6 +78,7 @@ describe('context menus', () => {
 
 describe('toolbar (acceptance 1.7)', () => {
   it("'save' saves the window", async () => {
+    await setSettings({ toolbarAction: 'save' });
     fake()._openWindow([{ url: 'https://a.com/' }, { url: 'https://b.com/' }]);
     await onActionClicked(fake()._tabs[0]);
     expect((await libraryGroups())[0].tabs).toHaveLength(2);

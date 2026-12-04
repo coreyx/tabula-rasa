@@ -59,7 +59,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  toolbarAction: 'save',
+  toolbarAction: 'popup',
   includePinned: false,
   includeGrouped: true,
   rejectDuplicates: false,

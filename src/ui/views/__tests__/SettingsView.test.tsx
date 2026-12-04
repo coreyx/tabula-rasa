@@ -41,7 +41,7 @@ describe('SettingsView', () => {
     const { user } = await setup();
     await user.click(screen.getByRole('checkbox', { name: 'Close tabs after saving them' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'dark');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'When I click the toolbar button' }), 'popup');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'When I click the toolbar button' }), 'save');
     const days = screen.getByRole('spinbutton', { name: 'Days to keep closed tabs' });
     await user.clear(days);
     await user.type(days, '90');
@@ -50,7 +50,7 @@ describe('SettingsView', () => {
       const s = await loadSettings();
       expect(s.closeOnSave).toBe(false);
       expect(s.theme).toBe('dark');
-      expect(s.toolbarAction).toBe('popup');
+      expect(s.toolbarAction).toBe('save');
       expect(s.historyDays).toBe(90);
     });
   });

@@ -44,6 +44,7 @@ const urlsOf = (tabs: chrome.tabs.Tab[]) => tabs.map((t) => t.url);
 
 describe('acceptance 1.1: toolbar click saves the window', () => {
   it('saves 7 tabs into one group and leaves only the pinned tab and the dashboard open', async () => {
+    await setSettings({ toolbarAction: 'save' });
     const { win } = standardWindow();
     const active = (await chrome.tabs.query({ active: true, windowId: win }))[0];
     await onActionClicked(active);
