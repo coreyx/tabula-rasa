@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Reopen saved chrome:// pages and explain tabs that can't open
