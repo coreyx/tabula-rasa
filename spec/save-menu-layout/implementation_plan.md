@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Toolbar save menu opens at its full width
