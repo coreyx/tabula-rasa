@@ -40,7 +40,7 @@ None at this time.
 
 #### [MODIFY] `src/pages/dashboard.html`, `src/pages/sidepanel.html`, `src/pages/popup.html`, `src/pages/welcome.html`
 
-- [ ] **TASK-2:** Load `<script src="theme-init.js"></script>` in each page's `<head>`, after the meta tags and before anything else, so it runs while the head is parsed and before the stylesheet Vite injects. No `type="module"` and no `defer`, because those run after parsing, which can be after the first paint.
+- [x] **TASK-2:** Load `<script src="theme-init.js"></script>` in each page's `<head>`, after the meta tags and before anything else, so it runs while the head is parsed and before the stylesheet Vite injects. No `type="module"` and no `defer`, because those run after parsing, which can be after the first paint.
 
 #### [MODIFY] `scripts/postbuild.mjs`, `eslint.config.js`
 
