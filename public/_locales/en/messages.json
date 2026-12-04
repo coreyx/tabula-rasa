@@ -62,6 +62,249 @@
   "addWindow": {
     "message": "Add this window’s tabs"
   },
+  "agCheckAgain": {
+    "message": "Check again"
+  },
+  "agClear": {
+    "message": "Clear log"
+  },
+  "agCleared": {
+    "message": "Log cleared. The snapshots are kept on the Backups page."
+  },
+  "agConnectorVersion": {
+    "message": "connector $1"
+  },
+  "agCopied": {
+    "message": "Install command copied."
+  },
+  "agCopy": {
+    "message": "Copy"
+  },
+  "agCopyFailed": {
+    "message": "Couldn’t copy to the clipboard."
+  },
+  "agDenied": {
+    "message": "Agent access needs permission to talk to the connector on this computer."
+  },
+  "agDocs": {
+    "message": "Connector instructions"
+  },
+  "agExtId": {
+    "message": "Extension ID:"
+  },
+  "agFoldersCreatedMany": {
+    "message": "$1 folders created"
+  },
+  "agFoldersCreatedOne": {
+    "message": "1 folder created"
+  },
+  "agFoldersDeletedMany": {
+    "message": "$1 folders deleted"
+  },
+  "agFoldersDeletedOne": {
+    "message": "1 folder deleted"
+  },
+  "agFoldersMovedMany": {
+    "message": "$1 folders moved"
+  },
+  "agFoldersMovedOne": {
+    "message": "1 folder moved"
+  },
+  "agFoldersRenamedMany": {
+    "message": "$1 folders renamed"
+  },
+  "agFoldersRenamedOne": {
+    "message": "1 folder renamed"
+  },
+  "agGroupsCreatedMany": {
+    "message": "$1 groups created"
+  },
+  "agGroupsCreatedOne": {
+    "message": "1 group created"
+  },
+  "agGroupsDeletedMany": {
+    "message": "$1 groups deleted"
+  },
+  "agGroupsDeletedOne": {
+    "message": "1 group deleted"
+  },
+  "agGroupsMergedMany": {
+    "message": "$1 groups merged"
+  },
+  "agGroupsMergedOne": {
+    "message": "1 group merged"
+  },
+  "agGroupsMovedMany": {
+    "message": "$1 groups moved"
+  },
+  "agGroupsMovedOne": {
+    "message": "1 group moved"
+  },
+  "agGroupsRenamedMany": {
+    "message": "$1 groups renamed"
+  },
+  "agGroupsRenamedOne": {
+    "message": "1 group renamed"
+  },
+  "agIntro": {
+    "message": "Let AI agents on this computer, such as a coding assistant, read and organize your library through the Tabula Rasa connector. Nothing leaves your computer."
+  },
+  "agKw": {
+    "message": "agent ai mcp connector local assistant automation log restore"
+  },
+  "agLevel": {
+    "message": "What agents may do"
+  },
+  "agLoading": {
+    "message": "Loading…"
+  },
+  "agNoChanges": {
+    "message": "No agent changes yet."
+  },
+  "agOff": {
+    "message": "Off"
+  },
+  "agOffH": {
+    "message": "Agents can’t reach your library."
+  },
+  "agOpRestore": {
+    "message": "Restore to before: $1"
+  },
+  "agRead": {
+    "message": "Read only"
+  },
+  "agReadH": {
+    "message": "Agents can read your library and open tabs, and change nothing."
+  },
+  "agRecent": {
+    "message": "Recent agent changes"
+  },
+  "agResApplied": {
+    "message": "Applied"
+  },
+  "agResDryRun": {
+    "message": "Dry run, nothing changed"
+  },
+  "agResFailed": {
+    "message": "Failed"
+  },
+  "agResRefused": {
+    "message": "Refused: $1"
+  },
+  "agResRolledBack": {
+    "message": "Rolled back, nothing changed"
+  },
+  "agRestoreBefore": {
+    "message": "Restore to before this"
+  },
+  "agRestoreBeforeA": {
+    "message": "Restore to before “$1”, $2"
+  },
+  "agRestoreFailed": {
+    "message": "Couldn’t restore. Your library wasn’t changed."
+  },
+  "agRestored": {
+    "message": "Library restored to before that change."
+  },
+  "agSetup": {
+    "message": "Set up the connector"
+  },
+  "agSetupH": {
+    "message": "In a copy of the Tabula Rasa source, with Node.js 22 or later, run this command. It prints the settings to add to your agent."
+  },
+  "agShowAll": {
+    "message": "Show all $1"
+  },
+  "agShowFewer": {
+    "message": "Show fewer"
+  },
+  "agSnapGone": {
+    "message": "The snapshot taken before that change is no longer kept."
+  },
+  "agSnapLimit": {
+    "message": "Agent snapshots to keep"
+  },
+  "agSnapLimitH": {
+    "message": "Kept apart from your other snapshots, so agent activity never pushes those out."
+  },
+  "agStChecking": {
+    "message": "Checking the connector…"
+  },
+  "agStConnected": {
+    "message": "Connected: $1"
+  },
+  "agStError": {
+    "message": "The connector reported a problem. Press Check again."
+  },
+  "agStNotInstalled": {
+    "message": "Connector not installed. Follow the steps below to set it up."
+  },
+  "agStOff": {
+    "message": "Agent access is off."
+  },
+  "agStWaiting": {
+    "message": "Waiting for an agent"
+  },
+  "agStatus": {
+    "message": "Status:"
+  },
+  "agTabsDeletedMany": {
+    "message": "$1 tabs deleted"
+  },
+  "agTabsDeletedOne": {
+    "message": "1 tab deleted"
+  },
+  "agTabsMovedMany": {
+    "message": "$1 tabs moved"
+  },
+  "agTabsMovedOne": {
+    "message": "1 tab moved"
+  },
+  "agTabsSavedMany": {
+    "message": "$1 tabs saved"
+  },
+  "agTabsSavedOne": {
+    "message": "1 tab saved"
+  },
+  "agTagsChangedMany": {
+    "message": "$1 tag changes"
+  },
+  "agTagsChangedOne": {
+    "message": "1 tag change"
+  },
+  "agTitle": {
+    "message": "Agent access"
+  },
+  "agWhyConflict": {
+    "message": "the library had changed since the agent read it"
+  },
+  "agWhyInvalid": {
+    "message": "the request was not valid"
+  },
+  "agWhyLocked": {
+    "message": "it would have changed a locked group"
+  },
+  "agWhyNotFound": {
+    "message": "something it named no longer exists"
+  },
+  "agWhyReadOnly": {
+    "message": "access is Read only"
+  },
+  "agWhyRecovery": {
+    "message": "agent changes are paused until the library is restored"
+  },
+  "agWhyTooLarge": {
+    "message": "the request was too large"
+  },
+  "agWhyUnknown": {
+    "message": "no reason given"
+  },
+  "agWrite": {
+    "message": "Read and change"
+  },
+  "agWriteH": {
+    "message": "Agents can also organize your library. A snapshot is taken before every change, and you can undo it."
+  },
   "allGroups": {
     "message": "All groups"
   },

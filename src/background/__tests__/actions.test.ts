@@ -15,6 +15,7 @@ import {
 } from '../actions';
 import { openDashboard } from '../common';
 import { excludeSite, MENU_TITLES, onMenuClicked, openSidePanel, rebuildMenus } from '../menus';
+import { setAgentConnectionForTests, type AgentConnection } from '../agent/connection';
 import { dashUrl, fake, libraryGroups, resetBackground, setSettings } from './helpers';
 
 beforeEach(resetBackground);
@@ -165,6 +166,20 @@ describe('openDashboard', () => {
     vi.spyOn(chrome.tabs, 'create').mockRejectedValueOnce(new Error('boom'));
     const r2 = await new Promise((resolve) => onMessage({ type: 'openDashboard' }, {}, resolve));
     expect(r2).toMatchObject({ ok: false });
+  });
+
+  it('checks the connector again when Settings asks', async () => {
+    const checkAgain = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('no port'));
+    setAgentConnectionForTests({ checkAgain } as unknown as AgentConnection);
+    try {
+      const ok = await new Promise((resolve) => expect(onMessage({ type: 'agentCheckAgain' }, {}, resolve)).toBe(true));
+      expect(ok).toEqual({ ok: true });
+      const failed = await new Promise((resolve) => onMessage({ type: 'agentCheckAgain' }, {}, resolve));
+      expect(failed).toEqual({ ok: false, error: 'Error: no port' });
+      expect(checkAgain).toHaveBeenCalledTimes(2);
+    } finally {
+      setAgentConnectionForTests(null);
+    }
   });
 });
 

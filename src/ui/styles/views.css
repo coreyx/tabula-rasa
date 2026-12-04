@@ -637,6 +637,42 @@
   white-space: nowrap;
 }
 
+/* ---------------- Agent access ---------------- */
+
+.v-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v-agent code {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+}
+.v-command {
+  padding: 4px 8px;
+  border: var(--bw) solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.v-agent h3 {
+  margin: 8px 0 0;
+}
+.v-agent-log .v-row-main {
+  flex-direction: column;
+  gap: 2px;
+  cursor: default;
+}
+/* Log entries are not links: they wrap instead of truncating, and don't underline on hover. */
+.v-agent-log .v-row-title,
+.v-agent-log .v-row-sub {
+  max-width: none;
+  white-space: normal;
+}
+.v-agent-log .v-row-main:hover .v-row-title {
+  text-decoration: none;
+}
+
 /* ---------------- Settings ---------------- */
 
 .v-settings-layout {

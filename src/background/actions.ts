@@ -5,6 +5,7 @@ import { fileAccessAllowed, isFileUrl, isRestorable } from '../core/restore';
 import { loadedStore, openDashboard, POPUP_PAGE, SAVED_NOTIFICATION_PREFIX } from './common';
 import { openSidePanel } from './menus';
 import { handleSaveMessage, isSaveMessage, saveByMode } from './save';
+import { agentConnection } from './agent/connection';
 
 /** Keeps the toolbar popup in sync with the toolbarAction setting. */
 export async function syncActionPopup(settings?: Settings): Promise<void> {
@@ -145,6 +146,16 @@ export function onMessage(msg: unknown, _sender: unknown, sendResponse: (r: unkn
       () => sendResponse({ ok: true }),
       (e) => sendResponse({ ok: false, error: String(e) }),
     );
+    return true;
+  }
+  // "Check again" in the Agent access settings: retry the connector link after the user has installed or fixed it.
+  if (msg && typeof msg === 'object' && (msg as { type?: string }).type === 'agentCheckAgain') {
+    void agentConnection()
+      .checkAgain()
+      .then(
+        () => sendResponse({ ok: true }),
+        (e) => sendResponse({ ok: false, error: String(e) }),
+      );
     return true;
   }
   return false;

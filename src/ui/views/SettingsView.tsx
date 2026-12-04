@@ -17,9 +17,11 @@ import { folderOptions, indentLabel, onLocalKeys, requestPermission } from './ut
 import '../styles/views.css';
 import { Checkbox } from '../components/Checkbox';
 import { Button, buttonClass, IconButton } from '../components/Button';
+import { NumberSetting } from '../components/NumberSetting';
+import { AgentAccessSection } from './AgentAccessSection';
 
 type SetFn = (patch: Partial<Settings>) => void;
-type SectionId = 'saving' | 'restoring' | 'history' | 'backups' | 'appearance' | 'general' | 'sites' | 'tags' | 'rules' | 'shortcuts';
+type SectionId = 'saving' | 'restoring' | 'history' | 'backups' | 'agent' | 'appearance' | 'general' | 'sites' | 'tags' | 'rules' | 'shortcuts';
 
 interface Row {
   key: string;
@@ -93,55 +95,6 @@ function Choice<T extends string>({
   );
 }
 
-function NumberSetting({
-  label,
-  hint,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (v: number) => void;
-}) {
-  const id = useId();
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
-  const n = Number(draft);
-  const valid = draft.trim() !== '' && Number.isFinite(n) && n >= min && n <= max;
-  const commit = () => {
-    if (valid && Math.round(n) !== value) onChange(Math.round(n));
-    else if (!valid) setDraft(String(value));
-  };
-  return (
-    <div className="v-setting v-setting-col">
-      <label htmlFor={id} className="v-setting-label">
-        {label}
-      </label>
-      <input
-        id={id}
-        type="number"
-        min={min}
-        max={max}
-        value={draft}
-        aria-invalid={!valid}
-        aria-describedby={id + '-h'}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === 'Enter' && commit()}
-      />
-      <p id={id + '-h'} className="v-sub">
-        {hint ? hint + ' ' : ''}
-        {t('seRange', 'From $1 to $2.', [min, max])}
-      </p>
-    </div>
-  );
-}
-
 // ---------------- View ----------------
 
 export function SettingsView() {
@@ -169,6 +122,12 @@ export function SettingsView() {
     { id: 'restoring', title: t('seRestoring', 'Restoring'), rows: restoringRows(s, set) },
     { id: 'history', title: t('seHistory', 'Recently closed'), rows: historyRows(s, set) },
     { id: 'backups', title: t('seBackups', 'Backups'), rows: backupRows(s, set, setBookmarks, setFileBackups) },
+    {
+      id: 'agent',
+      title: t('agTitle', 'Agent access'),
+      keywords: t('agKw', 'agent ai mcp connector local assistant automation log restore'),
+      body: () => <AgentAccessSection />,
+    },
     { id: 'appearance', title: t('seAppearance', 'Appearance'), rows: appearanceRows(s, set) },
     { id: 'general', title: t('seGeneral', 'General'), rows: generalRows(s, set) },
     {

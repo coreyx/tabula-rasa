@@ -118,7 +118,7 @@ An agent can start the connector and reach the extension through the local pipe.
 
 ### Milestone 4: Users see and control agent access
 
-- [ ] **TASK-14: Agent access settings section**
+- [x] **TASK-14: Agent access settings section**
   - **Associated Acceptance Criteria**: `1.3`, `1.4`, `2.4`, `7.3`, `8.1`
   - **Concrete Steps**:
     1. Create `src/ui/views/AgentAccessSection.tsx` in `SettingsView`: level with the permission request, status line with "Check again", extension ID and install command with a copy button, agent snapshot limit, recent changes with "Restore to before this", and "Clear log".
