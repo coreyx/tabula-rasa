@@ -1355,8 +1355,14 @@
   "rename": {
     "message": "Rename"
   },
+  "renameFolder": {
+    "message": "Rename folder"
+  },
   "renameHint": {
     "message": "Double-click to rename"
+  },
+  "renameNamed": {
+    "message": "Rename $1"
   },
   "reopen": {
     "message": "Reopen them"

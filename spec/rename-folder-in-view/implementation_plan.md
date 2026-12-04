@@ -51,7 +51,7 @@ None at this time.
 
 #### [MODIFY] `public/_locales/en/messages.json`
 
-- [ ] **TASK-4:** Add the new strings ("Rename $1" for the button's accessible name and "Rename folder" for its tooltip) through the project's string script, so `npm run i18n:check` passes.
+- [x] **TASK-4:** Add the new strings ("Rename $1" for the button's accessible name and "Rename folder" for its tooltip) through the project's string script, so `npm run i18n:check` passes.
 
 ### Tests
 
