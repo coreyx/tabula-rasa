@@ -7,6 +7,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- Refreshing a page in dark mode no longer flashes the light theme first. The saved theme, style, density and motion
+  settings now apply before the page first paints, so Minimal style and Compact density no longer jump either.
 - Group cards in a narrow side panel no longer crowd: the star, lock and delete buttons move into the More menu,
   Restore shows its icon only when space is tight, and the title, date and folder stay readable instead of hiding
   behind the buttons.
