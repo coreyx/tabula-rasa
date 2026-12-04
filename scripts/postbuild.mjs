@@ -14,6 +14,7 @@ const required = [
   'sidepanel.html',
   'popup.html',
   'welcome.html',
+  'theme-init.js',
   'icons/icon16.png',
   'icons/icon32.png',
   'icons/icon48.png',
@@ -28,6 +29,13 @@ else {
     const file = join(dist, rel);
     if (!existsSync(file)) problems.push(`missing dist/${rel}`);
     else if (statSync(file).size === 0) problems.push(`empty dist/${rel}`);
+  }
+  // Each page must load the early appearance script, or it paints the light theme before settings load.
+  for (const page of ['dashboard.html', 'sidepanel.html', 'popup.html', 'welcome.html']) {
+    const file = join(dist, page);
+    if (existsSync(file) && !/<script src="theme-init\.js"><\/script>/.test(readFileSync(file, 'utf8'))) {
+      problems.push(`dist/${page} does not load theme-init.js`);
+    }
   }
   const manifestPath = join(dist, 'manifest.json');
   if (existsSync(manifestPath)) {

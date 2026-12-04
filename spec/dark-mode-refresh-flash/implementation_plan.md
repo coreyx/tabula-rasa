@@ -44,7 +44,7 @@ None at this time.
 
 #### [MODIFY] `scripts/postbuild.mjs`, `eslint.config.js`
 
-- [ ] **TASK-3:** Add `theme-init.js` to the files `postbuild.mjs` requires in `dist/`, and check that each built page's HTML references it. Give `public/**/*.js` browser globals in the ESLint config so the script is linted like the rest of the code.
+- [x] **TASK-3:** Add `theme-init.js` to the files `postbuild.mjs` requires in `dist/`, and check that each built page's HTML references it. Give `public/**/*.js` browser globals in the ESLint config so the script is linted like the rest of the code.
 
 ### Settings in the page
 
