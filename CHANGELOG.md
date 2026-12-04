@@ -10,6 +10,9 @@ All notable changes to Tabula Rasa are documented here. The format follows
 - Rename the open folder from its heading above the groups: double-click the name or press the pencil button beside
   it, then Enter to save or Esc to cancel. It works in the side panel too, and for a folder hidden inside a collapsed
   parent in the folder tree.
+- The folder pane on the dashboard can be resized by dragging its right edge, or from the keyboard by focusing the
+  edge and using the arrow keys, Home and End. The width is kept, matches "Sidebar width in pixels" in Settings, and
+  a double-click on the edge resets it. On a narrow window the pane takes at most half the width.
 
 ### Changed
 - The toolbar button now opens the save menu by default on new installs, so a first click offers This tab, This
