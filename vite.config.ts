@@ -36,10 +36,10 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}', 'mcp/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/agent/**', 'src/core/**', 'src/background/**', 'src/ui/**'],
+      include: ['src/agent/**', 'src/core/**', 'src/background/**', 'src/ui/**', 'mcp/src/**'],
       exclude: ['**/*.test.*'],
       reporter: ['text-summary', 'text'],
       // The build fails if coverage drops below these. Core logic and the service worker carry the
@@ -52,6 +52,8 @@ export default defineConfig({
         'src/agent/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
         'src/core/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
         'src/background/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
+        // The connector guards the only way into the library from outside the browser.
+        'mcp/src/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
       },
     },
   },

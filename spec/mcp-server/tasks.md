@@ -93,7 +93,7 @@ The service worker accepts requests over a native port, snapshots before each ch
 
 An agent can start the connector and reach the extension through the local pipe.
 
-- [ ] **TASK-11: Connector framing, pipe and host role**
+- [x] **TASK-11: Connector framing, pipe and host role**
   - **Associated Acceptance Criteria**: `9.1`, `9.2`, `9.4`
   - **Concrete Steps**:
     1. Create `mcp/src/framing.ts` (4-byte length framing, NDJSON lines) and `mcp/src/paths.ts` (install folder, pipe or socket path, manifest location per OS).

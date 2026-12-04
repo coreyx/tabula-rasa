@@ -7,4 +7,5 @@ beforeEach(() => {
 });
 
 // jsdom has no layout, so scrolling is a no-op; the dashboard calls this when J/K move focus between groups.
-if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => undefined;
+// The connector's tests run in Node, which has no DOM at all.
+if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => undefined;

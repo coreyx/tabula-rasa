@@ -39,6 +39,11 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    // The connector is a Node program, not part of the extension.
+    files: ['mcp/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     // Plain scripts copied into the extension as they are, such as the early appearance script.
     files: ['public/**/*.js'],
     languageOptions: { sourceType: 'script', globals: globals.browser },

@@ -9,7 +9,7 @@ import { z } from 'zod';
  * The name the connector registers with Chrome as a native messaging host. Chrome allows lowercase letters, digits,
  * underscores and dots; the installer writes the host manifest under this name.
  */
-export const NATIVE_HOST_NAME = 'tabula_rasa.agent';
+export const NATIVE_HOST_NAME = 'tabula_rasa.mcp';
 
 /** Protocol version. Raise it whenever a message shape changes incompatibly; both sides compare it on connect. */
 export const PROTOCOL = 1;
