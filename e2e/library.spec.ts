@@ -47,13 +47,20 @@ test('drag a group onto another folder, then undo', async ({ dashboard: page }) 
 test('rename a folder by double-click and by F2', async ({ dashboard: page }) => {
   await seed(page, library);
   const folders = page.getByRole('navigation', { name: 'Folders' });
+  // The name editor takes focus on the next animation frame. Keys sent before then land on the focused tree row,
+  // where letters are shortcuts (M opens the move picker), so wait for the editor to have focus before typing.
+  const editor = folders.getByRole('textbox', { name: 'Folder name' });
   await folders.getByText('Home', { exact: true }).dblclick();
+  await expect(editor).toBeFocused();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('House');
   await page.keyboard.press('Enter');
+  await expect(editor).toHaveCount(0);
   await expect(folders.getByText('House', { exact: true })).toBeVisible();
   await folders.getByText('House', { exact: true }).click();
+  await expect(folders.getByRole('treeitem', { name: /House/ })).toBeFocused();
   await page.keyboard.press('F2');
+  await expect(editor).toBeFocused();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('Home again');
   await page.keyboard.press('Enter');

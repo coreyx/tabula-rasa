@@ -73,7 +73,7 @@ None at this time.
 
 #### [MODIFY] `e2e/library.spec.ts`
 
-- [ ] **TASK-7:** Fix the flaky "rename a folder by double-click and by F2" test. The editor takes focus on the next animation frame, so the test's keystrokes can arrive before it does and land on the focused tree row, where letters like M are shortcuts (M opens the move picker). Wait for the "Folder name" text box to be focused before selecting and typing, after both the double-click and F2.
+- [x] **TASK-7:** Fix the flaky "rename a folder by double-click and by F2" test. The editor takes focus on the next animation frame, so the test's keystrokes can arrive before it does and land on the focused tree row, where letters like M are shortcuts (M opens the move picker). Wait for the "Folder name" text box to be focused before selecting and typing, after both the double-click and F2.
 
 ## Verification Plan
 
