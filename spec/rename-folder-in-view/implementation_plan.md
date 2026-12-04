@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Rename a folder from its own heading
