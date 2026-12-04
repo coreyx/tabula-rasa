@@ -1,15 +1,17 @@
 /**
  * The service worker's side of agent access: every agent change goes through {@link AgentService.change}, which
  * checks access, works from fresh data, snapshots, writes, checks what was written and rolls back on any failure
- * (design decision 1, REQ-6, REQ-7, REQ-10). Read tools and the remaining tools build on it in later steps.
+ * (design decision 1, REQ-6, REQ-7, REQ-10). {@link AgentService.handle} answers every tool call from the connector.
  */
-import { appendAgentLog, type LogStorage } from '../../core/agentlog';
-import { newId, validateState, type LibraryState } from '../../core/model';
+import { applyBatch } from '../../agent/batch';
+import { agentError, TOOL_LEVELS, type ClientInfo, type ErrorBody, type ToolName } from '../../agent/protocol';
+import { getGroups, listGroups, overview, search } from '../../agent/read';
+import { checkToolRequest, type AgentLogEntry, type ChangeCounts, type CheckedRequest, type Skipped, type ToolInput, type ToolResult } from '../../agent/schemas';
+import { appendAgentLog, listAgentLog, type LogStorage } from '../../core/agentlog';
+import { newId, validateState, type Group, type Id, type LibraryState } from '../../core/model';
 import { loadSettings, type Settings } from '../../core/settings';
-import { pruneSnapshots, takeSnapshot } from '../../core/snapshots';
-import { diffStates, getStore, stateToKeys, type KeyValues, type Store, type StoreTx } from '../../core/store';
-import { agentError, type ClientInfo, type ErrorBody, type ToolName } from '../../agent/protocol';
-import type { AgentLogEntry, ChangeCounts } from '../../agent/schemas';
+import { getSnapshot, pruneSnapshots, snapshotToState, takeSnapshot } from '../../core/snapshots';
+import { diffStates, getStore, stateToKeys, withKeys, type KeyValues, type Store, type StoreTx } from '../../core/store';
 
 /** Session-storage key set when an automatic rollback failed; agent changes are refused until it is cleared. */
 export const AGENT_LOCKED_KEY = 'agentLocked';
@@ -48,14 +50,25 @@ export interface ChangeRequest<P extends Plan> {
   expectRevision?: string;
   /** Work out and return the effect without snapshotting or writing anything (REQ-6.0.5). */
   dryRun?: boolean;
-  /** Pure: works out the change from the refreshed library, or says why it can't be made. */
-  plan: (state: LibraryState) => P | ErrorBody | Promise<P | ErrorBody>;
+  /** Works out the change from the refreshed library, or says why it can't be made. Must not write anything. */
+  plan: (state: LibraryState, tx: StoreTx) => P | ErrorBody | Promise<P | ErrorBody>;
+  /**
+   * Makes this request an undo of the agent change with this id: refused with `conflict` unless that change is still
+   * the newest undo entry, and committed by popping it off the undo stack instead of adding a new entry (REQ-7.0.5).
+   */
+  undoOf?: string;
 }
 
 /** The result of a change: the plan as applied (or as it would apply, for a dry run) and the new revision. */
 export type ChangeOutcome<P extends Plan> =
   | { ok: true; changeId: string | null; dryRun: boolean; plan: P; revision: string; snapshotTs?: number }
   | { ok: false; error: ErrorBody };
+
+/** What a tool call comes back with: the tool's result, or an error the agent can branch on. */
+export type ToolResponse = { ok: true; result: unknown } | { ok: false; error: ErrorBody };
+
+/** Default number of log entries `list_changes` returns. */
+export const DEFAULT_CHANGES = 50;
 
 /** True when `v` is an error body rather than a plan. */
 function isError(v: unknown): v is ErrorBody {
@@ -119,7 +132,18 @@ export class AgentService {
     await tx.refresh();
     const prev = tx.getState();
 
-    // 3. Stale revision.
+    // 3. Stale revision, or an undo of a change that something else has followed.
+    if (req.undoOf !== undefined && tx.lastUndoTag() !== req.undoOf) {
+      return this.refuse(
+        req,
+        changeId,
+        agentError(
+          'conflict',
+          'That change is no longer the newest change, so it cannot be undone on its own. Use restore_before_change to go back to before it. Nothing was changed.',
+          { revision: tx.revision() },
+        ),
+      );
+    }
     if (req.expectRevision !== undefined && req.expectRevision !== tx.revision()) {
       return this.refuse(
         req,
@@ -131,7 +155,7 @@ export class AgentService {
     }
 
     // 4. Work out the change. A batch that fails part way changes nothing because the plan is pure.
-    const plan = await req.plan(prev);
+    const plan = await req.plan(prev, tx);
     if (isError(plan)) return this.refuse(req, changeId, plan);
     if (req.dryRun) {
       await this.log({ ...this.entry(req, changeId, 'dry-run'), counts: plan.counts });
@@ -153,13 +177,14 @@ export class AgentService {
     const { after } = diffStates(prev, plan.next);
     let written = false;
     try {
-      await tx.apply(req.summary, () => plan.next, { tag: changeId });
+      if (req.undoOf !== undefined) await tx.undo();
+      else await tx.apply(req.summary, () => plan.next, { tag: changeId });
       written = true;
       if (!(await this.readBackMatches(after)) || !validateState(tx.getState()).ok) throw new Error('read-back');
     } catch {
       // Keys this change created have no value in the snapshot, so they are removed.
       const removeKeys = Object.keys(after).filter((k) => !(k in before));
-      const restored = await this.rollback(tx, before, removeKeys, written ? changeId : undefined);
+      const restored = await this.rollback(tx, before, removeKeys, written && req.undoOf === undefined ? changeId : undefined);
       if (!restored) {
         await this.session.set({ [AGENT_LOCKED_KEY]: { at: this.now(), snapshotTs } satisfies AgentLock });
         await this.log({ ...this.entry(req, changeId, 'failed'), code: 'recovery-needed', snapshotTs });
@@ -180,6 +205,121 @@ export class AgentService {
     await pruneSnapshots(settings.snapshotLimit, this.storage, { agentLimit: settings.agentSnapshotLimit }).catch(() => undefined);
     await this.log({ ...this.entry(req, changeId, 'applied'), counts: plan.counts, snapshotTs });
     return { ok: true, changeId, dryRun: false, plan, revision: tx.revision(), snapshotTs };
+  }
+
+  /**
+   * Answers one tool call from the connector: checks the tool and its parameters, checks the access level, and runs
+   * it. Reads run inside the store's queue after a refresh, so the revision they report matches what they read.
+   */
+  async handle(tool: unknown, params: unknown, client: ClientInfo): Promise<ToolResponse> {
+    const checked = checkToolRequest(tool, params);
+    if (!checked.ok) return checked;
+    const req = checked.request;
+    if (TOOL_LEVELS[req.tool] === 'read') {
+      const settings = await this.settings();
+      if (settings.agentAccess === 'off') return { ok: false, error: accessOff() };
+      return this.read(req);
+    }
+    switch (req.tool) {
+      case 'apply_changes':
+        return this.applyChanges(req.params, client);
+      case 'undo_last_change':
+        return this.undoLast(req.params, client);
+      case 'restore_before_change':
+        return this.restoreBefore(req.params, client);
+      default:
+        return { ok: false, error: agentError('invalid', 'This tool is not available in this version of the Tabula Rasa extension.', { path: ['tool'] }) };
+    }
+  }
+
+  /** The read tools (REQ-3). `list_open_tabs` comes with the open-tabs support. */
+  private read(req: CheckedRequest): Promise<ToolResponse> {
+    if (req.tool === 'list_changes') {
+      return listAgentLog(this.storage as unknown as LogStorage).then((all) => ({ ok: true, result: { changes: all.slice(0, req.params.limit ?? DEFAULT_CHANGES) } }));
+    }
+    return this.store.exclusive(async (tx): Promise<ToolResponse> => {
+      await tx.refresh();
+      const state = tx.getState();
+      const rev = tx.revision();
+      switch (req.tool) {
+        case 'library_overview':
+          return { ok: true, result: overview(state, rev) };
+        case 'list_groups':
+          return wrap(listGroups(state, rev, req.params));
+        case 'get_groups':
+          return { ok: true, result: getGroups(state, rev, req.params.groupIds) };
+        case 'search_library':
+          return wrap(search(state, rev, req.params));
+        default:
+          return { ok: false, error: agentError('invalid', 'This tool is not available in this version of the Tabula Rasa extension.', { path: ['tool'] }) };
+      }
+    });
+  }
+
+  /** `apply_changes`: a batch of operations through the pipeline (REQ-4). */
+  private async applyChanges(params: ToolInput<'apply_changes'>, client: ClientInfo): Promise<ToolResponse> {
+    type BatchPlan = Plan & { created: Record<string, Id>; skipped: Skipped[] };
+    const out = await this.change<BatchPlan>({
+      tool: 'apply_changes',
+      client,
+      summary: params.summary,
+      expectRevision: params.expectRevision,
+      dryRun: params.dryRun,
+      plan: (state) => {
+        const r = applyBatch(state, params.ops, { newId: this.makeId, now: this.now() });
+        return r.ok ? { next: r.state, counts: r.counts, created: r.created, skipped: r.skipped } : r.error;
+      },
+    });
+    if (!out.ok) return out;
+    const result: ToolResult<'apply_changes'> = {
+      changeId: out.changeId,
+      dryRun: out.dryRun,
+      counts: out.plan.counts,
+      created: out.plan.created,
+      skipped: out.plan.skipped,
+      revision: out.revision,
+    };
+    return { ok: true, result };
+  }
+
+  /** `undo_last_change`: undoes an agent's change while it is still the newest undo entry (REQ-7.0.5). */
+  private async undoLast(params: ToolInput<'undo_last_change'>, client: ClientInfo): Promise<ToolResponse> {
+    const out = await this.change({
+      tool: 'undo_last_change',
+      client,
+      summary: 'Undo the last agent change',
+      undoOf: params.changeId,
+      plan: (state, tx) => ({ next: withKeys(state, tx.peekUndo()!.before), counts: {} }),
+    });
+    if (!out.ok) return out;
+    return { ok: true, result: { changeId: params.changeId, revision: out.revision } satisfies ToolResult<'undo_last_change'> };
+  }
+
+  /**
+   * `restore_before_change`: puts the library back to the snapshot taken before an agent change. The restore is a
+   * change of its own, with its own snapshot and undo entry, so it can be undone too (REQ-7.0.4).
+   */
+  private async restoreBefore(params: ToolInput<'restore_before_change'>, client: ClientInfo): Promise<ToolResponse> {
+    const entry = (await listAgentLog(this.storage as unknown as LogStorage)).find((e) => e.id === params.changeId && e.result === 'applied' && e.snapshotTs !== undefined);
+    if (!entry) {
+      return { ok: false, error: agentError('not-found', 'There is no agent change with that id and a snapshot. Use list_changes to see recent changes.', { id: params.changeId }) };
+    }
+    const snap = await getSnapshot(entry.snapshotTs!, this.storage);
+    const target = snap ? snapshotToState(snap) : null;
+    if (!target) {
+      return {
+        ok: false,
+        error: agentError('not-found', 'The snapshot taken before that change is no longer kept, so the library cannot be restored to it.', { id: params.changeId }),
+      };
+    }
+    const out = await this.change({
+      tool: 'restore_before_change',
+      client,
+      summary: `Restore to before: ${entry.summary}`,
+      plan: (state) => ({ next: reuseUnchanged(state, target), counts: {} }),
+    });
+    if (!out.ok) return out;
+    return { ok: true, result: { changeId: out.changeId!, restoredFrom: params.changeId, revision: out.revision } satisfies ToolResult<'restore_before_change'> };
   }
 
   /** True when every written key reads back exactly as written (removed keys read back absent). */
@@ -219,6 +359,35 @@ export class AgentService {
   private async log(entry: AgentLogEntry): Promise<void> {
     await appendAgentLog(entry, this.storage as unknown as LogStorage).catch(() => undefined);
   }
+}
+
+/** Turns a read helper's result into a tool response. */
+function wrap(r: { ok: true; value: unknown } | { ok: false; error: ErrorBody }): ToolResponse {
+  return r.ok ? { ok: true, result: r.value } : r;
+}
+
+/**
+ * `next` with every part that equals `prev`'s replaced by `prev`'s own object. The store writes only what differs by
+ * reference, so a restore from a snapshot then writes only the groups and core data that actually change.
+ */
+export function reuseUnchanged(prev: LibraryState, next: LibraryState): LibraryState {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const groups: Record<Id, Group> = {};
+  let groupsSame = Object.keys(prev.groups).length === Object.keys(next.groups).length;
+  for (const [id, g] of Object.entries(next.groups)) {
+    if (prev.groups[id] && same(prev.groups[id], g)) groups[id] = prev.groups[id];
+    else {
+      groups[id] = g;
+      groupsSame = false;
+    }
+  }
+  return {
+    version: next.version,
+    folders: same(prev.folders, next.folders) ? prev.folders : next.folders,
+    tags: same(prev.tags, next.tags) ? prev.tags : next.tags,
+    deletedDefaultTags: same(prev.deletedDefaultTags, next.deletedDefaultTags) ? prev.deletedDefaultTags : next.deletedDefaultTags,
+    groups: groupsSame ? prev.groups : groups,
+  };
 }
 
 /** The error every tool returns while agent access is off (AC 1.1). */

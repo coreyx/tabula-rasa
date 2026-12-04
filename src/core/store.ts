@@ -75,6 +75,16 @@ export function keysToState(raw: KeyValues): LibraryState | null {
   };
 }
 
+/** The state after writing `values` (null removes a key) over `state`'s keys, as undo and redo do. */
+export function withKeys(state: LibraryState, values: KeyValues): LibraryState {
+  const raw: KeyValues = { ...stateToKeys(state) };
+  for (const [k, v] of Object.entries(values)) {
+    if (v === null || v === undefined) delete raw[k];
+    else raw[k] = v;
+  }
+  return keysToState(raw) ?? emptyState();
+}
+
 /** Keys whose values differ between two states (by reference, since ops are immutable). */
 export function diffStates(prev: LibraryState, next: LibraryState): { before: KeyValues; after: KeyValues } {
   const before: KeyValues = {};
@@ -131,6 +141,8 @@ export interface StoreTx {
   getState(): LibraryState;
   revision(): string;
   lastUndoTag(): string | undefined;
+  /** The newest undo entry, which {@link StoreTx.undo} would revert. */
+  peekUndo(): UndoEntry | undefined;
   refresh(): Promise<boolean>;
   apply(label: string, fn: (s: LibraryState) => LibraryState, opts?: ApplyOptions): Promise<LibraryState>;
   undo(): Promise<string | undefined>;
@@ -326,6 +338,7 @@ export class Store {
       getState: () => this.state,
       revision: () => this.revision(),
       lastUndoTag: () => this.lastUndoTag(),
+      peekUndo: () => this.undoState.past.at(-1),
       refresh: () => this.doRefresh(),
       apply: (label, f, opts) => this.doApply(label, f, opts),
       undo: () => this.doUndo(),
@@ -352,6 +365,9 @@ export class Store {
         groupsChanged = true;
       }
     }
+    // A dashboard's edit also adds to the shared undo stack; adopt it so "is this still the newest change?" is current.
+    const undo = raw[UNDO_KEY] as UndoState | undefined;
+    if (undo && Array.isArray(undo.past) && Array.isArray(undo.future)) this.undoState = undo;
     if (!coreChanged && !groupsChanged) return false;
     this.state = {
       version: coreChanged ? stored.version : cur.version,
@@ -463,15 +479,6 @@ export class Store {
     return this.apply(label, () => repairState(state));
   }
 
-  private applyKeys(values: KeyValues): LibraryState {
-    const raw: KeyValues = { ...stateToKeys(this.state) };
-    for (const [k, v] of Object.entries(values)) {
-      if (v === null || v === undefined) delete raw[k];
-      else raw[k] = v;
-    }
-    return keysToState(raw) ?? emptyState();
-  }
-
   undo(): Promise<string | undefined> {
     return this.enqueue(() => this.doUndo());
   }
@@ -481,7 +488,7 @@ export class Store {
     if (!entry) return undefined;
     const prev = this.state;
     const undo = { past: this.undoState.past.slice(0, -1), future: [...this.undoState.future, entry] };
-    this.state = this.applyKeys(entry.before);
+    this.state = withKeys(this.state, entry.before);
     try {
       await this.write(entry.before, { [UNDO_KEY]: undo });
     } catch (error) {
@@ -501,7 +508,7 @@ export class Store {
       if (!entry) return undefined;
       const prev = this.state;
       const undo = { past: [...this.undoState.past, entry], future: this.undoState.future.slice(0, -1) };
-      this.state = this.applyKeys(entry.after);
+      this.state = withKeys(this.state, entry.after);
       try {
         await this.write(entry.after, { [UNDO_KEY]: undo });
       } catch (error) {

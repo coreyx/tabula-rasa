@@ -67,7 +67,7 @@ The service worker accepts requests over a native port, snapshots before each ch
     3. Log every applied, refused, rolled-back and failed request.
     4. Unit tests against the fake `chrome` storage with injected failures: read only refused, stale revision refused, snapshot failure leaves storage unchanged, write failure rolls back, failed read-back rolls back, failed rollback locks, two concurrent batches each get their own snapshot and undo entry, refusals appear in the log with their code.
 
-- [ ] **TASK-8: Reads, undo, restore and the change list in the service**
+- [x] **TASK-8: Reads, undo, restore and the change list in the service**
   - **Associated Acceptance Criteria**: `7.3`, `7.4`
   - **Concrete Steps**:
     1. Dispatch the read tools to `src/agent/read.ts` with the access check, and `list_changes` to the log.
