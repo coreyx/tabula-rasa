@@ -33,7 +33,7 @@ The browser facts the design rests on are confirmed, and batches and reads work 
     3. On any `OpError` or reference error, return the operation index and the id or reference that failed, with the input state untouched.
     4. Unit tests for every operation, temporary references across operations, failure at operation 5, dry-run counts, and locked groups surviving group and folder deletes.
 
-- [ ] **TASK-4: Pure read helpers**
+- [x] **TASK-4: Pure read helpers**
   - **Associated Acceptance Criteria**: `3.1`, `3.2`, `3.3`, `3.4`, `3.5`
   - **Concrete Steps**:
     1. Create `src/agent/read.ts`: overview (folder tree with parent, depth and counts, tags, unfiled count, totals), group pages with sample tabs and cursors tied to a revision, full groups, and search through the dashboard's search module.
