@@ -32,7 +32,7 @@ None at this time.
 
 #### [NEW] `public/theme-init.js`
 
-- [ ] **TASK-1:** Add a small classic (non-module) script that runs before the page paints.
+- [x] **TASK-1:** Add a small classic (non-module) script that runs before the page paints.
   - Reads `localStorage['tr.appearance']` as JSON `{ theme, style, density, reduceMotion }`, accepting only the values `normalizeSettings` allows and falling back to the defaults (`system`, `bold`, `comfortable`, `system`) for anything missing or invalid. A read or parse error falls back to the defaults and never throws.
   - Resolves the theme the same way `useApplyAppearance` does: `dark`, or `system` with `matchMedia('(prefers-color-scheme: dark)')` matching, gives `dark`; anything else `light`. Resolves motion the same way.
   - Sets `data-theme`, `data-style`, `data-density` and `data-motion` on `document.documentElement`.
