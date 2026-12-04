@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Drop a sub-folder back to the top level between folders
