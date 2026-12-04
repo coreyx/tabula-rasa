@@ -135,7 +135,7 @@ An agent can start the connector and reach the extension through the local pipe.
 
 ### Milestone 5: Verified end to end
 
-- [ ] **TASK-16: Connector integration test**
+- [x] **TASK-16: Connector integration test**
   - **Associated Acceptance Criteria**: `9.1`, `9.2`, `10.3`, `11.1`, `11.2`
   - **Concrete Steps**:
     1. A Node test that starts the built bundle as `host` with a scripted fake extension on its stdio and two `serve` processes driven by the SDK client.
