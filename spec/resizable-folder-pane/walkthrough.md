@@ -44,8 +44,11 @@ agree.
 
 ### Regression Testing
 - Full unit suite with coverage (483 tests), typecheck, lint, string catalogue check and build: **Passed**.
-- Full CI browser suite on the final commit, including the accessibility, keyboard, narrow side panel and save menu
-  tests: **31 passed**, none flaky.
+- Full CI browser suite after rebasing on the folder heading rename work (33 tests), including the accessibility,
+  keyboard, narrow side panel and save menu tests: **Passed**. The 20,000-tab performance test missed its CI budget
+  of 1000ms by 2ms and 51ms on the first try and its retry, then passed at 982ms on a re-run of the failed job. Its
+  first-card time across recent CI runs without this change ranges from about 600 to 970ms, so CI's budget is close
+  to the runners' normal spread.
 
 ## Manual Verification
 1. Load the built extension unpacked and open the dashboard.
@@ -58,5 +61,7 @@ agree.
 7. Turn on the live tabs panel and repeat step 2: all three columns stay usable.
 
 ## Follow-ups
+- The 20,000-tab first-render check runs close to its CI budget on shared runners. Worth watching; if it keeps
+  failing, measuring it locally against the 500ms budget would show whether anything regressed.
 - At windows narrower than about 730px the dashboard toolbar is wider than the window, so the page scrolls sideways.
   This was there before this change and is worth its own fix.
