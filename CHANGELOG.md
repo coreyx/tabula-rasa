@@ -7,6 +7,9 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- Group cards in a narrow side panel no longer crowd: the star, lock and delete buttons move into the More menu,
+  Restore shows its icon only when space is tight, and the title, date and folder stay readable instead of hiding
+  behind the buttons.
 - Grey text on selected and active rows now meets WCAG AA contrast in both themes.
 - Text typed straight after pressing `/` now lands in the search box instead of being lost.
 - Saving or cancelling a rename with Enter or Esc keeps keyboard focus on the row instead of dropping it.
