@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupsInFolder, childFolders } from '../../core/model';
 import { folderRows, projectFolder, resolveDrop, FOLDER_INDENT, type DropAction } from '../dnd/resolve';
-import { setFolderCollapsed } from '../../core/ops';
+import { createFolder, setFolderCollapsed } from '../../core/ops';
 import { sampleState } from './fixture';
 
 const s = sampleState();
@@ -81,6 +81,53 @@ describe('folder depth projection', () => {
   it('does not switch the group sort, since only folders move', () => {
     const a = drop('sub', 'home', 'after', -I);
     expect(a?.kind === 'apply' && a.reorders).toBe(false);
+  });
+});
+
+describe('folder depth projection: a drop line takes the level of its gap', () => {
+  const I = FOLDER_INDENT;
+  // Work (depth 0) > Sub (depth 1), Home (depth 0), Misc (depth 0).
+  const three = createFolder(s, { id: 'misc', name: 'Misc' });
+  // Work (depth 0) > Sub, Sub2 (depth 1), Home (depth 0), Misc (depth 0).
+  const twoSubs = createFolder(three, { id: 'sub2', name: 'Sub2', parentId: 'work' });
+  const drop = (state: typeof s, id: string, target: string, position: 'before' | 'after', dx: number) =>
+    resolveDrop({ type: 'folder', id }, { type: 'folder', id: target }, position, state, undefined, dx);
+
+  it('puts a sub-folder at the top level on the line between two top-level folders', () => {
+    const top = { parentId: null, index: 2, depth: 0 };
+    expect(projectFolder(three, 'sub', 'home', 'after', 0)).toEqual(top);
+    expect(projectFolder(three, 'sub', 'misc', 'before', 0)).toEqual(top);
+    const a = drop(three, 'sub', 'home', 'after', 0);
+    expect(a?.kind).toBe('apply');
+    const next = (a as Extract<DropAction, { kind: 'apply' }>).fn(three);
+    expect(next.folders.sub.parentId).toBeNull();
+    expect(childFolders(next, null).map((f) => f.id)).toEqual(['work', 'home', 'sub', 'misc']);
+  });
+  it('puts a sub-folder at the top level below the last top-level folder', () => {
+    expect(projectFolder(three, 'sub', 'misc', 'after', 0)).toEqual({ parentId: null, index: 3, depth: 0 });
+  });
+  it('puts a folder in a sub-folder list on the line between two of its sub-folders', () => {
+    expect(projectFolder(twoSubs, 'misc', 'sub', 'after', 0)).toEqual({ parentId: 'work', index: 1, depth: 1 });
+    expect(projectFolder(twoSubs, 'misc', 'sub2', 'before', 0)).toEqual({ parentId: 'work', index: 1, depth: 1 });
+  });
+  it('puts a folder at the end of a sub-folder list on the line right after its last sub-folder', () => {
+    expect(projectFolder(twoSubs, 'misc', 'sub2', 'after', 0)).toEqual({ parentId: 'work', index: 2, depth: 1 });
+    expect(projectFolder(twoSubs, 'misc', 'home', 'before', 0)).toEqual({ parentId: 'work', index: 2, depth: 1 });
+  });
+  it('makes a folder the first sub-folder on the line between a folder and its first sub-folder', () => {
+    expect(projectFolder(twoSubs, 'misc', 'work', 'after', 0)).toEqual({ parentId: 'work', index: 0, depth: 1 });
+  });
+  it('nests or un-nests one level from the gap for each indent moved sideways', () => {
+    expect(projectFolder(three, 'sub', 'home', 'after', I)).toEqual({ parentId: 'home', index: 0, depth: 1 });
+    expect(projectFolder(twoSubs, 'misc', 'sub2', 'after', -I)).toEqual({ parentId: null, index: 1, depth: 0 });
+  });
+  it('leaves a folder where it is when dropped back on its own spot', () => {
+    // Sub is Work's only child, so its own spot is the line between the top-level folders Work and Home.
+    expect(drop(three, 'sub', 'work', 'after', 0)).toBeNull();
+    expect(drop(three, 'sub', 'home', 'before', 0)).toBeNull();
+    // Home's own spot is right after Work's sub-folder list.
+    expect(drop(twoSubs, 'home', 'sub2', 'after', 0)).toBeNull();
+    expect(drop(twoSubs, 'home', 'misc', 'before', 0)).toBeNull();
   });
 });
 

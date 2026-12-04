@@ -38,7 +38,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/__tests__/resolve.test.ts`
 
-- [ ] **TASK-2:** Unit tests for the level a drop line starts from.
+- [x] **TASK-2:** Unit tests for the level a drop line starts from.
   - With a third top-level folder added to the sample library: a sub-folder dropped with no sideways movement on the line between two top-level folders, and below the last top-level folder, lands at the top level.
   - A folder dropped on the line between two sub-folders, or right after the last sub-folder of a list, lands in that sub-folder list.
   - On the line between a folder and its first sub-folder, the folder lands as that folder's first sub-folder.
