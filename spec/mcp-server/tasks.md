@@ -18,7 +18,7 @@ The browser facts the design rests on are confirmed, and batches and reads work 
     1. Add `nativeMessaging` to `optional_permissions` in `manifest.json` and check that Chrome loads the extension without a warning; if Chrome refuses it as optional, move it to `permissions` and note the outcome in the task's commit message.
     2. Add a Playwright fixture that writes a host manifest for a tiny echo host into the test profile's `NativeMessagingHosts` folder, and a smoke test that the extension's service worker can `connectNative` to it and get an echo back.
 
-- [ ] **TASK-2: Shared protocol and schemas**
+- [x] **TASK-2: Shared protocol and schemas**
   - **Associated Acceptance Criteria**: `9.3`, `11.2`
   - **Concrete Steps**:
     1. Add `zod` 4 and create `src/agent/protocol.ts`: protocol version, message envelopes, error codes, limits (512 KB request, 500 ops, 50 group ids, page size 500).

@@ -39,7 +39,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
-      include: ['src/core/**', 'src/background/**', 'src/ui/**'],
+      include: ['src/agent/**', 'src/core/**', 'src/background/**', 'src/ui/**'],
       exclude: ['**/*.test.*'],
       reporter: ['text-summary', 'text'],
       // The build fails if coverage drops below these. Core logic and the service worker carry the
@@ -49,6 +49,7 @@ export default defineConfig({
         statements: 70,
         branches: 60,
         functions: 60,
+        'src/agent/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
         'src/core/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
         'src/background/**': { lines: 90, statements: 90, branches: 85, functions: 90 },
       },
