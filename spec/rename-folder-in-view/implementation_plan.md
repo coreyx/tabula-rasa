@@ -45,7 +45,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/styles/app.css`
 
-- [ ] **TASK-3:** Style the heading editor and the pencil button.
+- [x] **TASK-3:** Style the heading editor and the pencil button.
   - `.crumbs .crumb-edit` inherits the heading's font and weight, is at least 12 characters wide and at most the column's width, so long names don't push the page sideways in the narrow side panel.
   - `.crumbs .crumb-rename` is a small icon button in the muted text colour, full colour on hover and on focus-visible.
 
