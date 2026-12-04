@@ -20,6 +20,9 @@ All notable changes to Tabula Rasa are documented here. The format follows
   it, and "Save all tabs" is still one change away in Settings.
 
 ### Fixed
+- A tab group can now be dropped onto a sub-folder in the Folders pane while its parent folder is open, or after
+  it was open. The sub-folder highlights while the group hovers over it, as top-level folders do. The Unfiled row
+  now takes dropped groups and tabs too.
 - The toolbar save menu now opens at its full width, so This tab, This window and All windows each fit on their
   own button instead of overlapping.
 - Saved `chrome://` pages such as `chrome://extensions/` now reopen, and leave the list when "Remove tabs from the
