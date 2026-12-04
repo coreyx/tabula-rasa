@@ -7,6 +7,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- The toolbar save menu now opens at its full width, so This tab, This window and All windows each fit on their
+  own button instead of overlapping.
 - Saved `chrome://` pages such as `chrome://extensions/` now reopen, and leave the list when "Remove tabs from the
   list" is on. Only pages Chrome won't let an extension open are kept, and a message now says when a tab is kept,
   including a `file://` link that needs "Allow access to file URLs" turned on.
