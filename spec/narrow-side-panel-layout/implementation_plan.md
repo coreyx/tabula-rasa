@@ -46,7 +46,7 @@ None at this time. The two widths above are judgment calls from the measured siz
 
 #### [NEW] `e2e/narrow-panel.spec.ts`
 
-- [ ] **TASK-3:** Browser test of the side panel at narrow widths.
+- [x] **TASK-3:** Browser test of the side panel at narrow widths.
   - Seeds a library with a long-titled group in a nested folder with two tags, a starred and locked group, and a plain group.
   - Opens `sidepanel.html` in a page sized 280, 320 and 360px wide, in the light and dark themes.
   - For every group card, checks that no visible control in the header overlaps any text in the title column, that every meta item ends inside the title column, that the title column is at least 48px wide, and that the card has no horizontal overflow.
