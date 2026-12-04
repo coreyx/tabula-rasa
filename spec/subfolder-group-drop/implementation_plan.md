@@ -47,7 +47,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/dnd/DndProvider.tsx`
 
-- [ ] **TASK-3:** Give each element its own drag-and-drop id and key the highlight by it.
+- [x] **TASK-3:** Give each element its own drag-and-drop id and key the highlight by it.
   - `useDragItem` and `useDropZone` build their draggable and droppable ids from `dragKey`/`dropKey` plus a per-element suffix from React's `useId()` (for example `drop-folder:sub#r3`), so elements with the same drag or drop data never share an id.
   - The indicator store records the id of the droppable under the pointer (`e.over.id`) instead of `dropKey(target.data)`. `useDropIndicator` and `useDropDepth` take that droppable id, and `useDragItem` and `useDropZone` pass their own, so only the hovered element shows the highlight or the nesting line.
   - `useDragItem` returns the projected drop depth alongside `indicator`, so callers no longer rebuild the key from drop data.

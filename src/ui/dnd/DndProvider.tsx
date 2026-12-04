@@ -2,6 +2,11 @@
  * One DndContext for the whole page. Every folder row, group card and tab row registers with useDragItem on every
  * render, so drag handles exist no matter which folder is selected, what is searched or how things are sorted.
  * (The reference extension's handles disappeared after switching folders; here nothing about dragging depends on view state.)
+ *
+ * Every element gets its own draggable and droppable id, even when several elements stand for the same thing (a
+ * folder's row in the Folders pane and its chip above the group list). The drag-and-drop library keeps one element per
+ * id, so shared ids let one element replace the other as a drop target. What an element stands for is carried in its
+ * drag and drop data, never read back from its id.
  */
 import {
   DndContext,
@@ -19,7 +24,7 @@ import {
   type DragMoveEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { accepts, dragKey, dropKey, positionFor, priority, type DragData, type DropData, type DropPosition, type DropTarget } from './types';
 
@@ -40,6 +45,7 @@ class SmartPointerSensor extends PointerSensor {
 }
 
 // ---- tiny external store for the drop indicator, so only the two affected rows re-render on drag move ----
+/** The drop target under the pointer: `key` is the hovered element's own droppable id, so only that element lights up. */
 type Indicator = { key: string; position: DropPosition; depth?: number } | null;
 function createIndicatorStore() {
   let value: Indicator = null;
@@ -64,9 +70,14 @@ interface DndCtx {
 }
 const Ctx = createContext<DndCtx | null>(null);
 
-export function useDropIndicator(drop: DropData | null): DropPosition | null {
+/**
+ * Where the dragged item would land on the element registered as droppable `dropId`, or null while it isn't over that
+ * element. Takes the element's own id rather than its drop data, so a second element for the same folder or group
+ * doesn't light up with it.
+ */
+export function useDropIndicator(dropId: string | null): DropPosition | null {
   const ctx = useContext(Ctx);
-  const key = drop ? dropKey(drop) : '';
+  const key = dropId ?? '';
   return useSyncExternalStore(
     ctx ? ctx.indicator.subscribe : () => () => undefined,
     () => {
@@ -76,10 +87,13 @@ export function useDropIndicator(drop: DropData | null): DropPosition | null {
   );
 }
 
-/** The projected nesting depth for a before/after drop on `drop`, when the drag has one (folders in the tree). */
-export function useDropDepth(drop: DropData | null): number | null {
+/**
+ * The projected nesting depth for a before/after drop on the element registered as droppable `dropId`, when the drag
+ * has one (folders in the tree).
+ */
+export function useDropDepth(dropId: string | null): number | null {
   const ctx = useContext(Ctx);
-  const key = drop ? dropKey(drop) : '';
+  const key = dropId ?? '';
   return useSyncExternalStore(
     ctx ? ctx.indicator.subscribe : () => () => undefined,
     () => {
@@ -94,13 +108,17 @@ export function useActiveDrag(): DragData | null {
 }
 
 /**
- * Registers an element as draggable and/or a drop target. Returns refs and props for the row and its handle.
- * The handle is always rendered and always enabled.
+ * Registers an element as draggable and/or a drop target. Returns refs and props for the row and its handle, plus the
+ * drop highlight and projected nesting depth for this element alone. The handle is always rendered and always enabled.
  */
 export function useDragItem(drag: DragData | null, drop: DropData | null) {
-  const d = useDraggable({ id: drag ? dragKey(drag) : 'none:' + (drop ? dropKey(drop) : ''), data: drag ?? undefined, disabled: !drag });
-  const dr = useDroppable({ id: drop ? dropKey(drop) : 'nodrop:' + (drag ? dragKey(drag) : ''), data: drop ?? undefined, disabled: !drop });
-  const indicator = useDropIndicator(drop);
+  // React's per-element id keeps this element's ids apart from any other element with the same drag or drop data.
+  const uid = useId();
+  const dropId = (drop ? dropKey(drop) : 'nodrop:' + (drag ? dragKey(drag) : '')) + '#' + uid;
+  const d = useDraggable({ id: (drag ? dragKey(drag) : 'none:' + (drop ? dropKey(drop) : '')) + '#' + uid, data: drag ?? undefined, disabled: !drag });
+  const dr = useDroppable({ id: dropId, data: drop ?? undefined, disabled: !drop });
+  const indicator = useDropIndicator(drop ? dropId : null);
+  const dropDepth = useDropDepth(drop ? dropId : null);
   const setNodeRef = useCallback(
     (el: HTMLElement | null) => {
       d.setNodeRef(el);
@@ -114,6 +132,8 @@ export function useDragItem(drag: DragData | null, drop: DropData | null) {
     setNodeRef,
     isDragging: d.isDragging,
     indicator,
+    /** Nesting depth a before/after folder drop on this element would give, or null when depth doesn't apply. */
+    dropDepth,
     /** Spread on the row: pointer dragging from anywhere on the row (after 6px of movement). */
     rowProps: drag ? { onPointerDown } : {},
     /** Spread on the handle button: keyboard dragging (Space/Enter) plus ARIA. */
@@ -130,10 +150,11 @@ export function useDragItem(drag: DragData | null, drop: DropData | null) {
   };
 }
 
-/** Same as useDragItem but drop-only (zones like "new group" or the end of a list). */
+/** Same as useDragItem but drop-only (zones like "new group" or the end of a list), with its own per-element id. */
 export function useDropZone(drop: DropData) {
-  const dr = useDroppable({ id: dropKey(drop), data: drop });
-  const indicator = useDropIndicator(drop);
+  const dropId = dropKey(drop) + '#' + useId();
+  const dr = useDroppable({ id: dropId, data: drop });
+  const indicator = useDropIndicator(dropId);
   const active = useActiveDrag();
   return { setNodeRef: dr.setNodeRef, indicator, visible: !!active && accepts(active, drop) };
 }
@@ -216,7 +237,8 @@ export function DndProvider({
       lastTarget.current = target;
       const a = e.active.data.current as DragData | undefined;
       const depth = target && a && projectDepth ? projectDepth(a, target) : null;
-      indicator.set(target ? { key: dropKey(target.data), position: target.position, ...(depth === null ? {} : { depth }) } : null);
+      // Keyed by the hovered element's own id, not its drop data, so a row and its chip never light up together.
+      indicator.set(target && e.over ? { key: String(e.over.id), position: target.position, ...(depth === null ? {} : { depth }) } : null);
     },
     [indicator, projectDepth],
   );
