@@ -23,18 +23,77 @@ export interface RestoreOptions {
 export interface RestoreResult {
   opened: Id[];
   failed: Id[];
+  /** The failed tabs that are file:// links, kept because "Allow access to file URLs" is off. */
+  needFileAccess: Id[];
   /** Window the tabs went to, when any opened. */
   windowId?: number;
 }
 
-/** False for URLs Chrome will not let an extension open (javascript:, data:, chrome:// other than the new tab page). */
+/**
+ * Schemes restore never opens. The first four run code or embed content instead of opening a page (editing a
+ * link refuses the same ones); Chrome refuses the last two from the tabs and windows APIs.
+ */
+const UNOPENABLE_SCHEMES = new Set(['javascript:', 'data:', 'vbscript:', 'blob:', 'chrome-untrusted:', 'devtools:']);
+
+/**
+ * Chrome's debug pages, which crash, hang, kill, quit or restart the browser or a renderer. Chrome refuses most of
+ * them from the tabs API; they are refused here too so that a saved list can never take the browser down, whatever
+ * Chrome version runs it.
+ */
+export const BROWSER_DEBUG_HOSTS: ReadonlySet<string> = new Set([
+  'crash',
+  'crashdump',
+  'hang',
+  'shorthang',
+  'kill',
+  'quit',
+  'restart',
+  'uithreadhang',
+  'delayeduithreadhang',
+  'inducebrowsercrashforrealz',
+  'memory-exhaust',
+  'gpuclean',
+  'gpucrash',
+  'gpuhang',
+  'badcastcrash',
+  'checkcrash',
+  'memory-pressure-critical',
+  'memory-pressure-moderate',
+  'webuijserror',
+]);
+
+/**
+ * False for URLs restore won't try to open: empty ones, code and embedded-content schemes, pages Chrome refuses
+ * from the tabs API, and Chrome's debug pages. Ordinary chrome:// pages (settings, extensions, history...), other
+ * extensions' pages, view-source: and about: pages are allowed, because Chrome opens them for an extension.
+ * `about:` is checked like `chrome://` because Chrome rewrites `about:kill` to `chrome://kill/`. file:// URLs pass
+ * here; whether they open depends on file access (see {@link fileAccessAllowed}).
+ */
 export function isRestorable(url: string): boolean {
   if (!url || typeof url !== 'string') return false;
   const u = url.trim().toLowerCase();
   if (!u) return false;
-  if (u.startsWith('javascript:') || u.startsWith('data:')) return false;
-  if (u.startsWith('chrome://')) return u === 'chrome://newtab' || u.startsWith('chrome://newtab/');
+  const scheme = /^([a-z][a-z0-9+.-]*:)/.exec(u)?.[1];
+  if (scheme && UNOPENABLE_SCHEMES.has(scheme)) return false;
+  if (scheme === 'chrome:' || scheme === 'about:') {
+    const host = u.slice(scheme.length).replace(/^\/\//, '').split(/[/?#]/, 1)[0];
+    if (BROWSER_DEBUG_HOSTS.has(host)) return false;
+  }
   return true;
+}
+
+/** True for file:// URLs, which Chrome opens for an extension only when "Allow access to file URLs" is on. */
+export function isFileUrl(url: string): boolean {
+  return /^\s*file:/i.test(url);
+}
+
+/** Whether "Allow access to file URLs" is on for this extension. False when Chrome can't tell us. */
+export async function fileAccessAllowed(): Promise<boolean> {
+  try {
+    return !!(await chrome.extension.isAllowedFileSchemeAccess());
+  } catch {
+    return false;
+  }
 }
 
 export const extensionBaseUrl = () => chrome.runtime.getURL('');
@@ -64,7 +123,9 @@ async function windowHasOnlyOwnPages(windowId: number): Promise<boolean> {
 }
 
 /** Groups consecutive opened tabs that share a native group key (failed tabs in between do not split a run). */
-function nativeRuns(opened: { saved: SavedTab; tabId: number }[]): { info: NonNullable<SavedTab['nativeGroup']>; tabIds: number[] }[] {
+function nativeRuns(
+  opened: { saved: SavedTab; tabId: number }[],
+): { info: NonNullable<SavedTab['nativeGroup']>; tabIds: number[] }[] {
   const runs: { info: NonNullable<SavedTab['nativeGroup']>; tabIds: number[] }[] = [];
   let cur: (typeof runs)[number] | null = null;
   for (const o of opened) {
@@ -99,12 +160,18 @@ async function makeNativeGroup(windowId: number, tabIds: number[], title: string
  */
 export async function restoreTabs(tabs: SavedTab[], opts: RestoreOptions): Promise<RestoreResult> {
   const failedIds: Id[] = [];
+  const needFileAccess: Id[] = [];
   const todo: SavedTab[] = [];
+  // Asked once per restore, and only when there is a file link, so ordinary restores make no extra call.
+  const fileOk = tabs.some((t) => isFileUrl(t.url)) ? await fileAccessAllowed() : true;
   for (const t of tabs) {
-    if (isRestorable(t.url)) todo.push(t);
-    else failedIds.push(t.id);
+    if (!isRestorable(t.url)) failedIds.push(t.id);
+    else if (!fileOk && isFileUrl(t.url)) {
+      failedIds.push(t.id);
+      needFileAccess.push(t.id);
+    } else todo.push(t);
   }
-  if (!todo.length) return { opened: [], failed: failedIds };
+  if (!todo.length) return { opened: [], failed: sortByOriginal(tabs, failedIds), needFileAccess };
 
   const background = !!opts.background;
   let windowId: number | undefined;
@@ -160,10 +227,13 @@ export async function restoreTabs(tabs: SavedTab[], opts: RestoreOptions): Promi
     }
   }
 
-  // Report failures in the original order of the saved tabs.
+  return { opened: opened.map((o) => o.saved.id), failed: sortByOriginal(tabs, failedIds), needFileAccess, windowId };
+}
+
+/** Puts failed ids back in the order of the saved tabs, so reports list them as the user sees them. */
+function sortByOriginal(tabs: SavedTab[], ids: Id[]): Id[] {
   const order = new Map(tabs.map((t, i) => [t.id, i]));
-  failedIds.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
-  return { opened: opened.map((o) => o.saved.id), failed: failedIds, windowId };
+  return [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
 }
 
 export interface RestoreGroupOptions extends Omit<RestoreOptions, 'asTabGroup'> {
@@ -188,7 +258,7 @@ async function record(count: number) {
  */
 export async function restoreGroup(store: Store, groupId: Id, opts: RestoreGroupOptions): Promise<RestoreResult> {
   const group = store.getState().groups[groupId];
-  if (!group) return { opened: [], failed: [] };
+  if (!group) return { opened: [], failed: [], needFileAccess: [] };
   const { removeAfter, asWindow, asTabGroup, ...rest } = opts;
   const result = await restoreTabs(group.tabs, {
     ...rest,
@@ -204,11 +274,19 @@ export async function restoreGroup(store: Store, groupId: Id, opts: RestoreGroup
   return result;
 }
 
+/** Why a saved tab didn't open: refused by the URL rules, a file link without file access, or Chrome refused it. */
+export type OpenFailure = 'blocked' | 'file-access' | 'error';
+
 /**
  * Opens one saved tab in a new tab of the current window (a click on a tab item). Removes it from its group
- * unless `keep` is set or the group is locked. Returns whether it opened.
+ * unless `keep` is set or the group is locked. Returns whether it opened and, when it didn't, why, so the caller
+ * can tell the user the tab was kept. A tab that no longer exists returns `{ opened: false }` with no reason.
  */
-export async function openSavedTab(store: Store, tabId: Id, opts: { keep: boolean; background?: boolean }): Promise<{ opened: boolean }> {
+export async function openSavedTab(
+  store: Store,
+  tabId: Id,
+  opts: { keep: boolean; background?: boolean },
+): Promise<{ opened: boolean; reason?: OpenFailure }> {
   let found: { url: string; locked: boolean } | undefined;
   for (const g of Object.values(store.getState().groups)) {
     const t = g.tabs.find((x) => x.id === tabId);
@@ -217,12 +295,14 @@ export async function openSavedTab(store: Store, tabId: Id, opts: { keep: boolea
       break;
     }
   }
-  if (!found || !isRestorable(found.url)) return { opened: false };
+  if (!found) return { opened: false };
+  if (!isRestorable(found.url)) return { opened: false, reason: 'blocked' };
+  if (isFileUrl(found.url) && !(await fileAccessAllowed())) return { opened: false, reason: 'file-access' };
   try {
     await chrome.tabs.create({ url: found.url, active: !opts.background });
   } catch (e) {
     console.warn('Tabula Rasa: could not open', found.url, e);
-    return { opened: false };
+    return { opened: false, reason: 'error' };
   }
   await record(1);
   if (!opts.keep && !found.locked) await store.apply('Open tab', (s) => deleteTabs(s, [tabId]));

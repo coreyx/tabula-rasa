@@ -35,7 +35,7 @@ None at this time.
 
 #### [MODIFY] `src/core/restore.ts`
 
-- [ ] **TASK-1:** Narrow what restore refuses, and check file access.
+- [x] **TASK-1:** Narrow what restore refuses, and check file access.
   - `isRestorable(url)` returns `false` for an empty URL; the schemes `javascript:`, `data:`, `vbscript:`, `blob:`, `chrome-untrusted:` and `devtools:`; and `chrome://` or `about:` URLs whose host is one of Chrome's debug hosts (`crash`, `crashdump`, `hang`, `shorthang`, `kill`, `quit`, `restart`, `uithreadhang`, `delayeduithreadhang`, `inducebrowsercrashforrealz`, `memory-exhaust`, `gpuclean`, `gpucrash`, `gpuhang`, `badcastcrash`, `checkcrash`, `memory-pressure-critical`, `memory-pressure-moderate`, `webuijserror`), compared case-insensitively. Everything else returns `true`. `about:` is included because Chrome rewrites `about:kill` to `chrome://kill/`. The list lives in an exported `BROWSER_DEBUG_HOSTS` set with a comment saying why it exists.
   - New `fileAccessAllowed()` returns `chrome.extension.isAllowedFileSchemeAccess()`, and `false` if that throws.
   - `restoreTabs` checks file access once when any tab to open is a `file:` URL; when it's off, those tabs go to `failed` without being tried and their ids are also listed in a new `RestoreResult.needFileAccess: Id[]` field (empty otherwise). The per-tab `try`/`catch` stays, so anything Chrome still refuses is kept and reported.

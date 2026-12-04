@@ -22,13 +22,14 @@ async function storeWith(tabs: SavedTab[], opts: { locked?: boolean } = {}) {
 }
 
 describe('isRestorable', () => {
-  it('rejects javascript:, data: and privileged chrome:// pages', () => {
+  it('rejects javascript:, data: and debug pages but accepts ordinary chrome:// pages', () => {
     expect(isRestorable('https://a.com')).toBe(true);
     expect(isRestorable('file:///home/x.html')).toBe(true);
     expect(isRestorable('chrome://newtab/')).toBe(true);
     expect(isRestorable('chrome://newtab')).toBe(true);
-    expect(isRestorable('chrome://settings')).toBe(false);
-    expect(isRestorable('CHROME://extensions')).toBe(false);
+    expect(isRestorable('chrome://settings')).toBe(true);
+    expect(isRestorable('CHROME://extensions')).toBe(true);
+    expect(isRestorable('chrome://kill')).toBe(false);
     expect(isRestorable('javascript:alert(1)')).toBe(false);
     expect(isRestorable('data:text/html,hi')).toBe(false);
     expect(isRestorable('')).toBe(false);
@@ -52,7 +53,7 @@ describe('restoreTabs', () => {
     const tabs = [
       st('https://pin.com/', { pinned: true }),
       st('https://a.com/', { nativeGroup: ng }),
-      st('chrome://settings/'),
+      st('chrome://kill/'),
       st('https://b.com/', { nativeGroup: ng }),
       st('https://c.com/'),
       st('https://d.com/', { nativeGroup: { key: '8', title: 'Other', color: 'red' } }),
@@ -63,7 +64,13 @@ describe('restoreTabs', () => {
     const win = fake()._windows.find((w) => w.id === r.windowId)!;
     expect(win.focused).toBe(true);
     const opened = fake()._tabs.filter((t) => t.windowId === r.windowId);
-    expect(opened.map((t) => t.url)).toEqual(['https://pin.com/', 'https://a.com/', 'https://b.com/', 'https://c.com/', 'https://d.com/']);
+    expect(opened.map((t) => t.url)).toEqual([
+      'https://pin.com/',
+      'https://a.com/',
+      'https://b.com/',
+      'https://c.com/',
+      'https://d.com/',
+    ]);
     expect(opened[0].pinned).toBe(true);
     expect(opened[1].groupId).toBe(opened[2].groupId);
     expect(opened[1].groupId).not.toBe(-1);
@@ -87,7 +94,9 @@ describe('restoreTabs', () => {
     const win = fake()._openWindow([{ url: 'https://other.com/', active: true }]);
     const r = await restoreTabs([st('https://a.com/', { pinned: true }), st('https://b.com/')], { where: 'current' });
     expect(r.windowId).toBe(win);
-    const [a, b] = fake()._tabs.filter((t) => t.windowId === win).slice(1);
+    const [a, b] = fake()
+      ._tabs.filter((t) => t.windowId === win)
+      .slice(1);
     expect(a).toMatchObject({ url: 'https://a.com/', pinned: true, active: true });
     expect(b).toMatchObject({ url: 'https://b.com/', active: false });
   });
@@ -120,21 +129,31 @@ describe('restoreTabs', () => {
       if (p.url === 'https://bad.com/') throw new Error('refused');
       return orig(p);
     });
-    const r = await restoreTabs([st('file:///x.html'), st('https://a.com/'), st('https://bad.com/'), st('https://c.com/')], { where: 'new' });
+    const r = await restoreTabs(
+      [st('https://first.com/'), st('https://a.com/'), st('https://bad.com/'), st('https://c.com/')],
+      { where: 'new' },
+    );
     expect(r.failed).toEqual(['s1', 's3']);
     expect(r.opened).toEqual(['s2', 's4']);
-    expect(fake()._tabs.filter((t) => t.windowId === r.windowId).map((t) => t.url)).toEqual(['https://a.com/', 'https://c.com/']);
+    expect(
+      fake()
+        ._tabs.filter((t) => t.windowId === r.windowId)
+        .map((t) => t.url),
+    ).toEqual(['https://a.com/', 'https://c.com/']);
   });
 
   it('returns early when nothing can be opened', async () => {
     const r = await restoreTabs([st('javascript:void 0')], { where: 'new' });
-    expect(r).toEqual({ opened: [], failed: ['s1'] });
+    expect(r).toEqual({ opened: [], failed: ['s1'], needFileAccess: [] });
   });
 
   it('survives tab group API failures', async () => {
     fake()._openWindow([{ url: 'https://other.com/' }]);
     vi.spyOn(chrome.tabs, 'group').mockRejectedValue(new Error('no groups'));
-    const r = await restoreTabs([st('https://a.com/', { nativeGroup: { key: '1', title: 't', color: 'grey' } })], { where: 'new', nativeGroups: true });
+    const r = await restoreTabs([st('https://a.com/', { nativeGroup: { key: '1', title: 't', color: 'grey' } })], {
+      where: 'new',
+      nativeGroups: true,
+    });
     expect(r.opened).toEqual(['s1']);
   });
 });
@@ -146,7 +165,7 @@ describe('restoreGroup', () => {
 
   it('removes only the tabs that opened, as one undoable "Restore", and records activity', async () => {
     fake()._openWindow([{ url: 'https://other.com/' }]);
-    const store = await storeWith([st('https://a.com/'), st('chrome://settings/'), st('https://b.com/')]);
+    const store = await storeWith([st('https://a.com/'), st('chrome://kill/'), st('https://b.com/')]);
     const r = await restoreGroup(store, 'g', { where: 'new', removeAfter: true });
     expect(r.opened).toEqual(['s1', 's3']);
     expect(store.getState().groups.g.tabs.map((t) => t.id)).toEqual(['s2']);
@@ -171,7 +190,12 @@ describe('restoreGroup', () => {
   it('as a window and as one native tab group', async () => {
     const win = fake()._openWindow([{ url: dash() }]);
     const store = await storeWith([st('https://p.com/', { pinned: true }), st('https://a.com/'), st('https://b.com/')]);
-    const r = await restoreGroup(store, 'g', { where: 'current', removeAfter: false, asWindow: true, asTabGroup: { color: 'green' } });
+    const r = await restoreGroup(store, 'g', {
+      where: 'current',
+      removeAfter: false,
+      asWindow: true,
+      asTabGroup: { color: 'green' },
+    });
     expect(r.windowId).not.toBe(win);
     const tabs = fake()._tabs.filter((t) => t.windowId === r.windowId);
     expect(tabs[0].groupId).toBe(-1);
@@ -183,7 +207,11 @@ describe('restoreGroup', () => {
 
   it('returns an empty result for an unknown group', async () => {
     const store = await storeWith([]);
-    expect(await restoreGroup(store, 'nope', { where: 'new', removeAfter: true })).toEqual({ opened: [], failed: [] });
+    expect(await restoreGroup(store, 'nope', { where: 'new', removeAfter: true })).toEqual({
+      opened: [],
+      failed: [],
+      needFileAccess: [],
+    });
   });
 });
 
@@ -198,10 +226,10 @@ describe('openSavedTab', () => {
     expect(await openSavedTab(store, b.id, { keep: true, background: true })).toEqual({ opened: true });
     expect(fake()._tabs.find((t) => t.url === 'https://b.com/')!.active).toBe(false);
     expect(store.getState().groups.g.tabs).toHaveLength(2);
-    expect(await openSavedTab(store, js.id, { keep: false })).toEqual({ opened: false });
+    expect(await openSavedTab(store, js.id, { keep: false })).toEqual({ opened: false, reason: 'blocked' });
     expect(await openSavedTab(store, 'missing', { keep: false })).toEqual({ opened: false });
     vi.spyOn(chrome.tabs, 'create').mockRejectedValueOnce(new Error('x'));
-    expect(await openSavedTab(store, b.id, { keep: false })).toEqual({ opened: false });
+    expect(await openSavedTab(store, b.id, { keep: false })).toEqual({ opened: false, reason: 'error' });
     expect(store.getState().groups.g.tabs).toHaveLength(2);
   });
 
