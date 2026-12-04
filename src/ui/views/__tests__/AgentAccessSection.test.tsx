@@ -244,6 +244,15 @@ describe('AgentAccessSection', () => {
     expect(await screen.findByText(/Couldn’t restore/)).toBeInTheDocument();
   });
 
+  it('shows the recovery notice while agent changes are paused (AC 7.5)', async () => {
+    await setup({ agentAccess: 'write' });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await act(async () => {
+      await chrome.storage.session.set({ agentLocked: { at: 1, snapshotTs: 2 } });
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('An agent change could not be rolled back automatically.');
+  });
+
   it('shows the newest 20 changes until asked for all, and clears the log', async () => {
     const many = Array.from({ length: 25 }, (_, i) => entry({ id: `c${i}`, summary: `Change ${i}` }));
     const { user } = await setup({}, many);

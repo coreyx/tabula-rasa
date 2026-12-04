@@ -1,7 +1,8 @@
 /**
  * The Agent access section of Settings (REQ-1, REQ-2.0.3, REQ-7.0.4, REQ-8): the access level, the connector's
  * status with "Check again", the extension ID and install command, how many agent snapshots to keep, and the log of
- * agent changes with "Restore to before this" and "Clear log".
+ * agent changes with "Restore to before this" and "Clear log". The recovery notice shows here too while agent
+ * changes are paused (REQ-7.0.3).
  *
  * The status is what the service worker publishes in session storage (design decision 7); this page only reads it.
  * Restoring runs here, like a restore from the Backups page: it replaces the library through this page's store, so
@@ -11,8 +12,9 @@ import { useEffect, useId, useState } from 'react';
 import { COUNT_KEYS, type AgentLogEntry, type ChangeCounts, type CountKey } from '../../agent/schemas';
 import { AGENT_LOG_KEY, clearAgentLog, listAgentLog } from '../../core/agentlog';
 import { AGENT_SNAPSHOT_RANGE, type AgentAccess } from '../../core/settings';
-import { getSnapshot, pruneSnapshots, snapshotToState, takeSnapshot } from '../../core/snapshots';
 import type { AgentStatus } from '../../background/agent/connection';
+import { restoreSnapshot } from '../agent/restore';
+import { AgentRecoveryNotice } from '../components/AgentRecoveryNotice';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { NumberSetting } from '../components/NumberSetting';
@@ -236,17 +238,12 @@ export function AgentAccessSection() {
   const restoreBefore = async (entry: AgentLogEntry) => {
     setBusy(entry.id);
     try {
-      const snap = entry.snapshotTs === undefined ? null : await getSnapshot(entry.snapshotTs);
-      const next = snap && snapshotToState(snap);
-      if (!next) {
+      const label = t('agOpRestore', 'Restore to before: $1', [entry.summary]);
+      const restored = entry.snapshotTs !== undefined && (await restoreSnapshot(store, entry.snapshotTs, label, s.snapshotLimit));
+      if (!restored) {
         toast(t('agSnapGone', 'The snapshot taken before that change is no longer kept.'), { kind: 'error' });
         return;
       }
-      // Keep the library as it is now too, so it can be got back after the undo history moves on.
-      await takeSnapshot('manual');
-      await pruneSnapshots(s.snapshotLimit);
-      const label = t('agOpRestore', 'Restore to before: $1', [entry.summary]);
-      await store.replaceAll(label, next);
       toast(label, { onUndo: () => void store.undo() });
       setAnnouncement(t('agRestored', 'Library restored to before that change.'));
     } catch {
@@ -267,6 +264,7 @@ export function AgentAccessSection() {
 
   return (
     <div className="v-agent">
+      <AgentRecoveryNotice />
       <p className="v-sub">
         {t(
           'agIntro',

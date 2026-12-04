@@ -125,7 +125,7 @@ An agent can start the connector and reach the extension through the local pipe.
     2. Add strings to `_locales/en` and run the i18n check.
     3. Component tests for each control and status, and an accessibility check.
 
-- [ ] **TASK-15: Toast, Backups labels and recovery notice**
+- [x] **TASK-15: Toast, Backups labels and recovery notice**
   - **Associated Acceptance Criteria**: `6.1`, `7.5`, `8.2`
   - **Concrete Steps**:
     1. Create `src/ui/components/AgentToast.tsx`: on a new applied log entry, show the agent and summary with Undo in the dashboard and side panel.

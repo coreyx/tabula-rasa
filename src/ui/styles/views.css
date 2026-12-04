@@ -658,6 +658,16 @@
 .v-agent h3 {
   margin: 8px 0 0;
 }
+/* The recovery notice sits inside the section's own spacing, not the library's. */
+.v-agent .banner {
+  margin: 0;
+}
+.v-snap-agent {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
 .v-agent-log .v-row-main {
   flex-direction: column;
   gap: 2px;

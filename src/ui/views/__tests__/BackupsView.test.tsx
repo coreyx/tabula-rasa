@@ -9,7 +9,7 @@ import { packMirror } from '../../../core/safetynet';
 import { loadSettings } from '../../../core/settings';
 import { listSnapshots, takeSnapshot } from '../../../core/snapshots';
 import type { ChromeFake } from '../../../../test/chrome-fake';
-import { BackupsView, backupIsStale } from '../BackupsView';
+import { agentSnapshotText, BackupsView, backupIsStale } from '../BackupsView';
 import { renderView } from './render';
 
 const fake = () => chrome as unknown as ChromeFake;
@@ -41,6 +41,21 @@ describe('BackupsView snapshots', () => {
     const row = screen.getByRole('row', { name: /Manual/ });
     expect(row).toHaveTextContent('4 groups');
     expect(row).toHaveTextContent('5 tabs');
+  });
+
+  it('labels agent snapshots with the agent and its summary (AC 6.1)', async () => {
+    await setup();
+    await takeSnapshot('agent', { label: 'Sort research tabs', client: 'Claude Code' });
+    const row = await screen.findByRole('row', { name: /Before an agent change/ });
+    expect(row).toHaveTextContent('Claude Code: Sort research tabs');
+    expect(row).toHaveTextContent('4 groups');
+    expect(within(row).getByRole('button', { name: /Restore snapshot from/ })).toBeInTheDocument();
+  });
+
+  it('words an agent snapshot with only one of its names', () => {
+    expect(agentSnapshotText({ client: 'Claude Code' })).toBe('Claude Code');
+    expect(agentSnapshotText({ label: 'Tidy up' })).toBe('Tidy up');
+    expect(agentSnapshotText({})).toBe('');
   });
 
   it('takes a snapshot on demand', async () => {

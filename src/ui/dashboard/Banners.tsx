@@ -1,10 +1,14 @@
-/** Offers shown above the library: tabs left open when Chrome closed unexpectedly, and the sync restore offer. */
+/**
+ * Offers shown above the library: the agent recovery notice, tabs left open when Chrome closed unexpectedly, and the
+ * sync restore offer.
+ */
 import { useEffect, useState } from 'react';
 import { CRASH_RECOVERY_KEY, type CrashRecovery } from '../../background/backups';
 import { newId, type SavedTab } from '../../core/model';
 import * as ops from '../../core/ops';
 import { restoreTabs } from '../../core/restore';
 import { getSyncRestoreOffer, mirrorGroupsToState, type MirrorGroup } from '../../core/safetynet';
+import { AgentRecoveryNotice } from '../components/AgentRecoveryNotice';
 import { useToast } from '../components/Toast';
 import { plural, t } from '../i18n';
 import { useActions } from '../library/actions';
@@ -17,6 +21,7 @@ const crashTabs = (r: CrashRecovery): SavedTab[] =>
 export function Banners() {
   return (
     <>
+      <AgentRecoveryNotice />
       <CrashBanner />
       <SyncOfferBanner />
     </>

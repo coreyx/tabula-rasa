@@ -48,8 +48,15 @@ export function reasonLabel(r: SnapshotReason | string): string {
     case 'import': return t('bkReasonImport', 'Before an import');
     case 'delete-all': return t('bkReasonDeleteAll', 'Before deleting everything');
     case 'manual': return t('bkReasonManual', 'Manual');
+    case 'agent': return t('bkReasonAgent', 'Before an agent change');
   }
   return r;
+}
+
+/** Which agent made the change an agent snapshot was taken before, and the summary it gave (REQ-6.0.4). */
+export function agentSnapshotText(m: Pick<SnapshotMeta, 'client' | 'label'>): string {
+  if (m.client && m.label) return t('bkAgentBoth', '$1: $2', [m.client, m.label]);
+  return m.client || m.label || '';
 }
 
 /** True when scheduled file backups are on but none has succeeded within twice the schedule's period. */
@@ -359,7 +366,12 @@ export function BackupsView() {
                     <th scope="row">
                       <time dateTime={new Date(m.at).toISOString()}>{when}</time>
                     </th>
-                    <td>{reasonLabel(m.reason)}</td>
+                    <td>
+                      {reasonLabel(m.reason)}
+                      {m.reason === 'agent' && (m.client || m.label) && (
+                        <span className="v-snap-agent">{agentSnapshotText(m)}</span>
+                      )}
+                    </td>
                     <td>
                       {plural(m.groups, 'bkGroupOne', '1 group', 'bkGroupMany', '$1 groups')} ·{' '}
                       {plural(m.tabs, 'bkTabOne', '1 tab', 'bkTabMany', '$1 tabs')}

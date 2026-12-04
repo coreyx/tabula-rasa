@@ -167,6 +167,9 @@
   "agOffH": {
     "message": "Agents can’t reach your library."
   },
+  "agOpRecover": {
+    "message": "Restore to before the failed agent change"
+  },
   "agOpRestore": {
     "message": "Restore to before: $1"
   },
@@ -178,6 +181,15 @@
   },
   "agRecent": {
     "message": "Recent agent changes"
+  },
+  "agRecoverBody": {
+    "message": "Agent changes are paused. Restore puts your library back to how it was just before that change; Dismiss keeps it as it is now."
+  },
+  "agRecoverRestore": {
+    "message": "Restore"
+  },
+  "agRecoverTitle": {
+    "message": "An agent change could not be rolled back automatically."
   },
   "agResApplied": {
     "message": "Applied"
@@ -275,6 +287,15 @@
   "agTitle": {
     "message": "Agent access"
   },
+  "agToast": {
+    "message": "$1 changed your library: $2"
+  },
+  "agUndoFailed": {
+    "message": "Couldn’t undo that change."
+  },
+  "agUndoNotNewest": {
+    "message": "Other changes came after that one, so Undo can’t reverse it alone. Use Restore to before this in Settings, under Agent access."
+  },
   "agWhyConflict": {
     "message": "the library had changed since the agent read it"
   },
@@ -316,6 +337,9 @@
   },
   "bkActions": {
     "message": "Actions"
+  },
+  "bkAgentBoth": {
+    "message": "$1: $2"
   },
   "bkBackupNow": {
     "message": "Back up now"
@@ -445,6 +469,9 @@
   },
   "bkOpSyncOne": {
     "message": "Restore 1 group from sync"
+  },
+  "bkReasonAgent": {
+    "message": "Before an agent change"
   },
   "bkReasonAuto": {
     "message": "Automatic"

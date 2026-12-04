@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { findTab, type Id } from '../../core/model';
 import type { Store } from '../../core/store';
+import { AgentToast } from '../components/AgentToast';
 import { MenuProvider } from '../components/Menu';
 import { ToastProvider, useToast } from '../components/Toast';
 import { DndProvider } from '../dnd/DndProvider';
@@ -108,6 +109,7 @@ function ShellInner({ store, surface, children }: ShellProps) {
       <MovePickerProvider>
         <DropWiring>{children(visible)}</DropWiring>
       </MovePickerProvider>
+      <AgentToast />
     </LibraryContext.Provider>
   );
 }
