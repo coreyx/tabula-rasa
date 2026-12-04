@@ -31,7 +31,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/library/context.tsx`
 
-- [ ] **TASK-1:** Add `{ kind: 'folderHeading'; id: Id }` to `EditTarget`, so the heading has its own editor and a rename started there never opens the tree row's editor too.
+- [x] **TASK-1:** Add `{ kind: 'folderHeading'; id: Id }` to `EditTarget`, so the heading has its own editor and a rename started there never opens the tree row's editor too.
 
 #### [MODIFY] `src/ui/library/GroupList.tsx`
 

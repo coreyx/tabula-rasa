@@ -7,8 +7,13 @@ import type { Store } from '../../core/store';
 export type FolderView = 'all' | 'unfiled' | 'starred' | Id;
 export const isSpecialView = (f: FolderView): f is 'all' | 'unfiled' | 'starred' => f === 'all' || f === 'unfiled' || f === 'starred';
 
+/**
+ * What is being renamed or edited in place, if anything. A folder can be renamed in its folder tree row (`folder`) or
+ * in the heading above its groups (`folderHeading`); the two are separate so only one editor opens at a time.
+ */
 export type EditTarget =
   | { kind: 'folder'; id: Id }
+  | { kind: 'folderHeading'; id: Id }
   | { kind: 'group'; id: Id }
   | { kind: 'note'; id: Id }
   | { kind: 'tab'; id: Id }
