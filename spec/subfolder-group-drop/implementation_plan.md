@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Sub-folders accept dropped tab groups
