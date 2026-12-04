@@ -43,7 +43,7 @@ backups. All fourteen tasks in [tasks.md](./tasks.md) are done.
 - **e2e/**: Playwright specs for drag handles, dragging, renaming, search, keyboard-only flows, axe in both themes and
   the 20,000-tab budgets, run against the built extension.
 - **scripts/bench-fixture.mjs**: writes a 20,000-tab backup for trying performance by hand.
-- **.forgejo/workflows/ci.yml**: lint, catalogue check, coverage, build and end-to-end jobs on a self-hosted runner.
+- **.github/workflows/ci.yml**: lint, catalogue check, coverage, build and end-to-end jobs, on GitHub Actions or a Forgejo runner.
 
 ### 6. Release
 - Version 0.1.0 in `package.json` and `manifest.json`, `CHANGELOG.md`, `RELEASE_NOTES.md`, README install and build
@@ -94,7 +94,7 @@ order-of-magnitude regressions and the real budgets are left to the end-to-end r
    opens with the file previewed; choose Merge.
 7. Optional: run `node scripts/bench-fixture.mjs`, import `bench-20k.json` with Replace in a test profile, and check
    that the dashboard opens and searches without noticeable delay.
-8. Run `npm run e2e` locally (after `npx playwright install chromium`) or confirm the Forgejo e2e job passes.
+8. Run `npm run e2e` locally (after `npx playwright install chromium`) or confirm the CI e2e job passes.
 
 ## Follow-ups
 - First end-to-end run, especially the contrast checks and the timing budgets on real hardware.

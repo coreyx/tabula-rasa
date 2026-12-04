@@ -1,3 +1,6 @@
+# Lives in .github/workflows so both GitHub Actions and Forgejo Actions pick it up
+# (Forgejo falls back to this folder when .forgejo/workflows is absent).
+# A Forgejo runner needs the ubuntu-latest label; the jobs bring their own container images.
 name: CI
 
 on:
@@ -6,7 +9,7 @@ on:
 
 jobs:
   build:
-    runs-on: docker
+    runs-on: ubuntu-latest
     container:
       image: node:22
     steps:
@@ -34,8 +37,18 @@ jobs:
       - name: Package
         run: npm run zip
 
-      # Forgejo's artifact server speaks the v3 protocol; upload-artifact@v4 is not supported there.
-      - name: Upload extension zip
+      # GitHub retired upload-artifact@v3, while Forgejo's artifact server speaks only the v3 protocol,
+      # so the step picks its version by host.
+      - name: Upload extension zip (GitHub)
+        if: github.server_url == 'https://github.com'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabula-rasa-extension
+          path: tabula-rasa-*.zip
+          if-no-files-found: error
+
+      - name: Upload extension zip (Forgejo)
+        if: github.server_url != 'https://github.com'
         uses: actions/upload-artifact@v3
         with:
           name: tabula-rasa-extension
@@ -43,7 +56,7 @@ jobs:
           if-no-files-found: error
 
   e2e:
-    runs-on: docker
+    runs-on: ubuntu-latest
     needs: build
     container:
       # Playwright's own image ships Chromium and its system libraries; keep the tag in step with package.json.

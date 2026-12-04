@@ -33,7 +33,7 @@ npm run e2e         # end-to-end tests in Chromium against dist/ (needs `npx pla
 node scripts/bench-fixture.mjs   # writes a 20,000-tab backup for trying performance by hand
 ```
 
-CI runs the same checks on a self-hosted Forgejo runner (`.forgejo/workflows/ci.yml`).
+CI runs the same checks from `.github/workflows/ci.yml`, which works on GitHub Actions and on a Forgejo runner with the `ubuntu-latest` label.
 
 ## Licence
 
