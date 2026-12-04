@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { LibraryState } from '../core/model';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, watchSettings, type Settings } from '../core/settings';
+import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, watchSettings, type Settings } from '../core/settings';
 import type { Store } from '../core/store';
 
 /** Subscribes to the store and returns the current library state (re-renders on every change). */
@@ -14,7 +14,38 @@ export function useUndoState(store: Store) {
   return { canUndo: store.canUndo(), canRedo: store.canRedo(), undoLabel: store.lastUndoLabel(), redoLabel: store.lastRedoLabel() };
 }
 
-let settingsCache: Settings = DEFAULT_SETTINGS;
+/**
+ * localStorage key for a copy of the appearance settings. public/theme-init.js reads it synchronously to
+ * style the page before its first paint, since chrome.storage can't be read that early. chrome.storage
+ * stays the source of truth: this copy is rewritten whenever settings are applied.
+ */
+export const APPEARANCE_KEY = 'tr.appearance';
+
+type Appearance = Pick<Settings, 'theme' | 'style' | 'density' | 'reduceMotion'>;
+
+/** Settings seeded with the saved appearance copy, or the defaults when there is none or it can't be read. */
+export function readAppearanceCopy(): Settings {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(APPEARANCE_KEY) ?? 'null');
+    if (!raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
+    const { theme, style, density, reduceMotion } = raw as Partial<Appearance>;
+    return normalizeSettings({ theme, style, density, reduceMotion });
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+function writeAppearanceCopy(copy: Appearance) {
+  try {
+    localStorage.setItem(APPEARANCE_KEY, JSON.stringify(copy));
+  } catch {
+    // Storage can be unavailable or full; the page then falls back to the system theme until settings load.
+  }
+}
+
+// Start from the saved appearance so the first render doesn't switch back to the defaults while
+// loadSettings() is still reading chrome.storage.
+let settingsCache: Settings = readAppearanceCopy();
 const settingsListeners = new Set<() => void>();
 let settingsWatching = false;
 function ensureSettingsWatch() {
@@ -52,7 +83,7 @@ export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
   return [s, set];
 }
 
-/** Applies theme/style/density/motion settings to <html>. */
+/** Applies theme/style/density/motion settings to <html> and keeps the early-paint copy in step. */
 export function useApplyAppearance(s: Settings) {
   useEffect(() => {
     const root = document.documentElement;
@@ -64,6 +95,7 @@ export function useApplyAppearance(s: Settings) {
       root.dataset.style = s.style;
       root.dataset.density = s.density;
       root.dataset.motion = s.reduceMotion === 'on' || (s.reduceMotion === 'system' && mqMotion?.matches) ? 'reduce' : 'full';
+      writeAppearanceCopy({ theme: s.theme, style: s.style, density: s.density, reduceMotion: s.reduceMotion });
     };
     apply();
     mqDark?.addEventListener?.('change', apply);

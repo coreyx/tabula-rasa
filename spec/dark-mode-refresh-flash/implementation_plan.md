@@ -50,7 +50,7 @@ None at this time.
 
 #### [MODIFY] `src/ui/hooks.ts`
 
-- [ ] **TASK-4:** Keep the copy in step and start from it.
+- [x] **TASK-4:** Keep the copy in step and start from it.
   - Export `APPEARANCE_KEY = 'tr.appearance'`. In `useApplyAppearance`'s `apply`, write `{ theme, style, density, reduceMotion }` to that key in `localStorage` (inside `try`/`catch`, since storage can be unavailable).
   - Start `settingsCache` from `DEFAULT_SETTINGS` merged with the valid fields of the copy (run through `normalizeSettings`), so the first React render applies the saved look instead of switching back to the defaults until `loadSettings()` resolves. `resetSettingsCache` keeps working for tests.
 
