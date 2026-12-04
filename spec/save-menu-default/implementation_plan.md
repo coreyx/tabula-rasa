@@ -29,7 +29,7 @@ None at this time.
 
 #### [MODIFY] `src/core/settings.ts`
 
-- [ ] **TASK-1:** Unit tests for the new default, written to fail on the current code.
+- [x] **TASK-1:** Unit tests for the new default, written to fail on the current code.
   - New `src/core/__tests__/settings.test.ts`: `DEFAULT_SETTINGS.toolbarAction` is `'popup'`; `normalizeSettings(undefined)` and `normalizeSettings({})` give `'popup'`; stored `'save'` and `'dashboard'` are kept as they are; an unknown stored value falls back to `'popup'`.
   - In `src/background/__tests__/install.test.ts`: `onInstalled({ reason: 'install' })` with empty storage sets the action popup to `popup.html`; `onInstalled({ reason: 'update' })` with `toolbarAction: 'save'` stored leaves the popup empty.
 - [ ] **TASK-2:** Set `DEFAULT_SETTINGS.toolbarAction` to `'popup'`.

@@ -22,6 +22,17 @@ describe('install and startup (acceptance 23.1)', () => {
     expect(fake().alarms._alarms[CRASH_ALARM]).toBeDefined();
   });
 
+  it('a new install opens the save menu from the toolbar button', async () => {
+    await onInstalled({ reason: 'install' });
+    expect(fake().action._popup).toBe('popup.html');
+  });
+
+  it('an update keeps a stored toolbar choice', async () => {
+    await setSettings({ toolbarAction: 'save' });
+    await onInstalled({ reason: 'update', previousVersion: '0.1.0' });
+    expect(fake().action._popup).toBe('');
+  });
+
   it('update takes an update snapshot and opens release notes only when enabled', async () => {
     await chrome.storage.local.set(stateToKeys(createGroup(emptyState(), { id: 'g', tabs: [] })));
     fake()._openWindow([{ url: 'https://a.com/' }]);
