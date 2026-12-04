@@ -103,7 +103,7 @@ An agent can start the connector and reach the extension through the local pipe.
 - [ ] **TASK-12: MCP server role**
   - **Associated Acceptance Criteria**: `9.3`, `11.1`, `11.3`
   - **Concrete Steps**:
-    1. Add `@modelcontextprotocol/sdk` 1.32.x and create `mcp/src/server.ts` with the ten tools from design.md, their descriptions (including the safety notes) and the shared schemas.
+    1. Add `@modelcontextprotocol/sdk` 1.32.x and create `mcp/src/server.ts` with the ten tools from design.md, their descriptions (including the safety notes), the shared input schemas, and an `outputSchema` with `structuredContent` results for every tool.
     2. Connect to the pipe per call when not connected; map errors to tool results with codes and a sentence on what to do; 30 s timeout with no resend of changes.
     3. Create `mcp/src/cli.ts` with `serve` (default), `host`, `install`, `uninstall` and `status`.
     4. Unit tests with the SDK's in-memory client: tools listed with Chrome closed, `not-connected` with a sentence, malformed input refused before it is relayed, a timed-out change not resent.

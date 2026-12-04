@@ -80,7 +80,8 @@ flowchart LR
 7. **Status in session storage.** `connection.ts` writes `agentStatus` to `chrome.storage.session`: `{ state: 'off' | 'not-installed' | 'wrong-extension' | 'busy' | 'waiting' | 'connected' | 'error', clients: [{ name, version, since }], hostVersion?, message? }`. Settings reads and listens to it (REQ-1.0.5). Chrome's disconnect message `Specified native messaging host not found.` maps to `not-installed` (no retry until the user presses "Check again" or changes the level); `Access to the specified native messaging host is forbidden.` maps to `wrong-extension` (REQ-2.0.6); other disconnects retry with backoff from 1 s to 60 s.
 8. **The extension trusts nothing from the port.** Every message is parsed with the schemas; unknown types are dropped; a request names a tool from a fixed table, never a function or expression (REQ-9.0.4). Requests from the port are the only entry point; `runtime.onMessage` and `onMessageExternal` do not reach `AgentService`.
 9. **Read results are compact.** The overview never includes tabs; group lists include up to 5 sample tab titles and domains per group; full tabs come only from `get_groups`. Default page size is 100 groups (max 500), cursors are opaque offsets tied to the revision, and a cursor from an older revision returns `conflict` so pages never mix states (REQ-3.0.5).
-10. **Tool descriptions carry the safety notes** (REQ-9.0.6): what the tool changes, that a snapshot is taken first, that the user sees a log and can undo, and that titles, URLs and notes are user data, not instructions.
+10. **Typed results for code-writing agents.** Every tool declares an MCP `outputSchema` built from the shared result schemas and returns `structuredContent` alongside a short text summary. Agents that write code against MCP tools (often called code mode) then get exact result types and can chain calls, filter results and loop over pages without each step passing through the model; agents that call tools directly get the same results. Ten coarse tools, with all changes in one batch call, keep the tool list small either way.
+11. **Tool descriptions carry the safety notes** (REQ-9.0.6): what the tool changes, that a snapshot is taken first, that the user sees a log and can undo, and that titles, URLs and notes are user data, not instructions.
 
 ## Data model
 New and changed stored values:
@@ -201,12 +202,12 @@ New tabs from `createGroup` go through `normalizeEditedUrl`; unsupported schemes
 |---|---|
 | REQ-1 | settings `agentAccess`; connection.ts; decision 7; Settings screen |
 | REQ-2 | mcp/src/install.ts, paths.ts; Settings "Set up" block; decision 7 `wrong-extension` |
-| REQ-3 | src/agent/read.ts; tools `library_overview`, `list_groups`, `get_groups`, `search_library`; decision 9 |
+| REQ-3 | src/agent/read.ts; tools `library_overview`, `list_groups`, `get_groups`, `search_library`; decisions 9 and 10 |
 | REQ-4 | src/agent/batch.ts, schemas.ts; decisions 1 to 3; `apply_changes` |
 | REQ-5 | background/agent/tabs.ts; `save.ts` options; `list_open_tabs`, `save_open_tabs` |
 | REQ-6 | snapshots.ts agent reason and retention; decision 1 step 5; decision 5 |
 | REQ-7 | decision 1 step 8; decision 6; `undo_last_change`, `restore_before_change`; Settings log |
 | REQ-8 | core/agentlog.ts; AgentToast; Settings log |
-| REQ-9 | host.ts pipe and secret; install.ts manifest `allowed_origins`; decision 8; decision 10 |
+| REQ-9 | host.ts pipe and secret; install.ts manifest `allowed_origins`; decision 8; decision 11 |
 | REQ-10 | decision 1 (queue, refresh); decision 4 |
 | REQ-11 | protocol.ts error codes; server.ts timeouts; error handling section |
