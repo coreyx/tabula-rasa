@@ -109,11 +109,14 @@ const ENUMS: Partial<Record<keyof Settings, readonly string[]>> = {
   startupTab: ['saved', 'starred', 'closed'],
 };
 
-const RANGES: Partial<Record<keyof Settings, [number, number]>> = {
+/** Smallest and largest folder pane width in pixels, shared by the settings page and the drag handle. */
+export const SIDEBAR_WIDTH_RANGE: readonly [number, number] = [180, 600];
+
+const RANGES: Partial<Record<keyof Settings, readonly [number, number]>> = {
   historyDays: [1, 365],
   snapshotLimit: [1, 200],
   fileBackupsKeep: [1, 100],
-  sidebarWidth: [180, 600],
+  sidebarWidth: SIDEBAR_WIDTH_RANGE,
 };
 
 /** Merges stored values onto defaults, dropping anything of the wrong type or out of range. */

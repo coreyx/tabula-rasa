@@ -37,7 +37,7 @@ None at this time. The step sizes and the half-window cap are judgment calls tha
 
 #### [NEW] `src/ui/dashboard/sidebarWidth.ts`
 
-- [ ] **TASK-1:** Add the pure width helpers, with unit tests in `src/ui/dashboard/__tests__/sidebarWidth.test.ts`.
+- [x] **TASK-1:** Add the pure width helpers, with unit tests in `src/ui/dashboard/__tests__/sidebarWidth.test.ts`.
   - Constants `SIDEBAR_MIN = 180`, `SIDEBAR_MAX = 600` and `SIDEBAR_DEFAULT = 280`, taken from the setting's range and default in `src/core/settings.ts` (export `SIDEBAR_WIDTH_RANGE` there instead of repeating the numbers).
   - `sidebarMaxFor(viewportWidth)`: the largest width shown, `max(SIDEBAR_MIN, min(SIDEBAR_MAX, floor(viewportWidth / 2)))`.
   - `clampSidebarWidth(width, viewportWidth)`: rounds and clamps to `[SIDEBAR_MIN, sidebarMaxFor(viewportWidth)]`.
