@@ -31,9 +31,7 @@ describe('context menus', () => {
     expect(page).toHaveLength(9);
     const actionTop = items.filter((i) => i.contexts?.includes('action') && !i.parentId);
     expect(actionTop.length).toBeLessThanOrEqual(6);
-    expect(items.map((i) => i.title)).toEqual(
-      expect.arrayContaining(['Exclude this site', 'Open Tabula Rasa', 'Open side panel']),
-    );
+    expect(items.map((i) => i.title)).toEqual(expect.arrayContaining(['Exclude this site', 'Open Tabula Rasa', 'Open side panel']));
     await rebuildMenus();
     expect(fake()._contextMenus).toHaveLength(items.length);
     await rebuildMenus({ ...(await loadSettings()), showContextMenus: false });
@@ -41,10 +39,7 @@ describe('context menus', () => {
   });
 
   it('adds the tab context where the browser supports it', async () => {
-    (chrome.contextMenus as unknown as { ContextType: Record<string, string> }).ContextType = {
-      PAGE: 'page',
-      TAB: 'tab',
-    };
+    (chrome.contextMenus as unknown as { ContextType: Record<string, string> }).ContextType = { PAGE: 'page', TAB: 'tab' };
     await rebuildMenus();
     expect(fake()._contextMenus.find((i) => i.id === 'page:save:all')!.contexts).toEqual(['page', 'tab']);
   });
@@ -58,11 +53,7 @@ describe('context menus', () => {
     await click('page:save:tab', b);
     await click('page:save:nope', b);
     const groups = await libraryGroups();
-    expect(groups.map((g) => g.tabs.map((t) => t.url)).sort()).toEqual([
-      ['https://a.com/'],
-      ['https://b.com/'],
-      ['https://c.com/'],
-    ]);
+    expect(groups.map((g) => g.tabs.map((t) => t.url)).sort()).toEqual([['https://a.com/'], ['https://b.com/'], ['https://c.com/']]);
     expect(win).toBe(1);
   });
 
@@ -167,9 +158,7 @@ describe('openDashboard', () => {
   });
 
   it('answers the openDashboard message', async () => {
-    const r = await new Promise((resolve) =>
-      expect(onMessage({ type: 'openDashboard', route: '#/saved' }, {}, resolve)).toBe(true),
-    );
+    const r = await new Promise((resolve) => expect(onMessage({ type: 'openDashboard', route: '#/saved' }, {}, resolve)).toBe(true));
     expect(r).toEqual({ ok: true });
     vi.spyOn(chrome.tabs, 'query').mockRejectedValueOnce(new Error('x'));
     vi.spyOn(chrome.tabs, 'create').mockRejectedValueOnce(new Error('boom'));
@@ -182,15 +171,9 @@ describe('omnibox', () => {
   async function library() {
     const s = createGroup(emptyState(), {
       id: 'g',
-      tabs: Array.from({ length: 12 }, (_, i) => ({
-        id: 't' + i,
-        url: `https://docs${i}.example/`,
-        title: `Docs <${i}> & "more"`,
-      })),
+      tabs: Array.from({ length: 12 }, (_, i) => ({ id: 't' + i, url: `https://docs${i}.example/`, title: `Docs <${i}> & "more"` })),
     });
-    await chrome.storage.local.set(
-      stateToKeys(createGroup(s, { id: 'h', tabs: [{ id: 'z', url: 'https://zed.com/', title: 'Zed' }] })),
-    );
+    await chrome.storage.local.set(stateToKeys(createGroup(s, { id: 'h', tabs: [{ id: 'z', url: 'https://zed.com/', title: 'Zed' }] })));
   }
 
   it('suggests up to 8 saved tabs with escaped descriptions', async () => {

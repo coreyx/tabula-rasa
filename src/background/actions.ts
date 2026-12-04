@@ -87,10 +87,7 @@ export async function omniboxSuggestions(text: string): Promise<chrome.omnibox.S
   }));
 }
 
-export async function onOmniboxInputChanged(
-  text: string,
-  suggest: (s: chrome.omnibox.SuggestResult[]) => void,
-): Promise<void> {
+export async function onOmniboxInputChanged(text: string, suggest: (s: chrome.omnibox.SuggestResult[]) => void): Promise<void> {
   try {
     suggest(await omniboxSuggestions(text));
   } catch (e) {

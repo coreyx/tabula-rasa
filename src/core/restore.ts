@@ -123,9 +123,7 @@ async function windowHasOnlyOwnPages(windowId: number): Promise<boolean> {
 }
 
 /** Groups consecutive opened tabs that share a native group key (failed tabs in between do not split a run). */
-function nativeRuns(
-  opened: { saved: SavedTab; tabId: number }[],
-): { info: NonNullable<SavedTab['nativeGroup']>; tabIds: number[] }[] {
+function nativeRuns(opened: { saved: SavedTab; tabId: number }[]): { info: NonNullable<SavedTab['nativeGroup']>; tabIds: number[] }[] {
   const runs: { info: NonNullable<SavedTab['nativeGroup']>; tabIds: number[] }[] = [];
   let cur: (typeof runs)[number] | null = null;
   for (const o of opened) {
