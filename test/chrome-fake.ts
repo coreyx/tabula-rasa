@@ -22,6 +22,43 @@ export class FakeEvent<A extends unknown[]> {
   }
 }
 
+/**
+ * A native messaging port as the extension sees it, with helpers that play the host's side: `_fromHost` delivers a
+ * message, `_hostDisconnect` closes the port from the host's end with Chrome's error message, if any, set on
+ * `runtime.lastError` while the disconnect listeners run, as Chrome does.
+ */
+export class FakeNativePort {
+  readonly onMessage = new FakeEvent<[unknown, FakeNativePort]>();
+  readonly onDisconnect = new FakeEvent<[FakeNativePort]>();
+  /** Messages the extension posted, as JSON copies. */
+  readonly sent: unknown[] = [];
+  connected = true;
+  constructor(
+    readonly name: string,
+    private readonly runtime: { lastError: undefined | { message: string } },
+  ) {}
+  postMessage(message: unknown) {
+    if (!this.connected) throw new Error('Attempting to use a disconnected port object');
+    this.sent.push(JSON.parse(JSON.stringify(message)));
+  }
+  disconnect() {
+    this.connected = false;
+  }
+  _fromHost(message: unknown) {
+    return this.onMessage.fire(JSON.parse(JSON.stringify(message)), this);
+  }
+  async _hostDisconnect(error?: string) {
+    if (!this.connected) return;
+    this.connected = false;
+    this.runtime.lastError = error === undefined ? undefined : { message: error };
+    try {
+      await this.onDisconnect.fire(this);
+    } finally {
+      this.runtime.lastError = undefined;
+    }
+  }
+}
+
 const clone = <T,>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
 export class FakeStorageArea {
@@ -136,6 +173,8 @@ export function createChromeFake() {
     _downloads: [] as { filename: string; url: string; id?: number; startTime?: number; exists?: boolean; erased?: boolean }[],
     _notifications: [] as { id: string; opts: unknown }[],
     _contextMenus: [] as chrome.contextMenus.CreateProperties[],
+    /** Every native port the extension opened, oldest first. */
+    _nativePorts: [] as FakeNativePort[],
     _clipboard: '',
     /** Test helper: open a window with the given tabs. */
     _openWindow(specs: Partial<FakeTab>[], focused = true): number {
@@ -189,6 +228,12 @@ export function createChromeFake() {
       onInstalled: new FakeEvent<[{ reason: string; previousVersion?: string }]>(),
       onStartup: new FakeEvent<[]>(),
       openOptionsPage: async () => undefined,
+      /** Opens a fake native port; tests find it in `_nativePorts` and answer as the host. */
+      connectNative(name: string) {
+        const port = new FakeNativePort(name, api.runtime);
+        api._nativePorts.push(port);
+        return port as unknown as chrome.runtime.Port;
+      },
     },
     tabs: {
       ...tabEvents,

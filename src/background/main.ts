@@ -12,6 +12,7 @@ import {
   onOmniboxInputEntered,
   syncActionPopup,
 } from './actions';
+import { agentConnection } from './agent/connection';
 import {
   changedLibrary,
   initRunState,
@@ -44,6 +45,8 @@ export async function onSettingsChanged(oldRaw: unknown, newRaw: unknown): Promi
   if (prev.fileBackups !== next.fileBackups || prev.crashProtection !== next.crashProtection) tasks.push(syncBackupAlarms(next));
   if (!prev.syncSafetyNet && next.syncSafetyNet) tasks.push(updateSyncSafetyNet());
   if (!prev.bookmarkMirror && next.bookmarkMirror) tasks.push(rebuildBookmarkMirror());
+  // Off closes the connector link and refuses requests not yet started; turning access on opens it (REQ-1.0.6).
+  if (prev.agentAccess !== next.agentAccess) tasks.push(agentConnection().sync(next.agentAccess));
   await Promise.allSettled(tasks);
 }
 
@@ -89,4 +92,6 @@ export function registerAll(): void {
   }
   void initRunState().catch(logErr('init'));
   void primeTabCache().catch(logErr('init'));
+  // With access on, every service-worker start reopens the link; the open port then keeps the worker alive.
+  void agentConnection().start().catch(logErr('agent'));
 }

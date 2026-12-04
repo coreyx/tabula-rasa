@@ -82,7 +82,7 @@ The service worker accepts requests over a native port, snapshots before each ch
     2. Extend `saveTabs` with `targetGroupId`, `folderId`, `title` and `close`, reusing eligibility, duplicates and close-after-confirm; route `save_open_tabs` through the change pipeline.
     3. Unit tests: listing; saving three tabs into a new group in a folder; missing tab ids reported as skipped; with close asked for and storage failing, no tab is closed.
 
-- [ ] **TASK-10: Native connection and status**
+- [x] **TASK-10: Native connection and status**
   - **Associated Acceptance Criteria**: `1.1`, `1.4`, `1.5`, `11.2`
   - **Concrete Steps**:
     1. Create `src/background/agent/connection.ts`: connect while access is on, exchange `hello`, track joined and left clients, reconnect with backoff, map Chrome's disconnect messages to statuses, and write `agentStatus` to session storage.
