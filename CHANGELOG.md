@@ -6,6 +6,11 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
+### Changed
+- The toolbar button now opens the save menu by default on new installs, so a first click offers This tab, This
+  window and All windows instead of saving and closing every tab. Installs that already have a toolbar setting keep
+  it, and "Save all tabs" is still one change away in Settings.
+
 ### Fixed
 - The toolbar save menu now opens at its full width, so This tab, This window and All windows each fit on their
   own button instead of overlapping.
