@@ -39,7 +39,7 @@ None at this time.
 
 #### [NEW] `src/ui/__tests__/dnd-ids.test.tsx`
 
-- [ ] **TASK-2:** Unit test that two elements standing for the same folder are both drop targets.
+- [x] **TASK-2:** Unit test that two elements standing for the same folder are both drop targets.
   - Renders two components that call `useDragItem({ type: 'folder', id: 'f' }, { type: 'folder', id: 'f' })` inside `DndProvider`, and reads the registered drop targets with `useDndContext()`.
   - Checks that both are registered under different ids, and that unmounting one leaves the other registered.
 
