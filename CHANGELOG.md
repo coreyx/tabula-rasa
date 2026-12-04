@@ -7,6 +7,12 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Added
+- Agent access: AI agents on your computer can read and organize your library through a local MCP connector in
+  `mcp/`, which talks to the extension through Chrome's native messaging. Turn it on in Settings under Agent access,
+  as Read only or Read and change. Every agent change is snapshotted first and rolled back if it can't be saved; it
+  shows a notice with Undo, appears in Recent agent changes with Restore to before this, and its snapshot is listed
+  on the Backups page. Agent snapshots have their own limit, so they never push out your other snapshots. Tools
+  return typed results, so agents that write code against them work too. See "Agent access" in the README.
 - Rename the open folder from its heading above the groups: double-click the name or press the pencil button beside
   it, then Enter to save or Esc to cancel. It works in the side panel too, and for a folder hidden inside a collapsed
   parent in the folder tree.

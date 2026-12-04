@@ -147,7 +147,7 @@ An agent can start the connector and reach the extension through the local pipe.
     1. A Playwright test that installs the connector into the test profile, turns agent access on, and drives tool calls through the SDK client.
     2. Check: the status reaches "Connected", a batch appears in two open dashboards within one second, the toast's Undo reverts it, and overview and a 200-group page answer within 500 ms on the 20,000-tab fixture.
 
-- [ ] **TASK-18: Coverage and documentation**
+- [x] **TASK-18: Coverage and documentation**
   - **Associated Acceptance Criteria**: none (coverage targets and user documentation)
   - **Concrete Steps**:
     1. Reach 90% line coverage on `src/agent`, `src/background/agent` and the changed parts of `src/core`, and 80% on `mcp/src`; add the thresholds to the Vitest configuration.
