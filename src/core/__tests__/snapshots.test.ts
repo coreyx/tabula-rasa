@@ -85,4 +85,50 @@ describe('snapshots', () => {
     (keys.core as { version: number }).version = 0;
     expect(snapshotToState({ data: keys })!.version).toBe(1);
   });
+  it('agent snapshots carry their summary and agent, also when the index is rebuilt', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const meta = await takeSnapshot('agent', { now: 5, label: 'Tidy research', client: 'Test agent' });
+    expect(meta).toMatchObject({ reason: 'agent', label: 'Tidy research', client: 'Test agent', groups: 4 });
+    expect(await getSnapshot(5)).toMatchObject({ label: 'Tidy research', client: 'Test agent' });
+    await chrome.storage.local.remove(SNAPSHOT_INDEX_KEY);
+    expect((await listSnapshots())[0]).toMatchObject({ reason: 'agent', label: 'Tidy research', client: 'Test agent' });
+    const plain = await takeSnapshot('manual', { now: 6 });
+    expect(plain).not.toHaveProperty('label');
+  });
+
+  it('keeps agent snapshots to their own limit and never lets them evict the user\'s snapshots (AC 6.3)', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    await takeSnapshot('import', { now: 1 });
+    for (let i = 0; i < 8; i++) await takeSnapshot('auto', { now: 10 * MIN * (i + 1) });
+    for (let i = 0; i < 25; i++) await takeSnapshot('agent', { now: 1000 * MIN + i, label: 'Change ' + i, client: 'Test agent' });
+    await takeSnapshot('manual', { now: 2000 * MIN });
+    const removed = await pruneSnapshots(20, undefined, { agentLimit: 20 });
+    expect(removed).toHaveLength(5);
+    const list = await listSnapshots();
+    const agent = list.filter((m) => m.reason === 'agent');
+    expect(agent).toHaveLength(20);
+    // The oldest five agent snapshots went; the newest stayed.
+    expect(agent.at(-1)!.label).toBe('Change 5');
+    expect(local().data[snapshotKey(1000 * MIN)]).toBeUndefined();
+    expect(list.filter((m) => m.reason === 'auto')).toHaveLength(8);
+    expect(list.filter((m) => m.reason === 'import' || m.reason === 'manual')).toHaveLength(2);
+  });
+
+  it('without an agent limit leaves agent snapshots alone and does not count them', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    for (let i = 0; i < 6; i++) await takeSnapshot('agent', { now: i + 1 });
+    await takeSnapshot('manual', { now: 100 });
+    await takeSnapshot('auto', { now: 200, force: true });
+    expect(await pruneSnapshots(1)).toEqual([200]);
+    expect((await listSnapshots()).filter((m) => m.reason === 'agent')).toHaveLength(6);
+    expect(await pruneSnapshots(1, undefined, { agentLimit: 0 })).toHaveLength(6);
+  });
+
+  it('an agent snapshot restores like any other (AC 6.1)', async () => {
+    const original = sample();
+    await chrome.storage.local.set(stateToKeys(original));
+    await takeSnapshot('agent', { now: 7, label: 'Before', client: 'Test agent' });
+    const snap = await getSnapshot(7);
+    expect(snapshotToState(snap!)).toEqual(original);
+  });
 });

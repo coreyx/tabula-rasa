@@ -52,7 +52,7 @@ The service worker accepts requests over a native port, snapshots before each ch
     3. Create `src/core/agentlog.ts`: append newest first with a cap of 200, list, clear.
     4. Unit tests: `refresh` picks up an external write and bumps the revision; an undo of a tagged entry reverts the whole state with the summary as its label; defaults and bounds of the new settings; log capping.
 
-- [ ] **TASK-6: Agent snapshots and their retention**
+- [x] **TASK-6: Agent snapshots and their retention**
   - **Associated Acceptance Criteria**: `6.1`, `6.3`
   - **Concrete Steps**:
     1. Add reason `agent` and optional `label` and `client` to snapshots and the snapshot index.

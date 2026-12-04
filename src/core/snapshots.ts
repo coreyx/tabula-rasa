@@ -10,13 +10,18 @@ export const SNAPSHOT_INDEX_KEY = 'snapIndex';
 export const AUTO_SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
 export const snapshotKey = (ts: number) => SNAPSHOT_PREFIX + ts;
 
-export type SnapshotReason = 'auto' | 'update' | 'migration' | 'import' | 'delete-all' | 'manual';
+/** Why a snapshot was taken. `agent` snapshots are taken before every agent change and kept to their own limit. */
+export type SnapshotReason = 'auto' | 'update' | 'migration' | 'import' | 'delete-all' | 'manual' | 'agent';
 
 export interface Snapshot {
   at: number;
   reason: SnapshotReason;
   groups: number;
   tabs: number;
+  /** For agent snapshots: the change's summary. */
+  label?: string;
+  /** For agent snapshots: the name of the agent that made the change. */
+  client?: string;
   /** Raw storage keys of the library: core and every g:<id>. */
   data: KeyValues;
 }
@@ -28,6 +33,10 @@ export interface SnapshotMeta {
   reason: SnapshotReason;
   groups: number;
   tabs: number;
+  /** For agent snapshots: the change's summary, shown in Backups. */
+  label?: string;
+  /** For agent snapshots: the agent's name, shown in Backups. */
+  client?: string;
 }
 
 export interface TakeSnapshotOptions {
@@ -38,6 +47,16 @@ export interface TakeSnapshotOptions {
   /** Use these raw keys instead of reading storage (e.g. the data before a migration). */
   data?: KeyValues;
   storage?: chrome.storage.StorageArea;
+  /** Summary of the change about to happen (agent snapshots). */
+  label?: string;
+  /** Name of the agent about to make the change (agent snapshots). */
+  client?: string;
+}
+
+/** Options for {@link pruneSnapshots}. */
+export interface PruneOptions {
+  /** Most agent snapshots to keep. Left out, agent snapshots are not pruned at all. */
+  agentLimit?: number;
 }
 
 const local = () => chrome.storage.local;
@@ -89,7 +108,10 @@ async function readIndex(storage: chrome.storage.StorageArea): Promise<SnapshotM
     const ts = Number(k.slice(SNAPSHOT_PREFIX.length));
     const s = v as Snapshot;
     if (!Number.isFinite(ts)) continue;
-    list.push({ ts, at: s.at ?? ts, reason: s.reason ?? 'manual', groups: s.groups ?? 0, tabs: s.tabs ?? 0 });
+    const meta: SnapshotMeta = { ts, at: s.at ?? ts, reason: s.reason ?? 'manual', groups: s.groups ?? 0, tabs: s.tabs ?? 0 };
+    if (typeof s.label === 'string') meta.label = s.label;
+    if (typeof s.client === 'string') meta.client = s.client;
+    list.push(meta);
   }
   return list.sort((a, b) => b.ts - a.ts);
 }
@@ -115,6 +137,8 @@ export function takeSnapshot(reason: SnapshotReason, opts: TakeSnapshotOptions =
     const { groups, tabs } = count(data);
     const snap: Snapshot = { at: now, reason, groups, tabs, data };
     const meta: SnapshotMeta = { ts, at: now, reason, groups, tabs };
+    if (opts.label !== undefined) snap.label = meta.label = opts.label;
+    if (opts.client !== undefined) snap.client = meta.client = opts.client;
     await storage.set({ [snapshotKey(ts)]: snap, [SNAPSHOT_INDEX_KEY]: [meta, ...index] });
     return meta;
   });
@@ -132,20 +156,26 @@ export async function getSnapshot(ts: number, storage: chrome.storage.StorageAre
 }
 
 /**
- * Keeps at most `limit` snapshots. Automatic snapshots are pruned first (oldest first), so the snapshots taken
- * before an update, migration, import or delete-all survive bursts of editing; those are only pruned when they
- * alone exceed the limit. Returns the removed timestamps.
+ * Keeps at most `limit` snapshots other than agent snapshots. Automatic snapshots are pruned first (oldest first),
+ * so the snapshots taken before an update, migration, import or delete-all survive bursts of editing; those are only
+ * pruned when they alone exceed the limit. Agent snapshots never count against `limit`, so a busy agent can't push
+ * out the user's own snapshots (REQ-6.0.3); with `agentLimit` they are trimmed, oldest first, to their own limit.
+ * Returns the removed timestamps.
  */
-export function pruneSnapshots(limit: number, storage: chrome.storage.StorageArea = local()): Promise<number[]> {
+export function pruneSnapshots(limit: number, storage: chrome.storage.StorageArea = local(), opts: PruneOptions = {}): Promise<number[]> {
   return serial(async () => {
     const index = await readIndex(storage);
-    const keep = Math.max(0, Math.floor(limit));
-    let excess = index.length - keep;
-    if (excess <= 0) return [];
     const oldestFirst = [...index].reverse();
     const doomed: number[] = [];
-    for (const m of oldestFirst) if (excess > 0 && m.reason === 'auto') { doomed.push(m.ts); excess--; }
-    for (const m of oldestFirst) if (excess > 0 && m.reason !== 'auto' && !doomed.includes(m.ts)) { doomed.push(m.ts); excess--; }
+    if (opts.agentLimit !== undefined) {
+      const agent = oldestFirst.filter((m) => m.reason === 'agent');
+      doomed.push(...agent.slice(0, Math.max(0, agent.length - Math.max(0, Math.floor(opts.agentLimit)))).map((m) => m.ts));
+    }
+    const others = oldestFirst.filter((m) => m.reason !== 'agent');
+    let excess = others.length - Math.max(0, Math.floor(limit));
+    for (const m of others) if (excess > 0 && m.reason === 'auto') { doomed.push(m.ts); excess--; }
+    for (const m of others) if (excess > 0 && m.reason !== 'auto' && !doomed.includes(m.ts)) { doomed.push(m.ts); excess--; }
+    if (!doomed.length) return [];
     const gone = new Set(doomed);
     await storage.set({ [SNAPSHOT_INDEX_KEY]: index.filter((m) => !gone.has(m.ts)) });
     await storage.remove(doomed.map(snapshotKey));
