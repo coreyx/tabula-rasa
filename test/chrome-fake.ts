@@ -113,7 +113,22 @@ export function createChromeFake() {
       .forEach((t, i) => (t.index = i));
   }
 
+  /**
+   * Mirrors what Chrome refuses from the tabs and windows APIs: javascript: URLs, chrome-untrusted and devtools pages,
+   * Chrome's debug pages, and file:// links while "Allow access to file URLs" is off.
+   */
+  function refusedByChrome(url: string | undefined): boolean {
+    if (!url) return false;
+    const u = url.toLowerCase();
+    if (/^(javascript|chrome-untrusted|devtools):/.test(u)) return true;
+    if (u.startsWith('file:')) return !api._fileAccess;
+    const debug = /^chrome:\/\/([^/?#]*)/.exec(u)?.[1];
+    return !!debug && ['crash', 'hang', 'kill', 'quit', 'restart', 'inducebrowsercrashforrealz', 'memory-exhaust'].includes(debug);
+  }
+
   const api = {
+    /** Test helper: whether "Allow access to file URLs" is on for the extension. */
+    _fileAccess: false,
     _tabs: tabs,
     _windows: windows,
     _groups: groups,
@@ -161,6 +176,9 @@ export function createChromeFake() {
       session: new FakeStorageArea('session', onChanged),
       onChanged,
     },
+    extension: {
+      isAllowedFileSchemeAccess: async () => api._fileAccess,
+    },
     runtime: {
       id: 'fakeextensionid',
       lastError: undefined as undefined | { message: string },
@@ -199,8 +217,7 @@ export function createChromeFake() {
         return clone(t);
       },
       async create(p: chrome.tabs.CreateProperties) {
-        if (p.url && /^(chrome|javascript):/.test(p.url) && !p.url.startsWith('chrome-extension://') && p.url.startsWith('javascript:'))
-          throw new Error('Cannot open javascript: URL');
+        if (refusedByChrome(p.url)) throw new Error('Cannot navigate to ' + p.url);
         const windowId = p.windowId ?? windows.find((w) => w.focused)?.id ?? api._openWindow([], true);
         const tab = {
           id: nextTabId++,
@@ -225,6 +242,7 @@ export function createChromeFake() {
       async update(id: number, p: chrome.tabs.UpdateProperties) {
         const t = tabs.find((x) => x.id === id);
         if (!t) throw new Error('No tab');
+        if (refusedByChrome(p.url)) throw new Error('Cannot navigate to ' + p.url);
         Object.assign(t, p);
         return clone(t);
       },
@@ -283,6 +301,7 @@ export function createChromeFake() {
       },
       async create(p: { url?: string | string[]; focused?: boolean } = {}) {
         const urls = p.url === undefined ? [] : Array.isArray(p.url) ? p.url : [p.url];
+        if (urls.some(refusedByChrome)) throw new Error('Cannot navigate to ' + urls.find(refusedByChrome));
         const id = api._openWindow(
           urls.map((u) => ({ url: u, title: u })),
           p.focused !== false,

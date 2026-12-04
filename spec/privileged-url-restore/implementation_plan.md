@@ -59,7 +59,7 @@ None at this time.
 
 #### [MODIFY] `test/chrome-fake.ts`, `src/core/__tests__/restore.test.ts`; [NEW] `src/ui/__tests__/tabopen.test.tsx`
 
-- [ ] **TASK-4:** Unit tests.
+- [x] **TASK-4:** Unit tests.
   - The fake gains `chrome.extension.isAllowedFileSchemeAccess` (off by default, switchable from a test), and its `tabs.create`, `tabs.update` and `windows.create` refuse what Chrome refuses: the debug hosts, `chrome-untrusted:`, `devtools:`, and `file:` while access is off.
   - `isRestorable`: accepts `chrome://extensions/`, `chrome://settings`, `CHROME://history`, `chrome-extension://other/page.html`, `view-source:https://a.com`, `about:blank` and `file:///x.html`; refuses each blocked scheme, `chrome://kill`, `chrome://crash/`, `CHROME://Restart`, `about:kill`, empty and blank. The old expectation that `chrome://settings` and `chrome://extensions` are refused is replaced.
   - `restoreTabs`/`restoreGroup`: a group with `chrome://extensions/` opens it and, with remove-after on, removes it. The kept-tab case (AC 8.3) uses `chrome://kill/` instead of `chrome://settings/`. `file:` tabs open with access on and are kept and listed in `needFileAccess` with it off.

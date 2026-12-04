@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChromeFake } from '../../../test/chrome-fake';
 import { emptyState, type SavedTab } from '../model';
 import { createGroup, setGroupFlag } from '../ops';
-import { isOwnPage, isRestorable, openSavedTab, restoreGroup, restoreTabs } from '../restore';
+import { BROWSER_DEBUG_HOSTS, fileAccessAllowed, isFileUrl, isOwnPage, isRestorable, openSavedTab, restoreGroup, restoreTabs } from '../restore';
 import { loadActivity } from '../stats';
 import { stateToKeys, Store } from '../store';
 
@@ -34,6 +34,44 @@ describe('isRestorable', () => {
     expect(isRestorable('data:text/html,hi')).toBe(false);
     expect(isRestorable('')).toBe(false);
     expect(isRestorable('   ')).toBe(false);
+  });
+  it('accepts pages Chrome opens for an extension', () => {
+    for (const url of [
+      'chrome://extensions/',
+      'chrome://settings',
+      'CHROME://history',
+      'chrome://version/',
+      'chrome-extension://otherextension/page.html',
+      'view-source:https://a.com',
+      'about:blank',
+      'file:///x.html',
+    ])
+      expect(isRestorable(url), url).toBe(true);
+  });
+  it('refuses unsafe schemes, pages Chrome refuses and debug pages', () => {
+    for (const url of [
+      'vbscript:x',
+      'blob:https://a.com/1',
+      'chrome-untrusted://terminal/',
+      'devtools://devtools/bundled/inspector.html',
+      'chrome://kill',
+      'chrome://crash/',
+      'CHROME://Restart',
+      'chrome://quit?x',
+      'about:kill',
+      ' data:,hi',
+    ])
+      expect(isRestorable(url), url).toBe(false);
+    for (const host of BROWSER_DEBUG_HOSTS) expect(isRestorable(`chrome://${host}/`), host).toBe(false);
+  });
+  it('detects file links and reads file access', async () => {
+    expect(isFileUrl('FILE:///x')).toBe(true);
+    expect(isFileUrl('https://file.com/')).toBe(false);
+    expect(await fileAccessAllowed()).toBe(false);
+    fake()._fileAccess = true;
+    expect(await fileAccessAllowed()).toBe(true);
+    vi.spyOn(chrome.extension, 'isAllowedFileSchemeAccess').mockRejectedValueOnce(new Error('x'));
+    expect(await fileAccessAllowed()).toBe(false);
   });
   it('recognises own pages', () => {
     expect(isOwnPage(dash())).toBe(true);
@@ -127,6 +165,29 @@ describe('restoreTabs', () => {
     expect(fake()._tabs.filter((t) => t.windowId === r.windowId).map((t) => t.url)).toEqual(['https://a.com/', 'https://c.com/']);
   });
 
+  it('opens chrome:// pages and keeps file links while file access is off', async () => {
+    fake()._openWindow([{ url: 'https://other.com/' }]);
+    const tabs = [st('chrome://extensions/'), st('file:///a.html'), st('chrome://settings/'), st('file:///b.html')];
+    const r = await restoreTabs(tabs, { where: 'new' });
+    expect(r.opened).toEqual(['s1', 's3']);
+    expect(r.failed).toEqual(['s2', 's4']);
+    expect(r.needFileAccess).toEqual(['s2', 's4']);
+    expect(fake()._tabs.filter((t) => t.windowId === r.windowId).map((t) => t.url)).toEqual(['chrome://extensions/', 'chrome://settings/']);
+    fake()._fileAccess = true;
+    const r2 = await restoreTabs([st('file:///c.html'), st('chrome://kill/')], { where: 'new' });
+    expect(r2).toMatchObject({ opened: ['s5'], failed: ['s6'], needFileAccess: [] });
+  });
+
+  it('asks about file access only when there is a file link', async () => {
+    fake()._openWindow([{ url: 'https://other.com/' }]);
+    const spy = vi.spyOn(chrome.extension, 'isAllowedFileSchemeAccess');
+    await restoreTabs([st('https://a.com/')], { where: 'new' });
+    expect(spy).not.toHaveBeenCalled();
+    const r = await restoreTabs([st('file:///a.html')], { where: 'new' });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(r).toEqual({ opened: [], failed: ['s2'], needFileAccess: ['s2'] });
+  });
+
   it('returns early when nothing can be opened', async () => {
     const r = await restoreTabs([st('javascript:void 0')], { where: 'new' });
     expect(r).toEqual({ opened: [], failed: ['s1'], needFileAccess: [] });
@@ -156,6 +217,15 @@ describe('restoreGroup', () => {
     expect(store.getState().groups.g.tabs).toHaveLength(3);
     const a = await loadActivity();
     expect(a.allTime!.restored).toBe(2);
+  });
+
+  it('opens a saved chrome://extensions/ page and removes it from the group', async () => {
+    fake()._openWindow([{ url: dash() }]);
+    const store = await storeWith([st('chrome://extensions/'), st('https://a.com/')]);
+    const r = await restoreGroup(store, 'g', { where: 'current', removeAfter: true });
+    expect(r).toMatchObject({ opened: ['s1', 's2'], failed: [] });
+    expect(fake()._tabs.some((t) => t.url === 'chrome://extensions/')).toBe(true);
+    expect(store.getState().groups.g).toBeUndefined();
   });
 
   it('keeps tabs when the group is locked or removeAfter is off', async () => {
@@ -204,6 +274,22 @@ describe('openSavedTab', () => {
     vi.spyOn(chrome.tabs, 'create').mockRejectedValueOnce(new Error('x'));
     expect(await openSavedTab(store, b.id, { keep: false })).toEqual({ opened: false, reason: 'error' });
     expect(store.getState().groups.g.tabs).toHaveLength(2);
+  });
+
+  it('opens chrome:// pages, and reports why a tab was kept', async () => {
+    fake()._openWindow([{ url: dash() }]);
+    const store = await storeWith([st('chrome://extensions/'), st('file:///notes.html'), st('chrome://kill/'), st('https://a.com/')]);
+    const [ext, file, kill, a] = store.getState().groups.g.tabs;
+    expect(await openSavedTab(store, ext.id, { keep: false })).toEqual({ opened: true });
+    expect(fake()._tabs.some((t) => t.url === 'chrome://extensions/')).toBe(true);
+    expect(await openSavedTab(store, file.id, { keep: false })).toEqual({ opened: false, reason: 'file-access' });
+    expect(await openSavedTab(store, kill.id, { keep: false })).toEqual({ opened: false, reason: 'blocked' });
+    expect(store.getState().groups.g.tabs.map((t) => t.id)).toEqual([file.id, kill.id, a.id]);
+    fake()._fileAccess = true;
+    expect(await openSavedTab(store, file.id, { keep: false })).toEqual({ opened: true });
+    vi.spyOn(chrome.tabs, 'create').mockRejectedValueOnce(new Error('refused'));
+    expect(await openSavedTab(store, a.id, { keep: false })).toEqual({ opened: false, reason: 'error' });
+    expect(store.getState().groups.g.tabs.map((t) => t.id)).toEqual([kill.id, a.id]);
   });
 
   it('keeps tabs of locked groups', async () => {
