@@ -63,7 +63,7 @@ None at this time. The step sizes and the half-window cap are judgment calls tha
 
 #### [MODIFY] `src/ui/styles/app.css`
 
-- [ ] **TASK-4:** Style the handle and cap the pane on narrow windows.
+- [x] **TASK-4:** Style the handle and cap the pane on narrow windows.
   - Both grid templates use `clamp(180px, var(--sidebar-w, 280px), 50vw)` for the first column, so a narrow window shows at most half its width as pane.
   - `.sidebar-resizer`: `grid-area: side; justify-self: end; width: 8px; margin-right: -4px; z-index: 2; cursor: col-resize; touch-action: none;`, so it straddles the pane's border without taking layout space.
   - A 2px line in `var(--primary)` shows on `:hover`, `:focus-visible` and while `.app.resizing`, with the usual focus ring for the keyboard.

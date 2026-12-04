@@ -44,8 +44,9 @@ kbd { font: var(--fs-xs) var(--mono); padding: 1px 5px; border: 1px solid var(--
 .badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-size: var(--fs-xs); font-weight: 700; }
 
 /* ---------- App grid ---------- */
-.app { display: grid; height: 100vh; grid-template-rows: auto 1fr; grid-template-columns: var(--sidebar-w, 260px) minmax(0, 1fr); grid-template-areas: 'bar bar' 'side main'; }
-.app.with-live { grid-template-columns: var(--sidebar-w, 260px) minmax(0, 1fr) 320px; grid-template-areas: 'bar bar bar' 'side main live'; }
+/* The folder pane keeps its saved width but never takes more than half a narrow window (see sidebarWidth.ts). */
+.app { --sidebar-col: clamp(180px, var(--sidebar-w, 280px), 50vw); display: grid; height: 100vh; grid-template-rows: auto 1fr; grid-template-columns: var(--sidebar-col) minmax(0, 1fr); grid-template-areas: 'bar bar' 'side main'; }
+.app.with-live { grid-template-columns: var(--sidebar-col) minmax(0, 1fr) 320px; grid-template-areas: 'bar bar bar' 'side main live'; }
 .app:has(> main.view) { grid-template-columns: 1fr; grid-template-areas: 'bar' 'main'; }
 .toolbar { grid-area: bar; }
 .sidebar { grid-area: side; }
@@ -68,6 +69,11 @@ kbd { font: var(--fs-xs) var(--mono); padding: 1px 5px; border: 1px solid var(--
 
 /* ---------- Sidebar / folder tree ---------- */
 .sidebar { display: flex; flex-direction: column; min-height: 0; border-right: var(--bw) solid var(--border); background: var(--surface); }
+/* The resize handle straddles the pane's right border in the same grid cell, taking no layout space. */
+.sidebar-resizer { grid-area: side; justify-self: end; position: relative; z-index: 2; width: 8px; margin-right: -4px; cursor: col-resize; touch-action: none; }
+.sidebar-resizer::after { content: ''; position: absolute; inset: 0 3px; background: transparent; transition: background-color var(--t-fast); }
+.sidebar-resizer:hover::after, .sidebar-resizer:focus-visible::after, .app.resizing .sidebar-resizer::after { background: var(--primary); }
+.app.resizing, .app.resizing * { cursor: col-resize !important; user-select: none; }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: var(--pad) var(--pad) 4px; }
 .sidebar-filter { padding: 4px var(--pad) 8px; }
 .sidebar-filter input { width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--bg); }
