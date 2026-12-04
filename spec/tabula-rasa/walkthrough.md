@@ -56,14 +56,21 @@ Ran the full suite with coverage (`npm run coverage`) after the last change, plu
 - Type check (`tsc --noEmit`): **Passed**
 - ESLint, including the catalogue rule: **Passed**
 - Message catalogue matches the code (`npm run i18n:check`): **Passed**
-- 400 unit and component tests in 37 files, with coverage thresholds met: **Passed**. They include keyboard-only core
+- 431 unit and component tests in 38 files, with coverage thresholds met: **Passed**. They include keyboard-only core
   flows, axe on every dashboard view (contrast excluded, since jsdom has no layout), folder depth projection, the drag
   handle regression under folder switching, search and every sort order, and whole-dashboard file drop.
 - Production build and zip (24 files, valid archive with `manifest.json` at its root): **Passed**
-- End-to-end suite (`npm run e2e`): **Not run here**. This environment has no Chromium, and installing Playwright's
-  browser wasn't approved. The specs type-check and lint; their first run will be on the Forgejo runner or a local
-  machine. They hold the checks that need a real browser: colour contrast and the 500 ms first-render and search
-  budgets with 20,000 tabs.
+- End-to-end suite (`npm run e2e`) in Chromium on Windows, Node 22: **Passed**, all 8 specs. This covers colour
+  contrast in both themes and the 20,000-tab budgets; the first run measured 429 ms to the first card and 43 ms per
+  search. The cloud build environment can't download Playwright's browser, so the suite ran on a local machine.
+  Its first run failed 4 specs on three real bugs, fixed in follow-up commits (see "Fixed after the first browser run").
+
+### Fixed after the first browser run
+- Muted text on the selection tint fell just under 4.5:1 in both themes; selected and active rows now draw it in the
+  secondary text colour. A token contrast test guards the pairs, since jsdom can't measure contrast.
+- The `/` shortcut focused search on a timer, so keys typed straight after it were lost. It now focuses at once.
+- Saving or cancelling an inline rename with Enter or Esc dropped focus to the page. Focus now returns to the row or
+  card that held the editor.
 
 ### Regression Testing
 The whole suite ran after each task (TASK-1, 7, 8, 9, 11, 13, 14), each committed only once type check, lint,

@@ -6,6 +6,11 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
+### Fixed
+- Grey text on selected and active rows now meets WCAG AA contrast in both themes.
+- Text typed straight after pressing `/` now lands in the search box instead of being lost.
+- Saving or cancelling a rename with Enter or Esc keeps keyboard focus on the row instead of dropping it.
+
 ## 0.1.0 - 2026-12-01
 
 First release. Chrome only (Manifest V3).
