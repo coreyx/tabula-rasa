@@ -12,7 +12,7 @@ This document defines the implementation plan as a numbered checklist. Each task
 
 The browser facts the design rests on are confirmed, and batches and reads work as pure functions with tests.
 
-- [ ] **TASK-1: Confirm the native messaging permission and a test host**
+- [x] **TASK-1: Confirm the native messaging permission and a test host**
   - **Associated Acceptance Criteria**: none (confirms the platform facts the design depends on)
   - **Concrete Steps**:
     1. Add `nativeMessaging` to `optional_permissions` in `manifest.json` and check that Chrome loads the extension without a warning; if Chrome refuses it as optional, move it to `permissions` and note the outcome in the task's commit message.

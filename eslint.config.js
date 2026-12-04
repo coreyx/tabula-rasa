@@ -35,7 +35,7 @@ export default tseslint.config(
     rules: { 'local/no-literal-ui-text': 'error' },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.{js,ts}'],
+    files: ['scripts/**/*.mjs', 'e2e/hosts/**/*.mjs', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
   {

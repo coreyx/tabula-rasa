@@ -22,7 +22,7 @@
     "sidePanel",
     "favicon"
   ],
-  "optional_permissions": ["bookmarks", "downloads"],
+  "optional_permissions": ["bookmarks", "downloads", "nativeMessaging"],
   "commands": {
     "save-all": { "suggested_key": { "default": "Ctrl+Shift+1", "mac": "Command+Shift+1" }, "description": "__MSG_cmdSaveAll__" },
     "open-side-panel": { "suggested_key": { "default": "Ctrl+Shift+2", "mac": "Command+Shift+2" }, "description": "__MSG_cmdSidePanel__" },
