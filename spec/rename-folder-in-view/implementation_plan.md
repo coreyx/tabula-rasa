@@ -65,7 +65,7 @@ None at this time.
 
 #### [NEW] `e2e/folder-heading-rename.spec.ts`
 
-- [ ] **TASK-6:** Browser test in real Chromium, run by CI's end-to-end job.
+- [x] **TASK-6:** Browser test in real Chromium, run by CI's end-to-end job.
   - Dashboard: open a nested folder whose parent is collapsed in the tree, double-click the heading, rename it, and check the heading and the folder tree both show the new name, and that it is still there after a reload.
   - Dashboard: rename again with the pencil button, and check Esc cancels.
   - Side panel: pick the folder in the folder picker, rename it with the pencil button, and check the heading and the picker both show the new name.
