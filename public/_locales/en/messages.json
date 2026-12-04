@@ -1370,6 +1370,12 @@
   "replaceWindow": {
     "message": "Replace with this window’s tabs"
   },
+  "resizeFolderPane": {
+    "message": "Resize folder pane"
+  },
+  "resizeFolderPaneTip": {
+    "message": "Drag to resize. Double-click to reset."
+  },
   "restore": {
     "message": "Restore"
   },

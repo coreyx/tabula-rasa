@@ -48,7 +48,7 @@ None at this time. The step sizes and the half-window cap are judgment calls tha
 
 #### [NEW] `src/ui/dashboard/SidebarResizer.tsx`
 
-- [ ] **TASK-2:** Add the `SidebarResizer` component, with tests in `src/ui/dashboard/__tests__/SidebarResizer.test.tsx`.
+- [x] **TASK-2:** Add the `SidebarResizer` component, with tests in `src/ui/dashboard/__tests__/SidebarResizer.test.tsx`.
   - Renders `<div role="separator" aria-orientation="vertical" aria-label="Resize folder pane" aria-valuemin aria-valuemax aria-valuenow tabIndex={0} className="sidebar-resizer">`, with the title "Drag to resize. Double-click to reset."
   - Pointer drag: on `pointerdown` (primary button only) it captures the pointer, adds `resizing` to the `.app` element, and on each `pointermove` sets `--sidebar-w` on `.app` to `clampSidebarWidth(clientX - sidebarLeft)` without a React re-render. On `pointerup` or `pointercancel` it removes `resizing` and calls `setSettings({ sidebarWidth })` once, only if the width changed.
   - `dblclick` sets `sidebarWidth` back to `SIDEBAR_DEFAULT`.
