@@ -27,6 +27,7 @@ import { openSidePanel, requestSave } from './commands';
 import { LivePanel } from './LivePanel';
 import { LibraryShell } from './Shell';
 import { ShortcutsHelp } from './ShortcutsHelp';
+import { SidebarResizer } from './SidebarResizer';
 import { Button, IconButton } from '../components/Button';
 
 export function Dashboard({ store }: { store: Store }) {
@@ -144,6 +145,7 @@ function DashboardBody({ visible }: { visible: VisibleResult }) {
       ) : (
         <>
           <Sidebar />
+          <SidebarResizer width={lib.settings.sidebarWidth} onChange={(w) => lib.setSettings({ sidebarWidth: w })} />
           <main className="library" id="main" aria-label={t('savedGroups', 'Saved groups')}>
             <ActionBar />
             <Banners />

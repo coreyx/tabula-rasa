@@ -59,7 +59,7 @@ None at this time. The step sizes and the half-window cap are judgment calls tha
 
 #### [MODIFY] `src/ui/dashboard/Dashboard.tsx`
 
-- [ ] **TASK-3:** Render `<SidebarResizer />` right after `<Sidebar />` in the library layout.
+- [x] **TASK-3:** Render `<SidebarResizer />` right after `<Sidebar />` in the library layout.
 
 #### [MODIFY] `src/ui/styles/app.css`
 
