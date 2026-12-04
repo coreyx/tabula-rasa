@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Group cards reflow in a narrow side panel
