@@ -108,7 +108,7 @@ An agent can start the connector and reach the extension through the local pipe.
     3. Create `mcp/src/cli.ts` with `serve` (default), `host`, `install`, `uninstall` and `status`.
     4. Unit tests with the SDK's in-memory client: tools listed with Chrome closed, `not-connected` with a sentence, malformed input refused before it is relayed, a timed-out change not resent.
 
-- [ ] **TASK-13: Build and installer**
+- [x] **TASK-13: Build and installer**
   - **Associated Acceptance Criteria**: `2.1`, `2.2`, `2.3`, `2.4`, `2.5`
   - **Concrete Steps**:
     1. Add `vite.mcp.config.ts` and `npm run build:mcp` producing `dist-mcp/tabula-rasa-mcp.mjs`; add `npm run mcp:install` and `mcp:uninstall`.

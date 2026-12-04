@@ -1,13 +1,15 @@
 /**
  * The connector's command line. With no command it is the MCP server an agent starts (`serve`); Chrome starts it
- * with `host`; `status` checks the installation and whether the extension is reachable. Installing and removing the
- * connector are added with the installer.
+ * with `host`; `status` checks the installation and whether the extension is reachable; `install` and `uninstall`
+ * register and remove it for the current user.
  */
-import { existsSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { existsSync, realpathSync } from 'node:fs';
 import type { Readable, Writable } from 'node:stream';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { version as packageVersion } from '../../package.json';
 import { startHost } from './host';
+import { checkExtensionId, install, uninstall, type InstallContext } from './install';
 import { HostLink } from './link';
 import { createLogger } from './log';
 import { connectorPaths, currentPlatform, type ConnectorPaths } from './paths';
@@ -24,6 +26,8 @@ export interface CliContext {
   stderr: Writable;
   paths: ConnectorPaths;
   exit: (code: number) => void;
+  /** The operating system, the running Node and bundle, and `reg.exe`, for install and uninstall. */
+  machine: Pick<InstallContext, 'platform' | 'nodePath' | 'bundlePath' | 'reg'>;
   /** Overrides the link's 30-second limit in tests. */
   timeoutMs?: number;
 }
@@ -36,6 +40,16 @@ export function processContext(): CliContext {
     stderr: process.stderr,
     paths: connectorPaths(currentPlatform()),
     exit: (code) => process.exit(code),
+    machine: {
+      platform: process.platform,
+      nodePath: process.execPath,
+      // The real file, so a reinstall run from the installed copy doesn't copy the bundle onto itself.
+      bundlePath: realpathSync(process.argv[1]),
+      reg: (args) =>
+        new Promise<void>((resolve, reject) =>
+          execFile('reg', args, { windowsHide: true }, (error) => (error ? reject(error) : resolve())),
+        ),
+    },
   };
 }
 
@@ -45,13 +59,18 @@ Commands:
   serve    Run the MCP server on standard input and output (the default; agents start this)
   host     Run the native messaging host (Chrome starts this)
   status   Check the installation and whether Tabula Rasa is reachable
+  install --extension-id <id>
+           Register the connector with Chrome for this user, for the extension with this ID
+  uninstall
+           Remove the registration and every file the installer wrote
   help     Show this text
 `;
 
 /** Runs one command. Resolves once the command is running (serve, host) or finished (status, help). */
 export async function main(argv: string[], ctx: CliContext = processContext()): Promise<void> {
   // Chrome passes the calling extension's origin (and on Windows a window handle) as arguments to the host.
-  const command = argv.find((a) => !a.startsWith('chrome-extension://') && !a.startsWith('--parent-window')) ?? 'serve';
+  const args = argv.filter((a) => !a.startsWith('chrome-extension://') && !a.startsWith('--parent-window'));
+  const command = args[0] ?? 'serve';
   switch (command) {
     case 'serve':
       return serve(ctx);
@@ -59,6 +78,10 @@ export async function main(argv: string[], ctx: CliContext = processContext()): 
       return host(ctx);
     case 'status':
       return status(ctx);
+    case 'install':
+      return runInstall(args.slice(1), ctx);
+    case 'uninstall':
+      return uninstall(installContext(ctx));
     case 'help':
     case '--help':
     case '-h':
@@ -71,6 +94,32 @@ export async function main(argv: string[], ctx: CliContext = processContext()): 
     default:
       ctx.stderr.write(`Unknown command: ${command}\n\n${USAGE}`);
       ctx.exit(2);
+  }
+}
+
+/** What the installer needs, from the command's context. */
+function installContext(ctx: CliContext): InstallContext {
+  return { paths: ctx.paths, out: ctx.stdout, ...ctx.machine };
+}
+
+/** `install --extension-id <id>` (or `--extension-id=<id>`): checks the ID, then installs. Exits 2 on a bad ID. */
+async function runInstall(args: string[], ctx: CliContext): Promise<void> {
+  let id: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--extension-id') id = args[++i];
+    else if (args[i].startsWith('--extension-id=')) id = args[i].slice('--extension-id='.length);
+  }
+  const checked = checkExtensionId(id);
+  if (!checked.ok) {
+    ctx.stderr.write(checked.message + '\n');
+    ctx.exit(2);
+    return;
+  }
+  try {
+    await install(checked.id, installContext(ctx));
+  } catch (e) {
+    ctx.stderr.write(`Could not install the connector: ${(e as Error).message}\n`);
+    ctx.exit(1);
   }
 }
 

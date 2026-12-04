@@ -34,6 +34,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The connector's unit tests run with the others above; this checks its bundle builds and starts.
+      - name: Build the agent connector
+        run: npm run build:mcp && node dist-mcp/tabula-rasa-mcp.mjs --version
+
       - name: Package
         run: npm run zip
 

@@ -32,7 +32,22 @@ function context(over: Partial<CliContext> = {}) {
   stdout.on('data', (c: Buffer) => out.push(c));
   stderr.on('data', (c: Buffer) => err.push(c.toString()));
   const exits: number[] = [];
-  const ctx: CliContext = { stdin, stdout, stderr, paths, exit: (c) => exits.push(c), timeoutMs: 500, ...over };
+  const machine: CliContext['machine'] = {
+    platform: 'linux',
+    nodePath: '/usr/bin/node',
+    bundlePath: 'unused.mjs',
+    reg: () => Promise.reject(new Error('reg.exe is Windows only')),
+  };
+  const ctx: CliContext = {
+    stdin,
+    stdout,
+    stderr,
+    paths,
+    exit: (c) => exits.push(c),
+    timeoutMs: 500,
+    machine,
+    ...over,
+  };
   return { ctx, stdin, out, text: () => Buffer.concat(out).toString(), err, exits };
 }
 

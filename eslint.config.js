@@ -6,7 +6,7 @@ import globals from 'globals';
 import noLiteralUiText from './scripts/eslint/no-literal-ui-text.mjs';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', '*.zip'] },
+  { ignores: ['dist/**', 'dist-mcp/**', 'coverage/**', 'node_modules/**', '*.zip'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

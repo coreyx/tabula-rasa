@@ -9,6 +9,9 @@
   "scripts": {
     "dev": "vite build --watch --mode development",
     "build": "vite build && node scripts/postbuild.mjs",
+    "build:mcp": "vite build --config vite.mcp.config.ts",
+    "mcp:install": "npm run build:mcp && node dist-mcp/tabula-rasa-mcp.mjs install",
+    "mcp:uninstall": "npm run build:mcp && node dist-mcp/tabula-rasa-mcp.mjs uninstall",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
