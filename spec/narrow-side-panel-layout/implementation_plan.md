@@ -40,7 +40,7 @@ None at this time. The two widths above are judgment calls from the measured siz
 
 #### [MODIFY] `src/ui/library/GroupCard.tsx`
 
-- [ ] **TASK-2:** Add the `act-star`, `act-lock` and `act-delete` class names to the three inline action buttons. No behaviour change; the unit tests for the card stay green.
+- [x] **TASK-2:** Add the `act-star`, `act-lock` and `act-delete` class names to the three inline action buttons. No behaviour change; the unit tests for the card stay green.
 
 ### Regression test
 

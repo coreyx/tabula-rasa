@@ -194,16 +194,16 @@ export const GroupCard = memo(function GroupCard({ group, tabs, narrowed, showFo
           <Button variant="primary" size="sm" onClick={(e) => void actions.restoreGroups(ids, { keep: e.shiftKey || e.ctrlKey || e.metaKey })} title={t('restoreHint', 'Open all tabs. Shift-click to keep the group.')}>
             <Icon name="restore" size={14} /> <span className="label">{t('restore', 'Restore')}</span>
           </Button>
-          <IconButton on={!!(group.starred)} aria-pressed={!!group.starred} aria-label={group.starred ? t('unstar', 'Unstar') : t('star', 'Star')} onClick={() => void actions.toggleStar([group.id])}>
+          <IconButton className="act-star" on={!!(group.starred)} aria-pressed={!!group.starred} aria-label={group.starred ? t('unstar', 'Unstar') : t('star', 'Star')} onClick={() => void actions.toggleStar([group.id])}>
             <Icon name="star" filled={group.starred} />
           </IconButton>
-          <IconButton on={!!(group.locked)} aria-pressed={!!group.locked} aria-label={group.locked ? t('unlock', 'Unlock') : t('lock', 'Lock')} onClick={() => void actions.toggleLock([group.id])}>
+          <IconButton className="act-lock" on={!!(group.locked)} aria-pressed={!!group.locked} aria-label={group.locked ? t('unlock', 'Unlock') : t('lock', 'Lock')} onClick={() => void actions.toggleLock([group.id])}>
             <Icon name={group.locked ? 'lock' : 'unlock'} />
           </IconButton>
           <IconButton aria-label={t('moreFor', 'More for $1', [title])} onClick={(e) => menu.open(items(), e.currentTarget, title)}>
             <Icon name="more" />
           </IconButton>
-          <IconButton danger aria-label={t('deleteNamed', 'Delete $1', [title])} disabled={!!group.locked} title={group.locked ? t('lockedNoDelete', 'Locked groups can’t be deleted. Unlock them first.') : undefined} onClick={() => void actions.deleteGroups([group.id])}>
+          <IconButton className="act-delete" danger aria-label={t('deleteNamed', 'Delete $1', [title])} disabled={!!group.locked} title={group.locked ? t('lockedNoDelete', 'Locked groups can’t be deleted. Unlock them first.') : undefined} onClick={() => void actions.deleteGroups([group.id])}>
             <Icon name="trash" />
           </IconButton>
         </span>
