@@ -171,14 +171,17 @@ for (const look of looks) {
 
       // The main actions stay on every card, with their names; the lesser ones wait in More.
       for (const card of await page.locator('.group-card').all()) {
-        await expect(card.getByRole('button', { name: 'Restore' })).toBeVisible();
-        await expect(card.getByRole('button', { name: /^More for/ })).toBeVisible();
+        await expect(card.locator('.group-actions').getByRole('button', { name: 'Restore' })).toBeVisible();
+        await expect(card.locator('.group-actions').getByRole('button', { name: /^More for/ })).toBeVisible();
         await expect(card.locator('.group-actions .act-lock')).toBeHidden();
         await expect(card.locator('.group-actions .act-delete')).toBeHidden();
       }
       // A starred group still shows its star.
       await expect(
-        page.locator('.group-card', { hasText: 'Starred and locked' }).getByRole('button', { name: 'Unstar' }),
+        page
+          .locator('.group-card', { hasText: 'Starred and locked' })
+          .locator('.group-actions')
+          .getByRole('button', { name: 'Unstar' }),
       ).toBeVisible();
       await expect(page.locator('.group-card', { hasText: 'Plain' }).locator('.group-actions .act-star')).toBeHidden();
     });
