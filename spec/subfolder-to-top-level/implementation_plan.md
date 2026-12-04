@@ -29,7 +29,7 @@ None at this time.
 
 #### [NEW] `e2e/subfolder-to-top-level.spec.ts`
 
-- [ ] **TASK-1:** Browser test of dropping folders on the lines between folders.
+- [x] **TASK-1:** Browser test of dropping folders on the lines between folders.
   - Seeds a library with a top-level folder that has two sub-folders (expanded), and two more top-level folders.
   - Drags the first sub-folder by its handle, with no sideways movement, onto the line between the two other top-level folders (the bottom quarter of the upper one). While held, checks that the drop line on that row is at the top level (`data-drop-depth="0"`). After release, checks that the folder is a top-level row between those two folders. Undo puts it back.
   - Drags a top-level folder onto the line between the two sub-folders and checks that it becomes a sub-folder there.
