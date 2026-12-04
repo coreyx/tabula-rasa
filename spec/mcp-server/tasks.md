@@ -100,7 +100,7 @@ An agent can start the connector and reach the extension through the local pipe.
     2. Create `mcp/src/host.ts`: read native messages on stdin, write on stdout, listen on the pipe or socket, require the secret before relaying, tag requests with client ids, report joins and leaves, exit when Chrome closes stdin, report `busy` if the pipe is taken.
     3. Unit tests: framing round trips and partial reads; a connection without the secret is closed without a reply; socket folder and secret file modes on Linux; no listening TCP or UDP port.
 
-- [ ] **TASK-12: MCP server role**
+- [x] **TASK-12: MCP server role**
   - **Associated Acceptance Criteria**: `9.3`, `11.1`, `11.3`
   - **Concrete Steps**:
     1. Add `@modelcontextprotocol/sdk` 1.32.x and create `mcp/src/server.ts` with the ten tools from design.md, their descriptions (including the safety notes), the shared input schemas, and an `outputSchema` with `structuredContent` results for every tool.

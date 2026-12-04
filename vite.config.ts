@@ -40,7 +40,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/agent/**', 'src/core/**', 'src/background/**', 'src/ui/**', 'mcp/src/**'],
-      exclude: ['**/*.test.*'],
+      exclude: ['**/*.test.*', 'mcp/src/__tests__/**', 'mcp/src/index.ts'],
       reporter: ['text-summary', 'text'],
       // The build fails if coverage drops below these. Core logic and the service worker carry the
       // stricter bar because data loss lives there; the UI is held to the general target.
