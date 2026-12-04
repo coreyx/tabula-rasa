@@ -202,3 +202,101 @@ describe('Store', () => {
     expect(local().data[groupKey('z')]).toBeUndefined();
   });
 });
+
+describe('Store revision, refresh and tags (agent access)', () => {
+  /** A store that never hears storage.onChanged, so only refresh() can pick up other pages' writes. */
+  const deaf = () => new Store({ listen: () => () => undefined });
+
+  it('bumps the revision on apply, undo and redo, but not on a no-op', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const store = deaf();
+    await store.load();
+    const r0 = store.revision();
+    expect(r0).toMatch(/^[a-z0-9]+\.0$/);
+    await store.apply('noop', (s) => s);
+    expect(store.revision()).toBe(r0);
+    await store.apply('rename', (s) => renameGroup(s, 'g1', 'x'));
+    const r1 = store.revision();
+    expect(r1).not.toBe(r0);
+    await store.undo();
+    const r2 = store.revision();
+    expect(r2).not.toBe(r1);
+    await store.redo();
+    expect(store.revision()).not.toBe(r2);
+  });
+
+  it('a new store (a service-worker restart) never reuses an old revision', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const a = deaf();
+    const b = deaf();
+    await a.load();
+    await b.load();
+    expect(a.revision()).not.toBe(b.revision());
+  });
+
+  it('refresh picks up a write from another page before its change event arrives (AC 10.2)', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const store = deaf();
+    await store.load();
+    const before = store.revision();
+    const untouched = store.getState().groups.g2;
+    const edited = renameGroup(store.getState(), 'g1', 'Edited elsewhere');
+    local().data[groupKey('g1')] = edited.groups.g1;
+    expect(store.getState().groups.g1.title).toBe('One');
+    const events: string[] = [];
+    store.subscribe((e) => events.push(e.type));
+    expect(await store.refresh()).toBe(true);
+    expect(store.getState().groups.g1.title).toBe('Edited elsewhere');
+    // Unchanged groups keep their identity, so the next diff writes only what really changes.
+    expect(store.getState().groups.g2).toBe(untouched);
+    expect(store.revision()).not.toBe(before);
+    expect(events).toEqual(['external']);
+    const same = store.revision();
+    expect(await store.refresh()).toBe(false);
+    expect(store.revision()).toBe(same);
+  });
+
+  it('refresh sees folders, removed groups and added groups', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const store = deaf();
+    await store.load();
+    const next = createGroup(renameFolder(deleteGroups(store.getState(), ['g3']), 'A', 'Renamed'), { id: 'n', tabs: [] });
+    local().data = { ...stateToKeys(next) };
+    expect(await store.refresh()).toBe(true);
+    expect(store.getState().folders.A.name).toBe('Renamed');
+    expect(store.getState().groups.g3).toBeUndefined();
+    expect(store.getState().groups.n).toBeDefined();
+  });
+
+  it('refresh leaves an empty storage alone', async () => {
+    const store = deaf();
+    await store.load();
+    local().data = {};
+    expect(await store.refresh()).toBe(false);
+  });
+
+  it('an external change event bumps the revision', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const store = deaf();
+    await store.load();
+    const before = store.revision();
+    store.onExternalChange({ [groupKey('g1')]: { newValue: renameGroup(store.getState(), 'g1', 'x').groups.g1 } });
+    expect(store.revision()).not.toBe(before);
+  });
+
+  it('a tagged change is one undo entry that reverts the whole batch under its summary (AC 4.6)', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const store = deaf();
+    await store.load();
+    const original = store.getState();
+    await store.apply('Tidy research', (s) => renameFolder(deleteGroups(renameGroup(s, 'g1', 'x'), ['g3']), 'B', 'y'), { tag: 'chg1' });
+    expect(store.lastUndoTag()).toBe('chg1');
+    expect(store.lastUndoLabel()).toBe('Tidy research');
+    expect(await store.undo()).toBe('Tidy research');
+    expect(store.getState()).toEqual(original);
+    expect(keysToState(local().data)).toEqual(original);
+    await store.redo();
+    await store.apply('user edit', (s) => renameGroup(s, 'g2', 'z'));
+    expect(store.lastUndoTag()).toBeUndefined();
+  });
+});

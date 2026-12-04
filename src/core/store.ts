@@ -20,6 +20,8 @@ export interface UndoEntry {
   /** Value of each touched key before the change (null = key absent). */
   before: Record<string, unknown>;
   after: Record<string, unknown>;
+  /** Marks the entry as one agent change (its change id), so the agent can undo only its own newest change. */
+  tag?: string;
 }
 
 interface UndoState {
@@ -137,6 +139,10 @@ export class Store {
   private unlisten?: () => void;
   /** JSON of values this store wrote, per key, so storage.onChanged echoes of our own writes are ignored even if late. */
   private ownWrites = new Map<string, string[]>();
+  /** Random per store instance (one per service-worker start), so revisions from before a restart never match. */
+  private readonly bootId = Math.random().toString(36).slice(2, 10);
+  /** Rises on every change this store makes or sees; see {@link Store.revision}. */
+  private counter = 0;
   /** Set when stored data failed validation; the UI offers recovery. */
   corrupt: { errors: string[]; raw: KeyValues } | null = null;
   readonly storage: StorageLike;
@@ -166,6 +172,18 @@ export class Store {
   }
   lastRedoLabel() {
     return this.undoState.future.at(-1)?.label;
+  }
+  /** The tag of the newest undo entry, if it has one: the change id of an agent change that nothing has followed. */
+  lastUndoTag() {
+    return this.undoState.past.at(-1)?.tag;
+  }
+
+  /**
+   * An opaque string that changes whenever the library changes, by this store or by another page. Agents send it
+   * back with a batch, and a mismatch means the library moved on since they read it (REQ-10.0.3).
+   */
+  revision(): string {
+    return `${this.bootId}.${this.counter}`;
   }
 
   subscribe(cb: (e: StoreEvent) => void): () => void {
@@ -260,8 +278,47 @@ export class Store {
     if (groups) next = { ...next, groups };
     if (touched) {
       this.state = next;
+      this.counter++;
       this.emit({ type: 'external' });
     }
+  }
+
+  /**
+   * Re-reads the library keys from storage and adopts them if they differ from memory. Another page's write reaches
+   * this store through storage.onChanged, which can arrive late; an agent change refreshes first so it never works
+   * from a state the user has already changed (REQ-10.0.2). Resolves true when the state changed.
+   */
+  refresh(): Promise<boolean> {
+    return this.enqueue(async () => {
+      const raw = await this.storage.get(null);
+      const stored = keysToState(raw);
+      if (!stored) return false;
+      const cur = this.state;
+      const curCore = JSON.stringify(stateToKeys({ ...cur, groups: {} })[CORE_KEY]);
+      const coreChanged = JSON.stringify(stateToKeys({ ...stored, groups: {} })[CORE_KEY]) !== curCore;
+      // Keep unchanged group objects so later diffs (which compare by reference) only see real changes.
+      const groups: Record<Id, Group> = {};
+      let groupsChanged = Object.keys(stored.groups).length !== Object.keys(cur.groups).length;
+      for (const [id, g] of Object.entries(stored.groups)) {
+        const mine = cur.groups[id];
+        if (mine && JSON.stringify(mine) === JSON.stringify(g)) groups[id] = mine;
+        else {
+          groups[id] = g;
+          groupsChanged = true;
+        }
+      }
+      if (!coreChanged && !groupsChanged) return false;
+      this.state = {
+        version: coreChanged ? stored.version : cur.version,
+        folders: coreChanged ? stored.folders : cur.folders,
+        tags: coreChanged ? stored.tags : cur.tags,
+        deletedDefaultTags: coreChanged ? stored.deletedDefaultTags : cur.deletedDefaultTags,
+        groups: groupsChanged ? groups : cur.groups,
+      };
+      this.counter++;
+      this.emit({ type: 'external' });
+      return true;
+    });
   }
 
   private enqueue<T>(fn: () => Promise<T>): Promise<T> {
@@ -312,7 +369,7 @@ export class Store {
    * Applies `fn` to the current state, persists the changed keys and records an undo entry.
    * Resolves once the write is confirmed; rejects (leaving state unchanged) if it fails.
    */
-  apply(label: string, fn: (s: LibraryState) => LibraryState, opts: { undoable?: boolean } = {}): Promise<LibraryState> {
+  apply(label: string, fn: (s: LibraryState) => LibraryState, opts: { undoable?: boolean; tag?: string } = {}): Promise<LibraryState> {
     return this.enqueue(async () => {
       const prev = this.state;
       const next = fn(prev);
@@ -323,9 +380,9 @@ export class Store {
         return next;
       }
       const undoable = opts.undoable !== false;
-      const undo = undoable
-        ? this.trimUndo({ past: [...this.undoState.past, { label, at: Date.now(), before, after }], future: [] })
-        : this.undoState;
+      const entry: UndoEntry = { label, at: Date.now(), before, after };
+      if (opts.tag) entry.tag = opts.tag;
+      const undo = undoable ? this.trimUndo({ past: [...this.undoState.past, entry], future: [] }) : this.undoState;
       this.state = next;
       try {
         await this.write(after, undoable ? { [UNDO_KEY]: undo } : {});
@@ -335,6 +392,7 @@ export class Store {
         throw error;
       }
       this.undoState = undo;
+      this.counter++;
       this.emit({ type: 'change', label });
       return next;
     });
@@ -369,6 +427,7 @@ export class Store {
         throw error;
       }
       this.undoState = undo;
+      this.counter++;
       this.emit({ type: 'undo', label: entry.label });
       return entry.label;
     });
@@ -389,6 +448,7 @@ export class Store {
         throw error;
       }
       this.undoState = undo;
+      this.counter++;
       this.emit({ type: 'redo', label: entry.label });
       return entry.label;
     });

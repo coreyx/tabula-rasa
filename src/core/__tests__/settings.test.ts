@@ -18,3 +18,28 @@ describe('toolbar click default', () => {
     expect(normalizeSettings({ toolbarAction: 'explode' }).toolbarAction).toBe('popup');
   });
 });
+
+describe('agent access settings', () => {
+  it('are off with 20 snapshots by default, also for settings saved before they existed (AC 1.1)', () => {
+    expect(DEFAULT_SETTINGS.agentAccess).toBe('off');
+    expect(DEFAULT_SETTINGS.agentSnapshotLimit).toBe(20);
+    const old = normalizeSettings({ toolbarAction: 'save', snapshotLimit: 30 });
+    expect(old.agentAccess).toBe('off');
+    expect(old.agentSnapshotLimit).toBe(20);
+    expect(old.snapshotLimit).toBe(30);
+  });
+
+  it('keep a valid level and reject anything else', () => {
+    expect(normalizeSettings({ agentAccess: 'read' }).agentAccess).toBe('read');
+    expect(normalizeSettings({ agentAccess: 'write' }).agentAccess).toBe('write');
+    expect(normalizeSettings({ agentAccess: 'admin' }).agentAccess).toBe('off');
+    expect(normalizeSettings({ agentAccess: true }).agentAccess).toBe('off');
+  });
+
+  it('clamp the snapshot limit to 5..100', () => {
+    expect(normalizeSettings({ agentSnapshotLimit: 1 }).agentSnapshotLimit).toBe(5);
+    expect(normalizeSettings({ agentSnapshotLimit: 500 }).agentSnapshotLimit).toBe(100);
+    expect(normalizeSettings({ agentSnapshotLimit: 42.4 }).agentSnapshotLimit).toBe(42);
+    expect(normalizeSettings({ agentSnapshotLimit: Number.NaN }).agentSnapshotLimit).toBe(20);
+  });
+});

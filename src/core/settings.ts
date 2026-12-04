@@ -12,6 +12,8 @@ export type BackupSchedule = 'off' | 'daily' | 'weekly';
 export type GroupSort = 'manual' | 'newest' | 'oldest' | 'title' | 'count';
 export type TabSort = 'manual' | 'title' | 'domain';
 export type StartupTab = 'saved' | 'starred' | 'closed';
+/** What local agents may do through the connector: nothing, read the library, or read and change it (REQ-1). */
+export type AgentAccess = 'off' | 'read' | 'write';
 
 export interface Settings {
   // Saving
@@ -39,6 +41,9 @@ export interface Settings {
   fileBackups: BackupSchedule;
   fileBackupsKeep: number;
   crashProtection: boolean;
+  // Agent access
+  agentAccess: AgentAccess;
+  agentSnapshotLimit: number;
   // Appearance
   theme: Theme;
   style: Style;
@@ -80,6 +85,8 @@ export const DEFAULT_SETTINGS: Settings = {
   fileBackups: 'off',
   fileBackupsKeep: 10,
   crashProtection: true,
+  agentAccess: 'off',
+  agentSnapshotLimit: 20,
   theme: 'system',
   style: 'bold',
   density: 'comfortable',
@@ -107,7 +114,11 @@ const ENUMS: Partial<Record<keyof Settings, readonly string[]>> = {
   groupSort: ['manual', 'newest', 'oldest', 'title', 'count'],
   tabSort: ['manual', 'title', 'domain'],
   startupTab: ['saved', 'starred', 'closed'],
+  agentAccess: ['off', 'read', 'write'],
 };
+
+/** Fewest and most agent snapshots kept, shared by the settings page and snapshot pruning (REQ-6.0.3). */
+export const AGENT_SNAPSHOT_RANGE: readonly [number, number] = [5, 100];
 
 /** Smallest and largest folder pane width in pixels, shared by the settings page and the drag handle. */
 export const SIDEBAR_WIDTH_RANGE: readonly [number, number] = [180, 600];
@@ -117,6 +128,7 @@ const RANGES: Partial<Record<keyof Settings, readonly [number, number]>> = {
   snapshotLimit: [1, 200],
   fileBackupsKeep: [1, 100],
   sidebarWidth: SIDEBAR_WIDTH_RANGE,
+  agentSnapshotLimit: AGENT_SNAPSHOT_RANGE,
 };
 
 /** Merges stored values onto defaults, dropping anything of the wrong type or out of range. */

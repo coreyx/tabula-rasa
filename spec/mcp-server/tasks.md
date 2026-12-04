@@ -44,7 +44,7 @@ The browser facts the design rests on are confirmed, and batches and reads work 
 
 The service worker accepts requests over a native port, snapshots before each change, and rolls back on failure.
 
-- [ ] **TASK-5: Store, settings and activity log additions**
+- [x] **TASK-5: Store, settings and activity log additions**
   - **Associated Acceptance Criteria**: `1.1`, `4.6`, `10.2`
   - **Concrete Steps**:
     1. `Store`: add `refresh()`, a revision counter and `revision()`, the optional `tag` on undo entries and `lastUndoTag()`.
