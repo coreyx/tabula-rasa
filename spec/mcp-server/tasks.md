@@ -75,7 +75,7 @@ The service worker accepts requests over a native port, snapshots before each ch
     3. `restore_before_change`: restore the change's snapshot through the change pipeline, so the restore has its own snapshot and undo entry.
     4. Unit tests: undo right after a batch succeeds and is refused after a user edit; restoring before the third most recent change gives that state and Undo reverses it.
 
-- [ ] **TASK-9: Open tabs for agents**
+- [x] **TASK-9: Open tabs for agents**
   - **Associated Acceptance Criteria**: `5.1`, `5.2`, `5.3`
   - **Concrete Steps**:
     1. Create `src/background/agent/tabs.ts`: list windows and tabs, leaving out Tabula Rasa's own pages.

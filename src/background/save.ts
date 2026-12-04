@@ -2,12 +2,13 @@
  * Saving browser tabs into the library (REQ-1). No side effects at import time: the dashboard imports this too.
  */
 import { markTabsSaving, unmarkTabsSaving } from '../core/history';
-import { newId, type Id, type SavedTab, type TabGroupColor } from '../core/model';
-import { createGroup, defaultGroupTitle } from '../core/ops';
+import { newId, type Id, type LibraryState, type SavedTab, type TabGroupColor } from '../core/model';
+import { addTabsToGroup, createGroup, defaultGroupTitle } from '../core/ops';
 import { isOwnPage } from '../core/restore';
 import { bucketByRules, loadRules } from '../core/rules';
 import { isExcluded, loadSettings, type Settings } from '../core/settings';
 import { recordActivity } from '../core/stats';
+import type { Store } from '../core/store';
 import {
   errorMessage,
   FAILED_NOTIFICATION_PREFIX,
@@ -185,6 +186,20 @@ export interface SaveOptions {
   /** Overrides saveInBackground for this save (e.g. saves started from the dashboard). */
   background?: boolean;
   now?: number;
+  /** Add the tabs to the end of this existing group instead of creating groups. `title` and auto-sort rules don't apply. */
+  targetGroupId?: Id;
+  /** The store checked for duplicates and written to. Defaults to the service worker's store. */
+  store?: Store;
+  /**
+   * Writes the save in place of `store.apply`, so a caller can route it through its own pipeline (agent saves take a
+   * snapshot first and roll back on failure). `tabs` is how many tabs the update adds and `groups` how many groups it
+   * creates. Throwing means nothing was saved, and then no tab is closed.
+   */
+  commit?: (label: string, update: (s: LibraryState) => LibraryState, added: { groups: number; tabs: number }) => Promise<void>;
+  /** No notifications and no dashboard: the caller reports the outcome itself (agent saves). */
+  quiet?: boolean;
+  /** When every tab turns out to be a duplicate, return without closing anything instead of closing them. */
+  requireSaved?: boolean;
 }
 
 export interface SaveResult {
@@ -194,6 +209,8 @@ export interface SaveResult {
   saved: number;
   /** Tabs skipped as duplicates. */
   duplicates: number;
+  /** Browser ids of the tabs skipped as duplicates. */
+  duplicateTabIds: number[];
   error?: string;
 }
 
@@ -205,17 +222,18 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
   const settings = opts.settings ?? (await loadSettings());
   const now = opts.now ?? Date.now();
   const source = tabs.filter((t) => !isNeverSaved(t));
-  if (!source.length) return { ok: true, groupIds: [], saved: 0, duplicates: 0 };
+  if (!source.length) return { ok: true, groupIds: [], saved: 0, duplicates: 0, duplicateTabIds: [] };
 
-  let store;
+  let store: Store;
   try {
-    store = await loadedStore();
+    store = opts.store ?? (await loadedStore());
   } catch (e) {
     return fail(e);
   }
 
   const groupInfo = await nativeGroupInfo(source);
   const keep: { tab: chrome.tabs.Tab; saved: SavedTab }[] = [];
+  const duplicateTabIds: number[] = [];
   let duplicates = 0;
   const seen = new Set<string>();
   if (settings.rejectDuplicates && !opts.explicitSingle) {
@@ -226,6 +244,7 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
     if (settings.rejectDuplicates && !opts.explicitSingle) {
       if (seen.has(saved.url)) {
         duplicates++;
+        if (tab.id !== undefined) duplicateTabIds.push(tab.id);
         continue;
       }
       seen.add(saved.url);
@@ -233,20 +252,25 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
     keep.push({ tab, saved });
   }
 
+  if (!keep.length && opts.requireSaved) return { ok: true, groupIds: [], saved: 0, duplicates, duplicateTabIds };
+
   const groupIds: Id[] = [];
   if (keep.length) {
-    const rules = opts.folderId === undefined ? await loadRules() : [];
-    const state = store.getState();
-    const buckets = bucketByRules(
-      keep.map((k) => k.saved),
-      rules,
-      (id) => !!state.folders[id],
-      opts.folderId ?? null,
-    );
-    const title = opts.title ?? defaultGroupTitle(new Date(now));
-    const plan = buckets.map((b) => ({ id: newId(), bucket: b }));
-    try {
-      await store.apply('Save tabs', (s) =>
+    const savedTabs = keep.map((k) => k.saved);
+    let update: (s: LibraryState) => LibraryState;
+    let created: Id[];
+    if (opts.targetGroupId !== undefined) {
+      const target = opts.targetGroupId;
+      update = (s) => addTabsToGroup(s, target, savedTabs);
+      created = [];
+      groupIds.push(target);
+    } else {
+      const rules = opts.folderId === undefined ? await loadRules() : [];
+      const state = store.getState();
+      const buckets = bucketByRules(savedTabs, rules, (id) => !!state.folders[id], opts.folderId ?? null);
+      const title = opts.title ?? defaultGroupTitle(new Date(now));
+      const plan = buckets.map((b) => ({ id: newId(), bucket: b }));
+      update = (s) =>
         plan.reduce(
           (acc, { id, bucket }) =>
             createGroup(acc, {
@@ -258,12 +282,16 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
               createdAt: now,
             }),
           s,
-        ),
-      );
+        );
+      created = plan.map((p) => p.id);
+    }
+    try {
+      if (opts.commit) await opts.commit('Save tabs', update, { groups: created.length, tabs: savedTabs.length });
+      else await store.apply('Save tabs', update);
     } catch (e) {
       return fail(e);
     }
-    groupIds.push(...plan.map((p) => p.id));
+    groupIds.push(...created);
     try {
       await recordActivity('saved', keep.length, now);
     } catch (e) {
@@ -272,7 +300,7 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
   }
 
   const shouldClose = opts.close ?? settings.closeOnSave;
-  const background = opts.background ?? settings.saveInBackground;
+  const background = opts.quiet || (opts.background ?? settings.saveInBackground);
   // Duplicates are already in the library, so they close too.
   const toClose = shouldClose ? source.map((t) => t.id).filter((id): id is number => id !== undefined) : [];
   if (!background) {
@@ -290,16 +318,18 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
       /* ignore */
     }
   }
-  if (settings.showSaveNotification && keep.length) {
+  if (settings.showSaveNotification && keep.length && !opts.quiet) {
     const n = keep.length;
     await notify(SAVED_NOTIFICATION_PREFIX + now, 'Tabula Rasa', n === 1 ? 'Saved 1 tab.' : `Saved ${n} tabs.`, [{ title: 'Open' }]);
   }
-  return { ok: true, groupIds, saved: keep.length, duplicates };
+  return { ok: true, groupIds, saved: keep.length, duplicates, duplicateTabIds };
 
   async function fail(e: unknown): Promise<SaveResult> {
-    console.error('Tabula Rasa: save failed', e);
-    await notify(FAILED_NOTIFICATION_PREFIX + now, "Couldn't save your tabs", 'Your tabs were left open. Please try again.');
-    return { ok: false, groupIds: [], saved: 0, duplicates: 0, error: errorMessage(e) };
+    if (!opts.quiet) {
+      console.error('Tabula Rasa: save failed', e);
+      await notify(FAILED_NOTIFICATION_PREFIX + now, "Couldn't save your tabs", 'Your tabs were left open. Please try again.');
+    }
+    return { ok: false, groupIds: [], saved: 0, duplicates: 0, duplicateTabIds: [], error: errorMessage(e) };
   }
 }
 

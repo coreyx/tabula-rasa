@@ -12,6 +12,7 @@ import { newId, validateState, type Group, type Id, type LibraryState } from '..
 import { loadSettings, type Settings } from '../../core/settings';
 import { getSnapshot, pruneSnapshots, snapshotToState, takeSnapshot } from '../../core/snapshots';
 import { diffStates, getStore, stateToKeys, withKeys, type KeyValues, type Store, type StoreTx } from '../../core/store';
+import { listOpenTabs, saveOpenTabs } from './tabs';
 
 /** Session-storage key set when an automatic rollback failed; agent changes are refused until it is cleared. */
 export const AGENT_LOCKED_KEY = 'agentLocked';
@@ -227,13 +228,16 @@ export class AgentService {
         return this.undoLast(req.params, client);
       case 'restore_before_change':
         return this.restoreBefore(req.params, client);
+      case 'save_open_tabs':
+        return saveOpenTabs(this, req.params, client);
       default:
         return { ok: false, error: agentError('invalid', 'This tool is not available in this version of the Tabula Rasa extension.', { path: ['tool'] }) };
     }
   }
 
-  /** The read tools (REQ-3). `list_open_tabs` comes with the open-tabs support. */
-  private read(req: CheckedRequest): Promise<ToolResponse> {
+  /** The read tools (REQ-3, REQ-5.0.1). */
+  private async read(req: CheckedRequest): Promise<ToolResponse> {
+    if (req.tool === 'list_open_tabs') return { ok: true, result: await listOpenTabs() };
     if (req.tool === 'list_changes') {
       return listAgentLog(this.storage as unknown as LogStorage).then((all) => ({ ok: true, result: { changes: all.slice(0, req.params.limit ?? DEFAULT_CHANGES) } }));
     }
