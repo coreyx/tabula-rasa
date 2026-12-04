@@ -1,7 +1,7 @@
 /** Toolbar button, keyboard commands, omnibox and page messages (REQ-1.0.1, 1.0.10, 10.4, 17). */
 import { loadSettings, type Settings } from '../core/settings';
 import type { SavedTab } from '../core/model';
-import { isRestorable } from '../core/restore';
+import { fileAccessAllowed, isFileUrl, isRestorable } from '../core/restore';
 import { loadedStore, openDashboard, POPUP_PAGE, SAVED_NOTIFICATION_PREFIX } from './common';
 import { openSidePanel } from './menus';
 import { handleSaveMessage, isSaveMessage, saveByMode } from './save';
@@ -87,7 +87,10 @@ export async function omniboxSuggestions(text: string): Promise<chrome.omnibox.S
   }));
 }
 
-export async function onOmniboxInputChanged(text: string, suggest: (s: chrome.omnibox.SuggestResult[]) => void): Promise<void> {
+export async function onOmniboxInputChanged(
+  text: string,
+  suggest: (s: chrome.omnibox.SuggestResult[]) => void,
+): Promise<void> {
   try {
     suggest(await omniboxSuggestions(text));
   } catch (e) {
@@ -100,18 +103,35 @@ export async function onOmniboxInputEntered(text: string, disposition: string = 
   const store = await loadedStore();
   const url = text.trim();
   const match = Object.values(store.getState().groups).some((g) => g.tabs.some((t) => t.url === url));
-  if (match && isRestorable(url)) {
+  if (
+    match &&
+    isRestorable(url) &&
+    (!isFileUrl(url) || (await fileAccessAllowed())) &&
+    (await openOmniboxUrl(url, disposition))
+  )
+    return;
+  await openDashboard(`#/saved?q=${encodeURIComponent(url)}`);
+}
+
+/**
+ * Opens a saved URL picked in the omnibox, in the current tab or a new one as Chrome asked. Returns false when Chrome
+ * refuses it, so the caller can fall back to the dashboard's search instead of failing without a word.
+ */
+async function openOmniboxUrl(url: string, disposition: string): Promise<boolean> {
+  try {
     if (disposition === 'currentTab') {
       const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
       if (active?.id !== undefined) {
         await chrome.tabs.update(active.id, { url });
-        return;
+        return true;
       }
     }
     await chrome.tabs.create({ url, active: disposition !== 'newBackgroundTab' });
-    return;
+    return true;
+  } catch (e) {
+    console.warn('Tabula Rasa: could not open', url, e);
+    return false;
   }
-  await openDashboard(`#/saved?q=${encodeURIComponent(url)}`);
 }
 
 // ---------------- Messages and notifications ----------------

@@ -43,7 +43,7 @@ None at this time.
 
 #### [MODIFY] `src/background/actions.ts`
 
-- [ ] **TASK-2:** In `onOmniboxInputEntered`, treat a `file:` URL without file access like any other URL it can't open, and catch a failed `chrome.tabs.update` or `chrome.tabs.create`. Either way it falls back to opening the dashboard's search for that URL, as it already does for a URL that isn't saved.
+- [x] **TASK-2:** In `onOmniboxInputEntered`, treat a `file:` URL without file access like any other URL it can't open, and catch a failed `chrome.tabs.update` or `chrome.tabs.create`. Either way it falls back to opening the dashboard's search for that URL, as it already does for a URL that isn't saved.
 
 ### Messages
 
