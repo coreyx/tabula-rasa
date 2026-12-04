@@ -45,7 +45,7 @@ None at this time.
 
 #### [NEW] `e2e/save-menu-default.spec.ts`
 
-- [ ] **TASK-4:** Browser test on a fresh profile, in real Chromium: with nothing in storage, the service worker's `chrome.action.getPopup({})` returns the extension's `popup.html`, and the Settings page shows "Show a menu with save options" selected under "When I click the toolbar button". A second case stores `toolbarAction: 'save'` and checks the popup is cleared, so a stored choice still wins over the default.
+- [x] **TASK-4:** Browser test on a fresh profile, in real Chromium: with nothing in storage, the service worker's `chrome.action.getPopup({})` returns the extension's `popup.html`, and the Settings page shows "Show a menu with save options" selected under "When I click the toolbar button". A second case stores `toolbarAction: 'save'` and checks the popup is cleared, so a stored choice still wins over the default.
 
 ## Verification Plan
 
