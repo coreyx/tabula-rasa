@@ -59,7 +59,7 @@ The service worker accepts requests over a native port, snapshots before each ch
     2. Teach `pruneSnapshots` to trim agent snapshots to their own limit first and count only other snapshots against the existing limit.
     3. Unit tests: 25 agent snapshots with the default limit leave 20, and every automatic and pre-import snapshot survives; an agent snapshot restores like any other.
 
-- [ ] **TASK-7: The change pipeline with rollback**
+- [x] **TASK-7: The change pipeline with rollback**
   - **Associated Acceptance Criteria**: `1.2`, `4.4`, `6.2`, `7.1`, `7.2`, `7.5`, `8.3`, `10.3`
   - **Concrete Steps**:
     1. Create `src/background/agent/service.ts` with `AgentService.change()` running the nine steps of design decision 1 inside the store queue.

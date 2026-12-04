@@ -122,6 +122,34 @@ export function chromeLocal(): StorageLike {
   return chrome.storage.local as unknown as StorageLike;
 }
 
+/**
+ * The store as seen from inside {@link Store.exclusive}: the same operations, run directly instead of being queued,
+ * so a caller can read, decide and write as one step that nothing else interleaves with. Only valid until the
+ * callback's promise settles.
+ */
+export interface StoreTx {
+  getState(): LibraryState;
+  revision(): string;
+  lastUndoTag(): string | undefined;
+  refresh(): Promise<boolean>;
+  apply(label: string, fn: (s: LibraryState) => LibraryState, opts?: ApplyOptions): Promise<LibraryState>;
+  undo(): Promise<string | undefined>;
+  /**
+   * Puts the library back to `raw` (the library keys of a snapshot): writes every key in it, removes `removeKeys`,
+   * drops undo entries tagged `tag`, and adopts the result in memory. Rejects, changing nothing in memory, if the
+   * write fails.
+   */
+  rollback(raw: KeyValues, removeKeys: string[], tag?: string): Promise<void>;
+}
+
+/** Options for {@link Store.apply}. */
+export interface ApplyOptions {
+  /** False for changes that shouldn't appear on the undo stack. */
+  undoable?: boolean;
+  /** Tag for the undo entry, so the change can be recognised later (an agent change id). */
+  tag?: string;
+}
+
 export interface StoreOptions {
   storage?: StorageLike;
   /** Called with the raw data before a schema migration so a snapshot can be taken. */
@@ -289,36 +317,66 @@ export class Store {
    * from a state the user has already changed (REQ-10.0.2). Resolves true when the state changed.
    */
   refresh(): Promise<boolean> {
-    return this.enqueue(async () => {
-      const raw = await this.storage.get(null);
-      const stored = keysToState(raw);
-      if (!stored) return false;
-      const cur = this.state;
-      const curCore = JSON.stringify(stateToKeys({ ...cur, groups: {} })[CORE_KEY]);
-      const coreChanged = JSON.stringify(stateToKeys({ ...stored, groups: {} })[CORE_KEY]) !== curCore;
-      // Keep unchanged group objects so later diffs (which compare by reference) only see real changes.
-      const groups: Record<Id, Group> = {};
-      let groupsChanged = Object.keys(stored.groups).length !== Object.keys(cur.groups).length;
-      for (const [id, g] of Object.entries(stored.groups)) {
-        const mine = cur.groups[id];
-        if (mine && JSON.stringify(mine) === JSON.stringify(g)) groups[id] = mine;
-        else {
-          groups[id] = g;
-          groupsChanged = true;
-        }
+    return this.enqueue(() => this.doRefresh());
+  }
+
+  /** Runs `fn` with exclusive use of the store: no other queued change starts until it settles. */
+  exclusive<T>(fn: (tx: StoreTx) => Promise<T>): Promise<T> {
+    const tx: StoreTx = {
+      getState: () => this.state,
+      revision: () => this.revision(),
+      lastUndoTag: () => this.lastUndoTag(),
+      refresh: () => this.doRefresh(),
+      apply: (label, f, opts) => this.doApply(label, f, opts),
+      undo: () => this.doUndo(),
+      rollback: (raw, removeKeys, tag) => this.doRollback(raw, removeKeys, tag),
+    };
+    return this.enqueue(() => fn(tx));
+  }
+
+  private async doRefresh(): Promise<boolean> {
+    const raw = await this.storage.get(null);
+    const stored = keysToState(raw);
+    if (!stored) return false;
+    const cur = this.state;
+    const curCore = JSON.stringify(stateToKeys({ ...cur, groups: {} })[CORE_KEY]);
+    const coreChanged = JSON.stringify(stateToKeys({ ...stored, groups: {} })[CORE_KEY]) !== curCore;
+    // Keep unchanged group objects so later diffs (which compare by reference) only see real changes.
+    const groups: Record<Id, Group> = {};
+    let groupsChanged = Object.keys(stored.groups).length !== Object.keys(cur.groups).length;
+    for (const [id, g] of Object.entries(stored.groups)) {
+      const mine = cur.groups[id];
+      if (mine && JSON.stringify(mine) === JSON.stringify(g)) groups[id] = mine;
+      else {
+        groups[id] = g;
+        groupsChanged = true;
       }
-      if (!coreChanged && !groupsChanged) return false;
-      this.state = {
-        version: coreChanged ? stored.version : cur.version,
-        folders: coreChanged ? stored.folders : cur.folders,
-        tags: coreChanged ? stored.tags : cur.tags,
-        deletedDefaultTags: coreChanged ? stored.deletedDefaultTags : cur.deletedDefaultTags,
-        groups: groupsChanged ? groups : cur.groups,
-      };
-      this.counter++;
-      this.emit({ type: 'external' });
-      return true;
-    });
+    }
+    if (!coreChanged && !groupsChanged) return false;
+    this.state = {
+      version: coreChanged ? stored.version : cur.version,
+      folders: coreChanged ? stored.folders : cur.folders,
+      tags: coreChanged ? stored.tags : cur.tags,
+      deletedDefaultTags: coreChanged ? stored.deletedDefaultTags : cur.deletedDefaultTags,
+      groups: groupsChanged ? groups : cur.groups,
+    };
+    this.counter++;
+    this.emit({ type: 'external' });
+    return true;
+  }
+
+  private async doRollback(raw: KeyValues, removeKeys: string[], tag?: string): Promise<void> {
+    const values: KeyValues = {};
+    for (const k of removeKeys) values[k] = null;
+    for (const [k, v] of Object.entries(raw)) if (k === CORE_KEY || k.startsWith(GROUP_PREFIX)) values[k] = v;
+    const undo = tag
+      ? { past: this.undoState.past.filter((e) => e.tag !== tag), future: this.undoState.future.filter((e) => e.tag !== tag) }
+      : this.undoState;
+    await this.write(values, { [UNDO_KEY]: undo });
+    this.state = repairState(keysToState(raw) ?? emptyState());
+    this.undoState = undo;
+    this.counter++;
+    this.emit({ type: 'external' });
   }
 
   private enqueue<T>(fn: () => Promise<T>): Promise<T> {
@@ -369,33 +427,35 @@ export class Store {
    * Applies `fn` to the current state, persists the changed keys and records an undo entry.
    * Resolves once the write is confirmed; rejects (leaving state unchanged) if it fails.
    */
-  apply(label: string, fn: (s: LibraryState) => LibraryState, opts: { undoable?: boolean; tag?: string } = {}): Promise<LibraryState> {
-    return this.enqueue(async () => {
-      const prev = this.state;
-      const next = fn(prev);
-      if (next === prev) return prev;
-      const { before, after } = diffStates(prev, next);
-      if (!Object.keys(after).length) {
-        this.state = next;
-        return next;
-      }
-      const undoable = opts.undoable !== false;
-      const entry: UndoEntry = { label, at: Date.now(), before, after };
-      if (opts.tag) entry.tag = opts.tag;
-      const undo = undoable ? this.trimUndo({ past: [...this.undoState.past, entry], future: [] }) : this.undoState;
+  apply(label: string, fn: (s: LibraryState) => LibraryState, opts: ApplyOptions = {}): Promise<LibraryState> {
+    return this.enqueue(() => this.doApply(label, fn, opts));
+  }
+
+  private async doApply(label: string, fn: (s: LibraryState) => LibraryState, opts: ApplyOptions = {}): Promise<LibraryState> {
+    const prev = this.state;
+    const next = fn(prev);
+    if (next === prev) return prev;
+    const { before, after } = diffStates(prev, next);
+    if (!Object.keys(after).length) {
       this.state = next;
-      try {
-        await this.write(after, undoable ? { [UNDO_KEY]: undo } : {});
-      } catch (error) {
-        this.state = prev;
-        this.emit({ type: 'error', label, error });
-        throw error;
-      }
-      this.undoState = undo;
-      this.counter++;
-      this.emit({ type: 'change', label });
       return next;
-    });
+    }
+    const undoable = opts.undoable !== false;
+    const entry: UndoEntry = { label, at: Date.now(), before, after };
+    if (opts.tag) entry.tag = opts.tag;
+    const undo = undoable ? this.trimUndo({ past: [...this.undoState.past, entry], future: [] }) : this.undoState;
+    this.state = next;
+    try {
+      await this.write(after, undoable ? { [UNDO_KEY]: undo } : {});
+    } catch (error) {
+      this.state = prev;
+      this.emit({ type: 'error', label, error });
+      throw error;
+    }
+    this.undoState = undo;
+    this.counter++;
+    this.emit({ type: 'change', label });
+    return next;
   }
 
   /** Replaces the whole library (import-replace, snapshot restore). Undoable. */
@@ -413,24 +473,26 @@ export class Store {
   }
 
   undo(): Promise<string | undefined> {
-    return this.enqueue(async () => {
-      const entry = this.undoState.past.at(-1);
-      if (!entry) return undefined;
-      const prev = this.state;
-      const undo = { past: this.undoState.past.slice(0, -1), future: [...this.undoState.future, entry] };
-      this.state = this.applyKeys(entry.before);
-      try {
-        await this.write(entry.before, { [UNDO_KEY]: undo });
-      } catch (error) {
-        this.state = prev;
-        this.emit({ type: 'error', label: entry.label, error });
-        throw error;
-      }
-      this.undoState = undo;
-      this.counter++;
-      this.emit({ type: 'undo', label: entry.label });
-      return entry.label;
-    });
+    return this.enqueue(() => this.doUndo());
+  }
+
+  private async doUndo(): Promise<string | undefined> {
+    const entry = this.undoState.past.at(-1);
+    if (!entry) return undefined;
+    const prev = this.state;
+    const undo = { past: this.undoState.past.slice(0, -1), future: [...this.undoState.future, entry] };
+    this.state = this.applyKeys(entry.before);
+    try {
+      await this.write(entry.before, { [UNDO_KEY]: undo });
+    } catch (error) {
+      this.state = prev;
+      this.emit({ type: 'error', label: entry.label, error });
+      throw error;
+    }
+    this.undoState = undo;
+    this.counter++;
+    this.emit({ type: 'undo', label: entry.label });
+    return entry.label;
   }
 
   redo(): Promise<string | undefined> {
