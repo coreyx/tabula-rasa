@@ -61,9 +61,27 @@ export class FakeNativePort {
 
 const clone = <T,>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
+/**
+ * A copy of a value as Chrome's storage keeps it. Chrome stores values as its own dictionaries, which keep their keys
+ * in sorted order, so an object reads back with its keys sorted rather than in the order it was written. Code that
+ * compares what it wrote with what it reads back has to allow for that, and a test opts in with `sortKeys`.
+ */
+const stored = <T,>(v: T, sortKeys: boolean): T =>
+  v === undefined || !sortKeys
+    ? clone(v)
+    : JSON.parse(
+        JSON.stringify(v, (_k, x: unknown) =>
+          x && typeof x === 'object' && !Array.isArray(x)
+            ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+            : x,
+        ),
+      );
+
 export class FakeStorageArea {
   data: Record<string, unknown> = {};
   failNextSet = 0;
+  /** Store objects with their keys sorted, as real Chrome does (see `stored`). */
+  sortKeys = false;
   constructor(
     private area: string,
     private onChanged: FakeEvent<[Record<string, chrome.storage.StorageChange>, string]>,
@@ -85,8 +103,8 @@ export class FakeStorageArea {
     }
     const changes: Record<string, chrome.storage.StorageChange> = {};
     for (const [k, v] of Object.entries(items)) {
-      changes[k] = { oldValue: clone(this.data[k]), newValue: clone(v) };
-      this.data[k] = clone(v);
+      changes[k] = { oldValue: clone(this.data[k]), newValue: stored(v, this.sortKeys) };
+      this.data[k] = stored(v, this.sortKeys);
     }
     queueMicrotask(() => void this.onChanged.fire(changes, this.area));
   }

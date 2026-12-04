@@ -331,7 +331,7 @@ export class AgentService {
     const keys = Object.keys(after);
     if (!keys.length) return true;
     const stored = await this.storage.get(keys);
-    return keys.every((k) => JSON.stringify(stored[k] ?? null) === JSON.stringify(after[k] ?? null));
+    return keys.every((k) => canonicalJson(stored[k] ?? null) === canonicalJson(after[k] ?? null));
   }
 
   /** Writes the snapshot back and checks it landed. Resolves false if either step fails (REQ-7.0.1, 7.0.3). */
@@ -375,7 +375,7 @@ function wrap(r: { ok: true; value: unknown } | { ok: false; error: ErrorBody })
  * reference, so a restore from a snapshot then writes only the groups and core data that actually change.
  */
 export function reuseUnchanged(prev: LibraryState, next: LibraryState): LibraryState {
-  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const same = (a: unknown, b: unknown) => canonicalJson(a) === canonicalJson(b);
   const groups: Record<Id, Group> = {};
   let groupsSame = Object.keys(prev.groups).length === Object.keys(next.groups).length;
   for (const [id, g] of Object.entries(next.groups)) {
@@ -392,6 +392,19 @@ export function reuseUnchanged(prev: LibraryState, next: LibraryState): LibraryS
     deletedDefaultTags: same(prev.deletedDefaultTags, next.deletedDefaultTags) ? prev.deletedDefaultTags : next.deletedDefaultTags,
     groups: groupsSame ? prev.groups : groups,
   };
+}
+
+/**
+ * JSON for a value with every object's keys in sorted order. Chrome's storage keeps objects as its own dictionaries,
+ * which hand their keys back sorted rather than in the order they were written, so comparing what was written with
+ * what reads back has to ignore key order or every change would look like a failed write.
+ */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_k, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : v,
+  );
 }
 
 /** The error every tool returns while agent access is off (AC 1.1). */

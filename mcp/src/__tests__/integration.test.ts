@@ -15,7 +15,8 @@ import { join, resolve } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { FakeStorageArea } from '../../../test/chrome-fake';
 import { NATIVE_HOST_NAME, PROTOCOL } from '../../../src/agent/protocol';
 import { AGENT_STATUS_KEY, AgentConnection, type AgentStatus } from '../../../src/background/agent/connection';
 import { AgentService } from '../../../src/background/agent/service';
@@ -33,6 +34,11 @@ const BUNDLE = join(ROOT, 'dist-mcp', 'tabula-rasa-mcp.mjs');
 const EXTENSION_ID = 'a'.repeat(32);
 /** Starting processes and a build take a while on a slow CI runner. */
 const SLOW = 30_000;
+
+// Real Chrome hands stored objects back with their keys sorted, and an agent's read-back has to allow for that.
+beforeEach(() => {
+  (chrome.storage.local as unknown as FakeStorageArea).sortKeys = true;
+});
 
 beforeAll(() => {
   // Build from the current source, so the test never runs against a stale bundle.

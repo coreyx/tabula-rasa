@@ -1,6 +1,6 @@
 /** Open tabs for agents: listing windows and saving chosen tabs through the agent pipeline (REQ-5). */
-import { describe, expect, it } from 'vitest';
-import type { ChromeFake } from '../../../../test/chrome-fake';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { ChromeFake, FakeStorageArea } from '../../../../test/chrome-fake';
 import { toolResultSchemas } from '../../../agent/schemas';
 import { listAgentLog } from '../../../core/agentlog';
 import { createFolder } from '../../../core/ops';
@@ -15,6 +15,11 @@ const fake = () => chrome as unknown as ChromeFake;
 const data = () => (chrome.storage.local as unknown as { data: KeyValues }).data;
 const libraryNow = () => keysToState(data())!;
 const client = { name: 'Test agent', version: '1.0' };
+
+// Real Chrome hands stored objects back with their keys sorted, and an agent's read-back has to allow for that.
+beforeEach(() => {
+  (chrome.storage.local as unknown as FakeStorageArea).sortKeys = true;
+});
 const openIds = () => new Set(fake()._tabs.map((t) => t.id));
 
 /** chrome.storage.local that fails the next `failGroupSets` writes touching the library. */

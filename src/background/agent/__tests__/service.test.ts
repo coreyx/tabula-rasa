@@ -1,5 +1,6 @@
 /** The agent change pipeline: access, conflicts, snapshots, rollback and the lock (REQ-6, REQ-7, REQ-10). */
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { FakeStorageArea } from '../../../../test/chrome-fake';
 import { applyBatch } from '../../../agent/batch';
 import type { Operation } from '../../../agent/schemas';
 import { listAgentLog } from '../../../core/agentlog';
@@ -8,11 +9,16 @@ import { SETTINGS_KEY, type AgentAccess } from '../../../core/settings';
 import { listSnapshots } from '../../../core/snapshots';
 import { groupKey, keysToState, stateToKeys, Store, type KeyValues } from '../../../core/store';
 import { sample } from '../../../core/__tests__/fixtures';
-import { AGENT_LOCKED_KEY, AgentService, type ChangeRequest, type Plan } from '../service';
+import { AGENT_LOCKED_KEY, AgentService, canonicalJson, type ChangeRequest, type Plan } from '../service';
 
 const data = () => (chrome.storage.local as unknown as { data: KeyValues }).data;
 const sessionData = () => (chrome.storage.session as unknown as { data: KeyValues }).data;
 const client = { name: 'Test agent', version: '1.0' };
+
+// Real Chrome hands stored objects back with their keys sorted, and an agent's read-back has to allow for that.
+beforeEach(() => {
+  (chrome.storage.local as unknown as FakeStorageArea).sortKeys = true;
+});
 
 /**
  * chrome.storage.local with switchable failures: `failGroupSets` fails that many writes that touch a group key,
@@ -404,5 +410,12 @@ describe('AgentService.handle', () => {
     expect(store.getState().groups.g2).toBe(g2);
     const past = (data().undo as { past: { after: Record<string, unknown> }[] }).past;
     expect(Object.keys(past.at(-1)!.after)).toEqual(['g:g1']);
+  });
+});
+
+describe('canonicalJson', () => {
+  it('ignores the order of object keys at every depth but keeps the order of arrays', () => {
+    expect(canonicalJson({ b: 1, a: { d: [2, 1], c: null } })).toBe(canonicalJson({ a: { c: null, d: [2, 1] }, b: 1 }));
+    expect(canonicalJson({ a: [1, 2] })).not.toBe(canonicalJson({ a: [2, 1] }));
   });
 });
