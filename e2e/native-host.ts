@@ -28,12 +28,19 @@ export function distWithNativeMessaging(): string {
   return out;
 }
 
-/** Launches Chromium with the given extension folder in a fresh profile, returning the context and its profile folder. */
-export async function launchWithExtension(extensionDir: string): Promise<{ context: BrowserContext; userDataDir: string }> {
+/**
+ * Launches Chromium with the given extension folder in a fresh profile, returning the context and its profile folder.
+ * `env` is the browser's environment, which the native hosts it starts inherit.
+ */
+export async function launchWithExtension(
+  extensionDir: string,
+  env?: Record<string, string>,
+): Promise<{ context: BrowserContext; userDataDir: string }> {
   const userDataDir = mkdtempSync(join(tmpdir(), 'tr-e2e-'));
   const context = await chromium.launchPersistentContext(userDataDir, {
     channel: 'chromium',
     args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
+    ...(env ? { env } : {}),
   });
   return { context, userDataDir };
 }

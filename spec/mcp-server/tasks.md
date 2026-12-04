@@ -141,7 +141,7 @@ An agent can start the connector and reach the extension through the local pipe.
     1. A Node test that starts the built bundle as `host` with a scripted fake extension on its stdio and two `serve` processes driven by the SDK client.
     2. Cover: a read and a batch through both hops, two agents in turn, a connection without the secret, Chrome closed, protocol mismatch, and no listening ports.
 
-- [ ] **TASK-17: End-to-end test in Chromium**
+- [x] **TASK-17: End-to-end test in Chromium**
   - **Associated Acceptance Criteria**: `2.2`, `3.5`, `8.2`, `10.1`
   - **Concrete Steps**:
     1. A Playwright test that installs the connector into the test profile, turns agent access on, and drives tool calls through the SDK client.
