@@ -29,7 +29,7 @@ None at this time.
 
 #### [NEW] `e2e/subfolder-drop.spec.ts`
 
-- [ ] **TASK-1:** Browser test of dropping a group onto a sub-folder.
+- [x] **TASK-1:** Browser test of dropping a group onto a sub-folder.
   - Seeds a library with a top-level folder that has one sub-folder, a second top-level folder, and groups in both top-level folders.
   - With the parent folder open (so its sub-folder chip shows in the group list): drags a group by its handle over the sub-folder's row in the Folders pane, checks that the row has the `drop-inside` highlight and that the chip doesn't, drops it, and checks that the group is now in the sub-folder. Undo puts it back.
   - After opening the parent folder and then another folder: drags a group onto the sub-folder's row and checks that it moves.
