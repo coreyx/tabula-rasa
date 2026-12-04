@@ -68,7 +68,7 @@ None at this time.
 
 #### [NEW] `e2e/privileged-url.spec.ts`
 
-- [ ] **TASK-5:** Browser regression test in real Chromium, against the built extension.
+- [x] **TASK-5:** Browser regression test in real Chromium, against the built extension.
   - Seeds a group holding `chrome://extensions/` with **Remove tabs from the list** on, clicks the tab on the dashboard, and checks that a page opens at `chrome://extensions/` and that the tab leaves the list.
   - Seeds a group holding `chrome://version/` and `chrome://settings/`, restores it, and checks both open and the group empties.
   - Seeds a `file://` tab with file access off (the default for an extension loaded this way), clicks it, and checks that the file-access message shows and the tab stays.
