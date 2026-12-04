@@ -7,6 +7,9 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- Saved `chrome://` pages such as `chrome://extensions/` now reopen, and leave the list when "Remove tabs from the
+  list" is on. Only pages Chrome won't let an extension open are kept, and a message now says when a tab is kept,
+  including a `file://` link that needs "Allow access to file URLs" turned on.
 - Refreshing a page in dark mode no longer flashes the light theme first. The saved theme, style, density and motion
   settings now apply before the page first paints, so Minimal style and Compact density no longer jump either.
 - Group cards in a narrow side panel no longer crowd: the star, lock and delete buttons move into the More menu,
