@@ -20,6 +20,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
   it, and "Save all tabs" is still one change away in Settings.
 
 ### Fixed
+- A folder dropped on the line between two folders in the Folders pane now lands at the level of that line, so a
+  sub-folder can go back to the top level by dropping it between two top-level folders. A line between or after the
+  rows of a sub-folder list still puts the folder in that list, and moving sideways while dragging still nests or
+  un-nests it.
 - A tab group can now be dropped onto a sub-folder in the Folders pane while its parent folder is open, or after
   it was open. The sub-folder highlights while the group hovers over it, as top-level folders do. The Unfiled row
   now takes dropped groups and tabs too.
