@@ -37,19 +37,10 @@ jobs:
       - name: Package
         run: npm run zip
 
-      # GitHub retired upload-artifact@v3, while Forgejo's artifact server speaks only the v3 protocol,
-      # so the step picks its version by host.
-      - name: Upload extension zip (GitHub)
-        if: github.server_url == 'https://github.com'
+      # GitHub fails any workflow that names upload-artifact@v3, even in a skipped step, so v4 is the only choice.
+      # Forgejo's artifact server implements the v4 protocol in recent releases.
+      - name: Upload extension zip
         uses: actions/upload-artifact@v4
-        with:
-          name: tabula-rasa-extension
-          path: tabula-rasa-*.zip
-          if-no-files-found: error
-
-      - name: Upload extension zip (Forgejo)
-        if: github.server_url != 'https://github.com'
-        uses: actions/upload-artifact@v3
         with:
           name: tabula-rasa-extension
           path: tabula-rasa-*.zip
