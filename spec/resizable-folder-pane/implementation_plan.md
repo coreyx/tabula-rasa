@@ -73,7 +73,7 @@ None at this time. The step sizes and the half-window cap are judgment calls tha
 
 #### [NEW] `e2e/resize-folder-pane.spec.ts`
 
-- [ ] **TASK-5:** Browser test of the handle on the real dashboard, run in the existing CI e2e job.
+- [x] **TASK-5:** Browser test of the handle on the real dashboard, run in the existing CI e2e job.
   - At 1280 by 800: the separator reads 280; dragging it 100px to the right makes the pane 380px wide (within 2px) and the separator reads 380.
   - After a reload the pane is still 380px wide, and Settings shows 380.
   - Keyboard: two Left arrows give 348, Shift+Right gives 412, Home gives 180, End gives 600.
