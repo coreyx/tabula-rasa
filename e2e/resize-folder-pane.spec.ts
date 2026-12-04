@@ -94,11 +94,11 @@ test('a narrow window caps the pane at half its width without losing the saved w
   await page.keyboard.press('End');
   await expect.poll(() => savedWidth(page)).toBe(600);
 
-  await page.setViewportSize({ width: 700, height: 800 });
-  await expect(handle(page)).toHaveAttribute('aria-valuenow', '350');
-  expect(Math.abs((await paneWidth(page)) - 350)).toBeLessThanOrEqual(2);
+  await page.setViewportSize({ width: 800, height: 800 });
+  await expect(handle(page)).toHaveAttribute('aria-valuenow', '400');
+  expect(Math.abs((await paneWidth(page)) - 400)).toBeLessThanOrEqual(2);
   const main = await page.getByRole('main', { name: 'Saved groups' }).boundingBox();
-  expect(main?.width ?? 0).toBeGreaterThanOrEqual(348);
+  expect(main?.width ?? 0).toBeGreaterThanOrEqual(398);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
     true,
   );
