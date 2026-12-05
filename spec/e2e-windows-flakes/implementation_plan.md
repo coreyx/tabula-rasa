@@ -38,7 +38,7 @@ None at this time.
 
 #### [MODIFY] `investigations/subfolder-drop-flaky-e2e/findings.md`
 
-- [ ] **TASK-3:** Add the new findings file to the repo in this branch (it is already written) and, once TASK-1 is verified, add a line to it recording the repeat-run result.
+- [x] **TASK-3:** Add the new findings file to the repo in this branch (it is already written) and, once TASK-1 is verified, add a line to it recording the repeat-run result.
 
 ## Verification Plan
 
