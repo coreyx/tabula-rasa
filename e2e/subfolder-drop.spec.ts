@@ -45,6 +45,16 @@ async function holdGroupOver(page: Page, title: string, target: Locator) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
 }
 
+/**
+ * Releases the dragged group and waits out the drag library's click guard. `@dnd-kit/core` swallows clicks for 50 ms
+ * after a drag ends, so the click that opens the destination folder is lost if it comes straight after the release.
+ * A person never clicks that fast; the pause stands in for them and keeps the tests from failing at random.
+ */
+async function drop(page: Page) {
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+}
+
 /** Opens a folder from the Folders pane by its name. */
 async function open(page: Page, name: string) {
   await folderPane(page).locator('.tree-row', { hasText: name }).first().click();
@@ -57,7 +67,7 @@ test('a group dropped on a sub-folder row with its parent open moves there, then
   await holdGroupOver(page, 'Beta', subRow(page));
   await expect(subRow(page)).toHaveClass(/drop-inside/);
   await expect(subChip(page)).not.toHaveClass(/drop-inside/);
-  await page.mouse.up();
+  await drop(page);
   await expect(card(page, 'Beta')).toHaveCount(0);
   await open(page, 'Sub');
   await expect(card(page, 'Beta')).toBeVisible();
@@ -74,7 +84,7 @@ test('a sub-folder row still takes a group after its parent folder was opened an
   await open(page, 'Home');
   await holdGroupOver(page, 'Gamma', subRow(page));
   await expect(subRow(page)).toHaveClass(/drop-inside/);
-  await page.mouse.up();
+  await drop(page);
   await expect(card(page, 'Gamma')).toHaveCount(0);
   await open(page, 'Sub');
   await expect(card(page, 'Gamma')).toBeVisible();
@@ -86,7 +96,7 @@ test('the sub-folder chip above the group list still takes a group', async ({ da
   await holdGroupOver(page, 'Beta', subChip(page));
   await expect(subChip(page)).toHaveClass(/drop-inside/);
   await expect(subRow(page)).not.toHaveClass(/drop-inside/);
-  await page.mouse.up();
+  await drop(page);
   await expect(card(page, 'Beta')).toHaveCount(0);
   await open(page, 'Sub');
   await expect(card(page, 'Beta')).toBeVisible();
@@ -98,7 +108,7 @@ test('the Unfiled row takes a group', async ({ dashboard: page }) => {
   const unfiled = folderPane(page).locator('.tree-row.special', { hasText: 'Unfiled' });
   await holdGroupOver(page, 'Beta', unfiled);
   await expect(unfiled).toHaveClass(/drop-inside/);
-  await page.mouse.up();
+  await drop(page);
   await expect(card(page, 'Beta')).toHaveCount(0);
   await open(page, 'Unfiled');
   await expect(card(page, 'Beta')).toBeVisible();

@@ -28,7 +28,7 @@ None at this time.
 
 #### [MODIFY] `e2e/subfolder-drop.spec.ts`
 
-- [ ] **TASK-1:** Add a `drop(page)` helper that does `page.mouse.up()` and then waits 100 ms, with a comment saying why: `@dnd-kit/core` swallows clicks for 50 ms after a drag ends, so a click right after a drop is lost. Use it in place of each bare `page.mouse.up()`. Check by running the file with `--repeat-each=20 --workers=1` on Windows: all runs pass (the file passed 8 of 24 before the change).
+- [x] **TASK-1:** Add a `drop(page)` helper that does `page.mouse.up()` and then waits 100 ms, with a comment saying why: `@dnd-kit/core` swallows clicks for 50 ms after a drag ends, so a click right after a drop is lost. Use it in place of each bare `page.mouse.up()`. Check by running the file with `--repeat-each=20 --workers=1` on Windows: all runs pass (the file passed 8 of 24 before the change).
 
 #### [MODIFY] `e2e/native-messaging.spec.ts`
 
