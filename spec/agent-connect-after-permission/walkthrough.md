@@ -71,8 +71,9 @@ Done by the user in desktop Chrome with the rebuilt extension loaded unpacked:
 2. Press the button, reopen Settings: the level is kept and the status reads **Waiting for an agent**. **Behaved as expected.**
 3. In a profile that already has the permission, enable Agent access: it connects with no restart notice. **Behaved as expected.**
 
+4. After the restart, start an agent with the printed configuration (Claude Code, added with `claude mcp add`): the status read **Connected: claude-code (connector 0.1.0)**, and a read-only tool call from the agent returned the library overview. Turning access off and on again reconnected on the next tool call with no restart notice. **Behaved as expected.**
+
 Not yet done:
-4. After the restart, start an agent with the printed configuration: the status should read **Connected** with the agent's name, and turning access off and on again should still connect with no restart notice.
 5. Follow `docs/agent-access.md` from the top on a computer that has never had the connector, and note any step that is unclear or wrong. TASK-6 was checked off on matching the guide's wording to the real status messages, without this read-through.
 
 ## Follow-ups
