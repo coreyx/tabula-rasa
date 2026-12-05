@@ -260,6 +260,59 @@ describe('AgentConnection', () => {
     expect(p.connected).toBe(false);
   });
 
+  /**
+   * Runs `fn` with `chrome.runtime.connectNative` missing, as in a service worker that started before Chrome granted
+   * `nativeMessaging`: such a worker never gains the API, even once the permission arrives (spec walkthrough, TASK-1).
+   */
+  async function withoutConnectNative<T>(fn: (restore: () => void) => Promise<T>): Promise<T> {
+    const runtime = chrome.runtime as unknown as { connectNative?: unknown };
+    const saved = runtime.connectNative;
+    delete runtime.connectNative;
+    const restore = () => {
+      runtime.connectNative = saved;
+    };
+    try {
+      return await fn(restore);
+    } finally {
+      restore();
+    }
+  }
+
+  it('asks for a restart, without retrying, when the permission is granted but connectNative is missing', async () => {
+    const { conn, timers } = await setup();
+    await withoutConnectNative(async () => {
+      await conn.start();
+    });
+    expect(fake()._nativePorts).toHaveLength(0);
+    expect(status().state).toBe('restart-needed');
+    expect(status().message).toContain('restart');
+    expect(status().message).not.toContain('is not a function');
+    // No retry: this worker can never gain the API, so waiting would only hide the problem.
+    expect(timers).toHaveLength(0);
+  });
+
+  it('connects and leaves the restart notice once connectNative exists (a restarted worker, or Check again)', async () => {
+    const { conn } = await setup();
+    await withoutConnectNative(async (restore) => {
+      await conn.start();
+      expect(status().state).toBe('restart-needed');
+      restore();
+      await conn.checkAgain();
+    });
+    expect(fake()._nativePorts).toHaveLength(1);
+    await port()._fromHost(hostHello());
+    expect(status()).toEqual({ state: 'waiting', clients: [], hostVersion: '0.2.0' });
+  });
+
+  it('still reports a missing permission, not a restart, when the permission is not granted', async () => {
+    const { conn } = await setup('read', false);
+    await withoutConnectNative(async () => {
+      await conn.start();
+    });
+    expect(status().state).toBe('error');
+    expect(status().message).toContain('permission');
+  });
+
   it('cancels a pending retry when access is turned off', async () => {
     const { conn, timers } = await setup();
     await conn.start();

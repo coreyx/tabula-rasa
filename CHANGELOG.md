@@ -26,6 +26,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
   it, and "Save all tabs" is still one change away in Settings.
 
 ### Fixed
+- Turning on Agent access for the first time no longer fails with "chrome.runtime.connectNative is not a function".
+  Chrome doesn't give an already-running extension the connector API when the permission is granted, so Settings now
+  says the extension needs a restart and offers a **Restart Tabula Rasa** button; after it, the connector connects on
+  its own. A step-by-step guide to setting up agent access is in `docs/agent-access.md`.
 - A folder dropped on the line between two folders in the Folders pane now lands at the level of that line, so a
   sub-folder can go back to the top level by dropping it between two top-level folders. A line between or after the
   rows of a sub-folder list still puts the folder in that list, and moving sideways while dragging still nests or

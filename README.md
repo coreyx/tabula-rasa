@@ -29,6 +29,9 @@ Tabula Rasa can let AI agents on your computer, such as a coding assistant, read
 connector in [`mcp/`](mcp) speaks the Model Context Protocol (MCP) to the agent and talks to the extension through
 Chrome's native messaging. Nothing leaves your computer, and agent access is off until you turn it on.
 
+For a step-by-step walk-through, including adding the connector to Claude Code and troubleshooting, see the
+[agent access guide](docs/agent-access.md). The rest of this section is the reference.
+
 ### Set up the connector
 
 You need Node.js 22 or later and a copy of this repository.
@@ -45,8 +48,9 @@ You need Node.js 22 or later and a copy of this repository.
    This builds the connector, copies it to a folder of your own (`~/.local/share/tabula-rasa/mcp` on Linux,
    `~/Library/Application Support/TabulaRasa/mcp` on macOS, `%LOCALAPPDATA%\TabulaRasa\mcp` on Windows), registers
    it with Chrome for this extension only, and prints the configuration to give your agent.
-3. Back in **Agent access**, choose **Read only** or **Read and change**. The status should read **Waiting for an
-   agent**, and **Connected** once an agent starts the connector.
+3. Back in **Agent access**, choose **Read only** or **Read and change**. The first time, Chrome may need to restart
+   the extension to finish turning it on; if the status says so, click **Restart Tabula Rasa**. The status should
+   read **Waiting for an agent**, and **Connected** once an agent starts the connector.
 
 To remove it, run `npm run mcp:uninstall` and take the `tabula-rasa` entry out of your agent's configuration.
 
