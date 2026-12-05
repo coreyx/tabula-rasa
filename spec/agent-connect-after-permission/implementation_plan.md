@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Agent access: ask for a restart when Chrome hasn't switched on the connector API
@@ -42,7 +42,7 @@ None at this time. (The earlier question, what to do when the API stays missing,
 
 #### [MODIFY] `src/background/agent/__tests__/connection.test.ts`
 
-- [ ] **TASK-2:** Tests written first, failing on the current code.
+- [x] **TASK-2:** Tests written first, failing on the current code.
   - With the default `connect` and `chrome.runtime.connectNative` missing, `start()` with access on and the permission granted publishes state `restart-needed` with the restart message (not the raw "is not a function" text) and schedules no retry.
   - With `chrome.runtime.connectNative` present, `start()` still reaches `waiting`, and any other error thrown by `connect` still publishes `error` with "Chrome could not start the connector: …" and schedules a retry, as today.
   - A later `checkAgain()` or level change, once `connectNative` exists, clears the `restart-needed` state and connects.
