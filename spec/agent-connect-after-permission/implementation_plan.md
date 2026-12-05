@@ -56,7 +56,7 @@ None at this time. (The earlier question, what to do when the API stays missing,
 
 #### [MODIFY] `src/ui/views/AgentAccessSection.tsx`, `public/_locales/en/messages.json`
 
-- [ ] **TASK-4:** When the published status is `restart-needed`, show its message and a **Restart Tabula Rasa** button that calls `chrome.runtime.reload()`, in the same place as the other status messages and **Check again**. Add the strings to the message catalogue (the button label, and the line saying open Tabula Rasa pages will close), with fallbacks in the component matching the catalogue. After the restart the worker reads the stored level and connects, so the section then shows **Waiting for an agent**. Add a component test: with state `restart-needed` the button is shown, and pressing it calls `chrome.runtime.reload` once; with any other state it isn't shown. Run `npm run i18n:check`.
+- [x] **TASK-4:** When the published status is `restart-needed`, show its message and a **Restart Tabula Rasa** button that calls `chrome.runtime.reload()`, in the same place as the other status messages and **Check again**. Add the strings to the message catalogue (the button label, and the line saying open Tabula Rasa pages will close), with fallbacks in the component matching the catalogue. After the restart the worker reads the stored level and connects, so the section then shows **Waiting for an agent**. Add a component test: with state `restart-needed` the button is shown, and pressing it calls `chrome.runtime.reload` once; with any other state it isn't shown. Run `npm run i18n:check`.
 
 ### Documentation
 

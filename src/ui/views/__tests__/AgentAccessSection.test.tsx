@@ -73,6 +73,9 @@ describe('agent access helpers', () => {
     ).toBe('Connected: Claude Code, Cursor');
     expect(statusText({ state: 'busy', clients: [], message: 'Another profile.' }, 'read')).toBe('Another profile.');
     expect(statusText({ state: 'error', clients: [] }, 'read')).toMatch(/reported a problem/);
+    expect(statusText({ state: 'restart-needed', clients: [] }, 'read')).toBe(
+      'Chrome needs to restart Tabula Rasa to finish turning on agent access.',
+    );
   });
 
   it('puts every count into words', () => {
@@ -105,6 +108,23 @@ describe('agent access helpers', () => {
 });
 
 describe('AgentAccessSection', () => {
+  it('offers Restart Tabula Rasa only when the extension needs a restart', async () => {
+    const reload = vi.fn();
+    (chrome.runtime as unknown as { reload: () => void }).reload = reload;
+    const { user } = await setup({ agentAccess: 'read' });
+    await publish({ state: 'waiting', clients: [] });
+    expect(screen.queryByRole('button', { name: /Restart Tabula Rasa/ })).not.toBeInTheDocument();
+
+    await publish({ state: 'restart-needed', clients: [], message: 'Chrome needs to restart Tabula Rasa to finish turning on agent access.' });
+    expect(screen.getByText(/Chrome needs to restart Tabula Rasa to finish turning on agent access/)).toBeInTheDocument();
+    expect(screen.getByText(/Restarting closes/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Restart Tabula Rasa/ }));
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    await publish({ state: 'connected', clients: [{ name: 'Claude Code', since: 1 }] });
+    expect(screen.queryByRole('button', { name: /Restart Tabula Rasa/ })).not.toBeInTheDocument();
+  });
+
   it('starts Off with no Check again button', async () => {
     await setup();
     expect(screen.getByRole('radio', { name: /^Off/ })).toBeChecked();

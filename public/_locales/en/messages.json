@@ -206,6 +206,12 @@
   "agResRolledBack": {
     "message": "Rolled back, nothing changed"
   },
+  "agRestart": {
+    "message": "Restart Tabula Rasa"
+  },
+  "agRestartNote": {
+    "message": "Restarting closes Tabula Rasa’s open pages, including this one. Your library and settings are kept."
+  },
   "agRestoreBefore": {
     "message": "Restore to before this"
   },
@@ -253,6 +259,9 @@
   },
   "agStOff": {
     "message": "Agent access is off."
+  },
+  "agStRestart": {
+    "message": "Chrome needs to restart Tabula Rasa to finish turning on agent access."
   },
   "agStWaiting": {
     "message": "Waiting for an agent"
