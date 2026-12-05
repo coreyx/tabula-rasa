@@ -32,7 +32,7 @@ None at this time.
 
 #### [MODIFY] `e2e/native-messaging.spec.ts`
 
-- [ ] **TASK-2:** Skip `the service worker can reach a native host in the profile` on Windows, with the same reason `agent-access.spec.ts` gives (Chromium on Windows reads host manifests from the registry, not the profile). Skip that one test, not the whole file, so the other tests in the file still run. Check on Windows that it reports as skipped, and that on Linux CI it still runs (the condition is `process.platform === 'win32'` only).
+- [x] **TASK-2:** Skip `the service worker can reach a native host in the profile` on Windows, with the same reason `agent-access.spec.ts` gives (Chromium on Windows reads host manifests from the registry, not the profile). Skip that one test, not the whole file, so the other tests in the file still run. Check on Windows that it reports as skipped, and that on Linux CI it still runs (the condition is `process.platform === 'win32'` only).
 
 ### Notes
 

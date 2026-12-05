@@ -42,6 +42,8 @@ test('the shipped manifest offers nativeMessaging as an optional permission', as
 });
 
 test('the service worker can reach a native host in the profile', async () => {
+  // Only this test needs the host manifest in the profile folder; the others in this file run everywhere.
+  test.skip(process.platform === 'win32', 'Chromium on Windows reads host manifests from the registry, not the profile.');
   const { context, userDataDir } = await launchWithExtension(distWithNativeMessaging());
   try {
     const worker = await serviceWorker(context);
