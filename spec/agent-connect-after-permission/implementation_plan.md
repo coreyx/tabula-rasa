@@ -67,7 +67,7 @@ None at this time. (The earlier question, what to do when the API stays missing,
 
 #### [MODIFY] `README.md` and `CHANGELOG.md`
 
-- [ ] **TASK-7:** In README's Agent access section, point to `docs/agent-access.md` for the step-by-step guide (keep the section's reference material), and mention the one-time restart in step 3 of "Set up the connector". Add a "Fixed" entry under Unreleased in `CHANGELOG.md`: turning on Agent access for the first time now offers a **Restart Tabula Rasa** button instead of failing with "connectNative is not a function".
+- [x] **TASK-7:** In README's Agent access section, point to `docs/agent-access.md` for the step-by-step guide (keep the section's reference material), and mention the one-time restart in step 3 of "Set up the connector". Add a "Fixed" entry under Unreleased in `CHANGELOG.md`: turning on Agent access for the first time now offers a **Restart Tabula Rasa** button instead of failing with "connectNative is not a function".
 
 ## Verification Plan
 
