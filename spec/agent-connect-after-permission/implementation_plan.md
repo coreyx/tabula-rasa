@@ -50,7 +50,7 @@ None at this time. (The earlier question, what to do when the API stays missing,
 
 #### [MODIFY] `src/background/agent/connection.ts`
 
-- [ ] **TASK-3:** Add `'restart-needed'` to `AgentState` and document it. Make the default `connect` check `typeof chrome.runtime.connectNative === 'function'` first and throw a named `NativeMessagingUnavailable` error when it is missing. In `open()`, catch that error separately from other connect failures: publish `state: 'restart-needed'` with the message "Chrome needs to restart Tabula Rasa to finish turning on agent access." and do **not** call `scheduleRetry()`, since the worker can never gain the API. Other connect errors keep their current message and retry. Comment why in the code: a worker that started without the permission never gets the API.
+- [x] **TASK-3:** Add `'restart-needed'` to `AgentState` and document it. Make the default `connect` check `typeof chrome.runtime.connectNative === 'function'` first and throw a named `NativeMessagingUnavailable` error when it is missing. In `open()`, catch that error separately from other connect failures: publish `state: 'restart-needed'` with the message "Chrome needs to restart Tabula Rasa to finish turning on agent access." and do **not** call `scheduleRetry()`, since the worker can never gain the API. Other connect errors keep their current message and retry. Comment why in the code: a worker that started without the permission never gets the API.
 
 ### Settings
 
