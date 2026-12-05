@@ -1,6 +1,6 @@
 # Walkthrough: Agent access connects after the native messaging permission is granted
 
-This walkthrough is written as the work goes. TASK-1 (diagnosis) is recorded below; the rest is added as the other items are done and at wrap-up.
+Turning on Agent access for the first time used to fail with "Chrome could not start the connector: chrome.runtime.connectNative is not a function". The cause is that Chrome never gives an extension service worker that started without the optional `nativeMessaging` permission the `connectNative` API, even after the permission is granted. Settings now says the extension needs a restart and offers a **Restart Tabula Rasa** button; after the restart the connector connects by itself. A step-by-step setup guide for agent access is added.
 
 ## Diagnosis (TASK-1)
 
@@ -16,7 +16,7 @@ Run by hand in desktop Chrome with the extension loaded unpacked, reading `typeo
 | 1 s, 2 s, 5 s, 10 s, 30 s | `function` |
 | 8.8 s (`permissions.onAdded` fired for `nativeMessaging`) | `function` |
 
-Result: a worker that started with the permission keeps `connectNative` after the permission is removed, so this run could not show the bug. Status read "Waiting for an agent". It was not the case being investigated.
+A worker that started with the permission keeps `connectNative` after the permission is removed, so this run could not show the bug. Status read "Waiting for an agent".
 
 ### Run 2: remove the permission, reload the extension, then enable
 
@@ -29,10 +29,55 @@ The permission was removed (`remove` returned `true`, `contains` returned `false
 | 11.3 s (`permissions.onAdded` fired for `nativeMessaging`) | `undefined` |
 | 30 s | `undefined` |
 
-Settings showed "Chrome could not start the connector: chrome.runtime.connectNative is not a function". The error reproduced. The grant did not come with a visible Chrome prompt in this run, but `onAdded` fired.
+Settings showed "Chrome could not start the connector: chrome.runtime.connectNative is not a function". The error reproduced.
 
 ### Findings
 
-1. **Confirmed cause.** A service worker that starts without the `nativeMessaging` permission never gains `chrome.runtime.connectNative`, even after the permission is granted. The grant is visible (`permissions.onAdded` fires, `contains` is true), but the API stays `undefined` for at least 30 seconds, and the 1 s to 60 s retry already in `AgentConnection` can never succeed in that worker.
-2. **What this means for the plan.** A retry (TASK-3) and a `permissions.onAdded` listener (TASK-5) cannot fix it on their own. The worker has to start again. A worker that starts after the grant should have the API (not measured here). That would explain why switching access off and on worked the first time it was seen: Chrome may have restarted the idle worker in between.
-3. **TASK-4 is needed**, and it should be the main path, not a fallback after three tries. See the revision proposed to the user.
+1. **Confirmed cause.** A service worker that starts without the `nativeMessaging` permission never gains `chrome.runtime.connectNative`, even after the permission is granted. The grant is visible (`permissions.onAdded` fires, `contains` is true), but the API stays `undefined` for at least 30 seconds, so the 1 s to 60 s retry already in `AgentConnection` can never succeed in that worker.
+2. **What this changed in the plan.** A retry and a `chrome.permissions.onAdded` listener cannot fix it. The extension has to start again, and `chrome.runtime.reload()` is the only way to do that. The plan was reopened, and revised to offer a restart button (TASK-5, the listener, was withdrawn).
+3. A worker that starts after the grant should have the API (not measured separately). That would explain why switching access off and on worked the first time it was seen: Chrome may have restarted the idle worker in between.
+
+## What Was Implemented
+
+### 1. Connection (`src/background/agent/`)
+- **`connection.ts`**: added the `restart-needed` state to `AgentState`. The default `connect` now checks `typeof chrome.runtime.connectNative === 'function'` and throws a named `NativeMessagingUnavailable` error when it is missing. `open()` catches that error separately: it publishes `restart-needed` with "Chrome needs to restart Tabula Rasa to finish turning on agent access." and does not schedule a retry, since the worker can never gain the API. Other connect failures keep their message and their retry. A missing permission still reports the existing "has not granted permission" message.
+
+### 2. Settings (`src/ui/views/AgentAccessSection.tsx`, `public/_locales/en/messages.json`)
+- **`AgentAccessSection.tsx`**: `statusText` handles `restart-needed`. While in that state the section shows a **Restart Tabula Rasa** button that calls `chrome.runtime.reload()`, and a note that restarting closes Tabula Rasa's open pages, including this one, and keeps the library and settings. It is a button rather than an automatic reload so the page the user is on isn't closed without warning.
+- **`messages.json`**: three new strings (`agStRestart`, `agRestart`, `agRestartNote`), generated by `npm run i18n`.
+
+### 3. Documentation
+- **`docs/agent-access.md`** (new): a step-by-step guide covering what you need, installing the connector, turning access on (including the one-time restart), adding it to Claude Code with `claude mcp add`, other agents and WSL, a first test, access levels, undo and restore, troubleshooting keyed on the exact status messages, and removal.
+- **`README.md`**: the Agent access section links to the guide and mentions the restart in the setup steps.
+- **`CHANGELOG.md`**: a "Fixed" entry under Unreleased.
+
+## Verification & Test Results
+
+### Automated Tests
+Run on Node 22.23.5.
+- `connection.test.ts`, three new tests, written to fail first on the old code: a missing `connectNative` with the permission granted publishes `restart-needed`, the restart message and no retry (**failed before, passes now**); after `connectNative` exists, `checkAgain()` connects and the host's hello moves the status to `waiting` (**failed before, passes now**); a missing permission with a missing API still reports the permission message, not a restart (**passed before and after**, as a guard).
+- `AgentAccessSection.test.tsx`: `statusText` for `restart-needed`, and the restart button shown only in that state, calling `chrome.runtime.reload` once when pressed (**failed before, passes now**).
+- Typecheck, lint, `npm run i18n:check` and `npm run build`: **Passed**.
+- The whole unit suite: every test file outside `mcp/` **passed**. Five files under `mcp/` fail here on Windows (27 tests; the connector's launcher, sockets and installer assume POSIX). They fail identically with this spec's changes stashed, so they are not from this change. CI on Linux runs them.
+
+### Regression Testing
+`npm run e2e` against a fresh build, Chromium on Node 22: 38 passed, 2 skipped (`agent-access.spec.ts` skips itself on Windows), 4 failed. The four failures, `native-messaging.spec.ts:44` ("the service worker can reach a native host in the profile") and three tests in `subfolder-drop.spec.ts`, fail the same way on the commit before this spec (`bf51a5f`), so they are not caused by it. `native-messaging` expects a host manifest in the profile folder, which Chromium on Windows reads from the registry instead. I did not investigate the `subfolder-drop` failures; the mcp-server walkthrough lists that file as flaky in CI.
+
+The browser tests cannot reproduce this bug: they grant `nativeMessaging` at install time, because Playwright can't answer Chrome's permission prompt. That is why it was found by hand.
+
+## Manual Verification
+Done by the user in desktop Chrome with the rebuilt extension loaded unpacked:
+1. Fresh profile (or permission removed and extension reloaded), choose a level in Settings and allow the prompt: the restart message and **Restart Tabula Rasa** button appear and the "is not a function" text does not. **Behaved as expected.**
+2. Press the button, reopen Settings: the level is kept and the status reads **Waiting for an agent**. **Behaved as expected.**
+3. In a profile that already has the permission, enable Agent access: it connects with no restart notice. **Behaved as expected.**
+
+Not yet done:
+4. After the restart, start an agent with the printed configuration: the status should read **Connected** with the agent's name, and turning access off and on again should still connect with no restart notice.
+5. Follow `docs/agent-access.md` from the top on a computer that has never had the connector, and note any step that is unclear or wrong. TASK-6 was checked off on matching the guide's wording to the real status messages, without this read-through.
+
+## Follow-ups
+- The two older comparisons that treat stored values as plain JSON (`Store`'s own-echo check and the sync safety net's mirror check), noted in the mcp-server walkthrough, are untouched.
+- The connector still reports "Waiting for an agent" a moment before its socket is listening (also from the mcp-server walkthrough).
+- The `native-messaging.spec.ts` host test and the `subfolder-drop.spec.ts` tests fail on Windows before this change. They deserve their own look, and the `native-messaging` test could skip itself on Windows as `agent-access.spec.ts` does.
+- The five `mcp/` test files that fail on Windows could be made to run there, or to skip with a stated reason.
+- The restart button depends on Chrome's current behavior with optional permissions. If a future Chrome version gives a running worker the API after the grant, the restart notice simply stops appearing.
