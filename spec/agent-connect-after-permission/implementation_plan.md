@@ -62,7 +62,7 @@ None at this time. (The earlier question, what to do when the API stays missing,
 
 #### [NEW] `docs/agent-access.md`
 
-- [ ] **TASK-6:** A step-by-step guide for people setting up agent access: what it is, what you need, installing the connector, turning access on (including the one-time restart), adding it to an agent (Claude Code's `claude mcp add` command, the generic `mcpServers` entry and WSL), a first test, access levels, undo and restore, removing it, and troubleshooting keyed on the exact status messages.
+- [x] **TASK-6:** A step-by-step guide for people setting up agent access: what it is, what you need, installing the connector, turning access on (including the one-time restart), adding it to an agent (Claude Code's `claude mcp add` command, the generic `mcpServers` entry and WSL), a first test, access levels, undo and restore, removing it, and troubleshooting keyed on the exact status messages.
   - A first draft already exists at `docs/agent-access.md`, written with the first version of this plan at the user's request. It has been updated for the restart button. This item is done once the troubleshooting wording matches the final status messages and manual step 6 has been followed from the top.
 
 #### [MODIFY] `README.md` and `CHANGELOG.md`
