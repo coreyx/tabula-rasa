@@ -42,7 +42,7 @@ None at this time.
 ### Setting
 
 #### [MODIFY] `src/core/settings.ts`
-- [ ] **TASK-1:** Add `export type IncognitoSaving = 'off' | 'ask' | 'auto'` and the field `incognitoSaving: IncognitoSaving` to `Settings`, defaulting to `'off'` in `DEFAULT_SETTINGS`, with `incognitoSaving: ['off', 'ask', 'auto']` in `ENUMS` so a stored bad value falls back to `'off'`.
+- [x] **TASK-1:** Add `export type IncognitoSaving = 'off' | 'ask' | 'auto'` and the field `incognitoSaving: IncognitoSaving` to `Settings`, defaulting to `'off'` in `DEFAULT_SETTINGS`, with `incognitoSaving: ['off', 'ask', 'auto']` in `ENUMS` so a stored bad value falls back to `'off'`.
 
 ### Saving
 
