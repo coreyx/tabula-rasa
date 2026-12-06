@@ -9,7 +9,7 @@ import { SETTINGS_KEY, type AgentAccess } from '../../../core/settings';
 import { listSnapshots } from '../../../core/snapshots';
 import { groupKey, keysToState, stateToKeys, Store, type KeyValues } from '../../../core/store';
 import { sample } from '../../../core/__tests__/fixtures';
-import { AGENT_LOCKED_KEY, AgentService, canonicalJson, type ChangeRequest, type Plan } from '../service';
+import { AGENT_LOCKED_KEY, AgentService, type ChangeRequest, type Plan } from '../service';
 
 const data = () => (chrome.storage.local as unknown as { data: KeyValues }).data;
 const sessionData = () => (chrome.storage.session as unknown as { data: KeyValues }).data;
@@ -410,12 +410,5 @@ describe('AgentService.handle', () => {
     expect(store.getState().groups.g2).toBe(g2);
     const past = (data().undo as { past: { after: Record<string, unknown> }[] }).past;
     expect(Object.keys(past.at(-1)!.after)).toEqual(['g:g1']);
-  });
-});
-
-describe('canonicalJson', () => {
-  it('ignores the order of object keys at every depth but keeps the order of arrays', () => {
-    expect(canonicalJson({ b: 1, a: { d: [2, 1], c: null } })).toBe(canonicalJson({ a: { c: null, d: [2, 1] }, b: 1 }));
-    expect(canonicalJson({ a: [1, 2] })).not.toBe(canonicalJson({ a: [2, 1] }));
   });
 });

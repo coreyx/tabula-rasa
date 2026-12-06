@@ -43,6 +43,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
   it, and "Save all tabs" is still one change away in Settings.
 
 ### Fixed
+- The sync safety net no longer rewrites its copy in sync storage after every library change when the mirrored
+  groups are the same. Chrome reads stored data back with its keys in a different order, so the check for changes
+  never matched; it now ignores key order. The time shown under Backups for the last mirror now moves only when the
+  mirrored groups change.
 - Turning on Agent access for the first time no longer fails with "chrome.runtime.connectNative is not a function".
   Chrome doesn't give an already-running extension the connector API when the permission is granted, so Settings now
   says the extension needs a restart and offers a **Restart Tabula Rasa** button; after it, the connector connects on

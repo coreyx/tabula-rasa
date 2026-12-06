@@ -8,6 +8,7 @@ import { agentError, TOOL_LEVELS, type ClientInfo, type ErrorBody, type ToolName
 import { getGroups, listGroups, overview, search } from '../../agent/read';
 import { checkToolRequest, type AgentLogEntry, type ChangeCounts, type CheckedRequest, type Skipped, type ToolInput, type ToolResult } from '../../agent/schemas';
 import { appendAgentLog, listAgentLog, type LogStorage } from '../../core/agentlog';
+import { canonicalJson } from '../../core/json';
 import { newId, validateState, type Group, type Id, type LibraryState } from '../../core/model';
 import { loadSettings, type Settings } from '../../core/settings';
 import { getSnapshot, pruneSnapshots, snapshotToState, takeSnapshot } from '../../core/snapshots';
@@ -392,19 +393,6 @@ export function reuseUnchanged(prev: LibraryState, next: LibraryState): LibraryS
     deletedDefaultTags: same(prev.deletedDefaultTags, next.deletedDefaultTags) ? prev.deletedDefaultTags : next.deletedDefaultTags,
     groups: groupsSame ? prev.groups : groups,
   };
-}
-
-/**
- * JSON for a value with every object's keys in sorted order. Chrome's storage keeps objects as its own dictionaries,
- * which hand their keys back sorted rather than in the order they were written, so comparing what was written with
- * what reads back has to ignore key order or every change would look like a failed write.
- */
-export function canonicalJson(value: unknown): string {
-  return JSON.stringify(value, (_k, v: unknown) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-      : v,
-  );
 }
 
 /** The error every tool returns while agent access is off (AC 1.1). */
