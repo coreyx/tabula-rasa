@@ -31,8 +31,8 @@ None at this time.
 
 #### [MODIFY] `src/core/ops.ts`
 
-- [ ] **TASK-1:** Tests for `duplicateTabs`, written to fail first, in `src/core/__tests__/ops.test.ts`: one tab is copied right after its original with a new id; several tabs in one group each get their copy after their own original, in order; tabs from different groups are each copied inside their own group; the copy drops `starred` and keeps `title`, `url`, `favIconUrl`, `pinned` and `nativeGroup`; a locked group still accepts copies; unknown ids are ignored; an empty or all-unknown request returns the same state object; the source tabs and every other group are untouched; only the changed groups get a new `updatedAt`.
-- [ ] **TASK-2:** Add `duplicateTabs(state, tabIds, newIds)`. `newIds` is a map from original id to the fresh id of its copy, supplied by the caller so the operation stays pure and testable. It returns the new state.
+- [x] **TASK-1:** Tests for `duplicateTabs`, written to fail first, in `src/core/__tests__/ops.test.ts`: one tab is copied right after its original with a new id; several tabs in one group each get their copy after their own original, in order; tabs from different groups are each copied inside their own group; the copy drops `starred` and keeps `title`, `url`, `favIconUrl`, `pinned` and `nativeGroup`; a locked group still accepts copies; unknown ids are ignored; an empty or all-unknown request returns the same state object; the source tabs and every other group are untouched; only the changed groups get a new `updatedAt`.
+- [x] **TASK-2:** Add `duplicateTabs(state, tabIds, newIds)`. `newIds` is a map from original id to the fresh id of its copy, supplied by the caller so the operation stays pure and testable. It returns the new state.
 
 ### Actions
 

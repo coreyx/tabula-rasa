@@ -453,6 +453,28 @@ export function createGroupFromTabs(state: LibraryState, tabIds: Id[], input: Ne
   return createGroup(without, { ...input, tabs });
 }
 
+/**
+ * Copies tabs in place: each copy is inserted directly after its original, in the same group, so a duplicate is
+ * always next to what it duplicates. `newIds` maps an original's id to the id its copy gets (the caller makes them, which
+ * keeps this pure). The copy keeps the title, link, icon and pinned/native-group details but not the star, so
+ * duplicating doesn't double up starred items. Adding is allowed in a locked group (lock only guards deletion).
+ */
+export function duplicateTabs(state: LibraryState, tabIds: Id[], newIds: Record<Id, Id>): LibraryState {
+  const want = new Set(tabIds.filter((id) => newIds[id]));
+  const changed: Group[] = [];
+  for (const g of Object.values(state.groups)) {
+    if (!g.tabs.some((t) => want.has(t.id))) continue;
+    const tabs = g.tabs.flatMap((t) => {
+      if (!want.has(t.id)) return [t];
+      const copy: SavedTab = { ...t, id: newIds[t.id] };
+      delete copy.starred;
+      return [t, copy];
+    });
+    changed.push({ ...g, tabs, updatedAt: now() });
+  }
+  return changed.length ? withGroups(state, changed) : state;
+}
+
 export function updateTab(state: LibraryState, tabId: Id, patch: Partial<Pick<SavedTab, 'title' | 'url' | 'starred'>>): LibraryState {
   for (const g of Object.values(state.groups)) {
     const i = g.tabs.findIndex((t) => t.id === tabId);
