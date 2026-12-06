@@ -16,6 +16,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
     ['N', t('scNote', 'Edit note')],
     ['S / L', t('scStarLock', 'Star or lock')],
     ['M', t('scMove', 'Move to…')],
+    ['D', t('scDuplicate', 'Duplicate tab')],
     ['Del', t('scDelete', 'Delete')],
     ['Space ' + t('scOnHandle', 'on a handle'), t('scKeyDrag', 'Pick up, move with arrows, Space to drop')],
     ['Alt+↑ / Alt+↓', t('scFolderOrder', 'Reorder folder (in the sidebar)')],

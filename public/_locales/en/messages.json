@@ -914,6 +914,12 @@
   "dropTopLevel": {
     "message": "Drop here for top level"
   },
+  "duplicate": {
+    "message": "Duplicate"
+  },
+  "duplicateTabs": {
+    "message": "Duplicate $1 tabs"
+  },
   "editLink": {
     "message": "Edit link"
   },
@@ -1391,6 +1397,12 @@
   "opDeleteTag": {
     "message": "Delete tag"
   },
+  "opDuplicateTab": {
+    "message": "Duplicate tab"
+  },
+  "opDuplicateTabs": {
+    "message": "Duplicate $1 tabs"
+  },
   "opEditNote": {
     "message": "Edit note"
   },
@@ -1729,6 +1741,9 @@
   },
   "scDelete": {
     "message": "Delete"
+  },
+  "scDuplicate": {
+    "message": "Duplicate tab"
   },
   "scEscape": {
     "message": "Clear selection, close dialogs"

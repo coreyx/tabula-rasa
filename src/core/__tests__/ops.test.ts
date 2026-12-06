@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { childFolders, emptyState, findTab, groupsInFolder } from '../model';
 import {
   addTabsToGroup, createFolder, createGroup, createGroupFromTabs, createTag, defaultGroupTitle, deleteFolder, deleteGroups,
-  deleteTabs, deleteTag, mergeGroups, moveFolder, moveGroups, moveTabs, moveTag, OpError, renameFolder, renameGroup,
+  deleteTabs, deleteTag, duplicateTabs, mergeGroups, moveFolder, moveGroups, moveTabs, moveTag, OpError, renameFolder, renameGroup,
   replaceGroupTabs, setAllCollapsed, setFolderCollapsed, setFolderColor, setGroupFlag, setGroupNote, setGroupTags,
   setTabsStarred, toggleTagOnGroups, updateTab, updateTag,
 } from '../ops';
@@ -177,6 +177,47 @@ describe('tabs', () => {
     expect(findTab(s, id)?.tab.starred).toBeUndefined();
     expect(setTabsStarred(s, ['nope'], true)).toBe(s);
     expect(() => updateTab(s, 'nope', {})).toThrow(OpError);
+  });
+});
+
+describe('duplicating tabs', () => {
+  it('puts a copy right after its original with a new id', () => {
+    const s = sample();
+    const [a, b] = s.groups.g1.tabs;
+    const n = duplicateTabs(s, [a.id], { [a.id]: 'copy-a' });
+    expect(ids(n.groups.g1.tabs)).toEqual([a.id, 'copy-a', b.id]);
+    expect(n.groups.g1.tabs[1]).toMatchObject({ url: a.url, title: a.title });
+  });
+  it('copies each of several tabs after its own original, across groups', () => {
+    const s = sample();
+    const [a, b] = s.groups.g1.tabs;
+    const c = s.groups.g2.tabs[0];
+    const n = duplicateTabs(s, [b.id, a.id, c.id], { [a.id]: 'ca', [b.id]: 'cb', [c.id]: 'cc' });
+    expect(ids(n.groups.g1.tabs)).toEqual([a.id, 'ca', b.id, 'cb']);
+    expect(ids(n.groups.g2.tabs)).toEqual([c.id, 'cc']);
+    expect(n.groups.g3).toBe(s.groups.g3);
+    expect(n.groups.g4).toBe(s.groups.g4);
+  });
+  it('drops the star but keeps the other details', () => {
+    let s = sample();
+    const a = s.groups.g1.tabs[0];
+    s = updateTab(s, a.id, { starred: true });
+    s = { ...s, groups: { ...s.groups, g1: { ...s.groups.g1, tabs: s.groups.g1.tabs.map((t) => (t.id === a.id ? { ...t, pinned: true, favIconUrl: 'https://a.example/i.png' } : t)) } } };
+    const copy = duplicateTabs(s, [a.id], { [a.id]: 'x' }).groups.g1.tabs[1];
+    expect(copy.starred).toBeUndefined();
+    expect(copy).toMatchObject({ pinned: true, favIconUrl: 'https://a.example/i.png', url: a.url, title: a.title });
+  });
+  it('works in a locked group', () => {
+    const s = setGroupFlag(sample(), ['g2'], 'locked', true);
+    const c = s.groups.g2.tabs[0];
+    expect(duplicateTabs(s, [c.id], { [c.id]: 'k' }).groups.g2.tabs).toHaveLength(2);
+  });
+  it('ignores unknown or unmapped ids and returns the same state when nothing is copied', () => {
+    const s = sample();
+    const a = s.groups.g1.tabs[0];
+    expect(duplicateTabs(s, [], {})).toBe(s);
+    expect(duplicateTabs(s, ['nope'], { nope: 'x' })).toBe(s);
+    expect(duplicateTabs(s, [a.id], {})).toBe(s);
   });
 });
 

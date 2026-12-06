@@ -75,6 +75,11 @@ export function ActionBar() {
         </Button>
       )}
       {!isGroups && (
+        <Button size="sm" onClick={() => void actions.duplicateTabs(tabIds)}>
+          <Icon name="copy" size={14} /> {t('duplicate', 'Duplicate')}
+        </Button>
+      )}
+      {!isGroups && (
         <Button size="sm" onClick={() => void actions.tabsToNewGroup(tabIds, lib.folder === 'all' || lib.folder === 'unfiled' || lib.folder === 'starred' ? null : lib.folder)}>
           <Icon name="plus" size={14} /> {t('newGroupFromTabs', 'Move to a new group')}
         </Button>
