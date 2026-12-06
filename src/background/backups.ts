@@ -2,6 +2,7 @@
  * Backups and data safety (REQ-16): auto snapshots, sync safety net, bookmark mirror, scheduled file backups and
  * crash protection.
  */
+import { canonicalJson } from '../core/json';
 import { childFolders, groupsInFolder, type Folder, type Id, type LibraryState } from '../core/model';
 import { defaultGroupTitle } from '../core/ops';
 import { RULES_KEY } from '../core/rules';
@@ -74,13 +75,15 @@ export async function updateSyncSafetyNet(now: number = Date.now()): Promise<'wr
     if (!Object.keys(state.groups).length) return 'empty';
     const items = packMirror(state, now);
     const existing = await chrome.storage.sync.get(null);
+    // Compare without the timestamp, and in a form that ignores key order: Chrome returns stored objects with their
+    // keys sorted, so the stored `sn:meta` never has the key order that packMirror writes.
     const strip = (o: Record<string, unknown>) => {
       const out: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(o)) {
         if (!k.startsWith(SN_CHUNK_PREFIX)) continue;
         out[k] = k === SN_META_KEY ? { ...(v as object), at: 0 } : v;
       }
-      return JSON.stringify(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+      return canonicalJson(out);
     };
     if (strip(existing) === strip(items)) return 'unchanged';
     const stale = Object.keys(existing).filter((k) => k.startsWith(SN_CHUNK_PREFIX) && !(k in items));

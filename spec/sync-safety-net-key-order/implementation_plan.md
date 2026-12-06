@@ -35,7 +35,7 @@ None at this time.
 - [x] **TASK-2:** Regression test, written first and failing on the current code: with the sync area's `sortKeys` turned on (as real Chrome stores objects), seed the library, run `updateSyncSafetyNet(1)` and expect `'written'`, then run `updateSyncSafetyNet(2)` with the same library and expect `'unchanged'`, with `sn:meta.at` still `1`. Then change a mirrored group's title and expect `'written'` with `sn:meta.at` now `3`, so a real change is still written.
 
 #### [MODIFY] `src/background/backups.ts`
-- [ ] **TASK-3:** In `updateSyncSafetyNet`, make the `strip` helper build the filtered object with `at` reset to `0` as now, and return `canonicalJson(out)` instead of `JSON.stringify` of the sorted entries, so neither item order nor key order inside `sn:meta` affects the comparison. Note in a comment that Chrome returns stored objects with sorted keys.
+- [x] **TASK-3:** In `updateSyncSafetyNet`, make the `strip` helper build the filtered object with `at` reset to `0` as now, and return `canonicalJson(out)` instead of `JSON.stringify` of the sorted entries, so neither item order nor key order inside `sn:meta` affects the comparison. Note in a comment that Chrome returns stored objects with sorted keys.
 
 ### Documentation
 
