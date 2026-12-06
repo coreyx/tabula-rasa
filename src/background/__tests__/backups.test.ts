@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyState, type LibraryState } from '../../core/model';
-import { createFolder, createGroup } from '../../core/ops';
+import { createFolder, createGroup, renameGroup } from '../../core/ops';
 import { SN_META_KEY, type MirrorMeta } from '../../core/safetynet';
 import { listSnapshots, takeSnapshot } from '../../core/snapshots';
 import { getStore, stateToKeys } from '../../core/store';
@@ -100,6 +100,20 @@ describe('sync safety net', () => {
     sync['sn:9'] = ['stale'];
     expect(await updateSyncSafetyNet(3)).toBe('written');
     expect(sync['sn:9']).toBeUndefined();
+  });
+
+  it('skips the write when nothing changed even though Chrome reads stored keys back sorted', async () => {
+    // Real Chrome returns stored objects with their keys sorted, so `sn:meta` reads back in a different key order
+    // from the one packMirror writes. The comparison must not count that as a change.
+    fake().storage.sync.sortKeys = true;
+    await seed();
+    expect(await updateSyncSafetyNet(1)).toBe('written');
+    const sync = fake().storage.sync.data;
+    expect(await updateSyncSafetyNet(2)).toBe('unchanged');
+    expect((sync[SN_META_KEY] as MirrorMeta).at).toBe(1);
+    await seed(renameGroup(library(), 'g1', 'Renamed'));
+    expect(await updateSyncSafetyNet(3)).toBe('written');
+    expect((sync[SN_META_KEY] as MirrorMeta).at).toBe(3);
   });
 
   it('keeps total size under 90 KB with a large library', async () => {
