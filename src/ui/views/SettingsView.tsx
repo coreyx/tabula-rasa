@@ -247,6 +247,13 @@ function savingRows(s: Settings, set: SetFn): Row[] {
     ['showSaveNotification', t('seSaveNotif', 'Show a notification after saving'), undefined],
     ['showContextMenus', t('seMenus', 'Add Tabula Rasa to the right-click menu'), undefined],
   ];
+  const incognito = [
+    { value: 'off' as const, label: t('seIncogOff', 'No') },
+    { value: 'ask' as const, label: t('seIncogAsk', 'Yes, and ask every time') },
+    { value: 'auto' as const, label: t('seIncogAuto', 'Yes, automatically') },
+  ];
+  const incognitoLabel = t('seIncog', 'Include incognito tabs when saving');
+  const incognitoHint = t('seIncogH', 'These tabs are stored permanently in your library, backups and exports. Only saves you start yourself include them.');
   return [
     {
       key: 'toolbarAction',
@@ -255,6 +262,14 @@ function savingRows(s: Settings, set: SetFn): Row[] {
       render: () => <Choice label={t('seToolbar', 'When I click the toolbar button')} value={s.toolbarAction} options={toolbar} onChange={(v) => set({ toolbarAction: v })} />,
     },
     ...rows.map(([key, label, hint]) => toggleRow(s, set, key, label, hint)),
+    {
+      key: 'incognitoSaving',
+      label: incognitoLabel,
+      keywords: [...incognito.map((o) => o.label), incognitoHint].join(' '),
+      render: () => (
+        <Choice label={incognitoLabel} hint={incognitoHint} value={s.incognitoSaving} options={incognito} onChange={(v) => set({ incognitoSaving: v })} />
+      ),
+    },
   ];
 }
 

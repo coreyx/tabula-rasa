@@ -77,7 +77,7 @@ None at this time.
 ### Settings page
 
 #### [MODIFY] `src/ui/views/SettingsView.tsx`
-- [ ] **TASK-10:** In `savingRows`, add a `Choice` row, "Include incognito tabs when saving", with options "No" (`off`), "Yes, and ask every time" (`ask`) and "Yes, automatically" (`auto`). A hint says these tabs are stored permanently in the library, backups and exports.
+- [x] **TASK-10:** In `savingRows`, add a `Choice` row, "Include incognito tabs when saving", with options "No" (`off`), "Yes, and ask every time" (`ask`) and "Yes, automatically" (`auto`). A hint says these tabs are stored permanently in the library, backups and exports.
 - [ ] **TASK-11:** Under the row, show a status line from `chrome.extension.isAllowedIncognitoAccess()`: when it is off, "Allow in incognito is off for Tabula Rasa, so this has no effect. Turn it on at chrome://extensions." and when on, "Allowed in incognito." The line shows only when the setting is not `off`.
 
 #### [MODIFY] `public/_locales/en/messages.json`
