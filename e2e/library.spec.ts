@@ -38,6 +38,9 @@ test('drag a group onto another folder, then undo', async ({ dashboard: page }) 
   const beta = page.locator('.group-card', { hasText: 'Beta' });
   await beta.locator('.group-head .drag-handle').dragTo(folders.getByText('Home', { exact: true }), { steps: 12 });
   await expect(page.locator('.group-card', { hasText: 'Beta' })).toHaveCount(0);
+  // @dnd-kit/core swallows clicks for 50 ms after a drag ends, and the group can leave the list sooner than that, so
+  // a click straight away is lost at random. A person never clicks that fast; the pause stands in for them.
+  await page.waitForTimeout(100);
   await folders.getByText('Home', { exact: true }).click();
   await expect(page.locator('.group-card', { hasText: 'Beta' })).toBeVisible();
   await page.keyboard.press('Control+z');
