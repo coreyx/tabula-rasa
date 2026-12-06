@@ -101,7 +101,7 @@ None at this time.
 - [ ] **TASK-17:** Add cases that the notification's "Save them" button saves, "Leave open" and a body click leave the tabs open, and the existing "saved" notification still opens the dashboard.
 
 #### [NEW] `src/ui/components/__tests__/IncognitoPrompt.test.tsx`
-- [ ] **TASK-22:** Add cases that the banner renders nothing with no pending question, shows the count and both buttons when one is waiting, sends confirm or dismiss for the right id, and refreshes when the stored entries change.
+- [x] **TASK-22:** Add cases that the banner renders nothing with no pending question, shows the count and both buttons when one is waiting, sends confirm or dismiss for the right id, and refreshes when the stored entries change.
 
 ## Verification Plan
 
