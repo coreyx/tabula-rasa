@@ -81,7 +81,7 @@ None at this time.
 - [x] **TASK-11:** Under the row, show a status line from `chrome.extension.isAllowedIncognitoAccess()`: when it is off, "Allow in incognito is off for Tabula Rasa, so this has no effect. Turn it on at chrome://extensions." and when on, "Allowed in incognito." The line shows only when the setting is not `off`.
 
 #### [MODIFY] `public/_locales/en/messages.json`
-- [ ] **TASK-12:** Add the new strings (setting label, three options, hint, two status lines, notification title and message text, the two button labels, the banner text, the badge tooltip) and any matching keys the string catalogue check requires.
+- [x] **TASK-12:** Add the new strings (setting label, three options, hint, two status lines, notification title and message text, the two button labels, the banner text, the badge tooltip) and any matching keys the string catalogue check requires.
 
 ### Tests
 
