@@ -27,7 +27,7 @@ None at this time.
 ### Shared helper
 
 #### [NEW] `src/core/json.ts`
-- [ ] **TASK-1:** Move `canonicalJson` here from `src/background/agent/service.ts:402`, with its comment explaining why stored objects come back with sorted keys. Change `service.ts` to import it from `../../core/json`. Move its unit tests from `src/background/agent/__tests__/service.test.ts:416` to a new `src/core/__tests__/json.test.ts`, unchanged.
+- [x] **TASK-1:** Move `canonicalJson` here from `src/background/agent/service.ts:402`, with its comment explaining why stored objects come back with sorted keys. Change `service.ts` to import it from `../../core/json`. Move its unit tests from `src/background/agent/__tests__/service.test.ts:416` to a new `src/core/__tests__/json.test.ts`, unchanged.
 
 ### Sync safety net
 
