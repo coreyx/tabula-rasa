@@ -239,6 +239,7 @@ function savingRows(s: Settings, set: SetFn): Row[] {
   ];
   const rows: [keyof Settings, string, string | undefined][] = [
     ['closeOnSave', t('seCloseOnSave', 'Close tabs after saving them'), undefined],
+    ['groupByWindow', t('seGroupByWindow', 'Save each window as its own group'), t('seGroupByWindowH', 'When a save takes tabs from several windows, each window becomes its own group.')],
     ['includePinned', t('seIncludePinned', 'Include pinned tabs'), t('seIncludePinnedH', 'Saving a whole window always includes them.')],
     ['includeGrouped', t('seIncludeGrouped', 'Include tabs in tab groups'), t('seIncludeGroupedH', 'Tab group names and colours are saved too.')],
     ['rejectDuplicates', t('seRejectDup', 'Don’t save a tab that is already saved'), undefined],
