@@ -30,6 +30,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
   Chrome doesn't give an already-running extension the connector API when the permission is granted, so Settings now
   says the extension needs a restart and offers a **Restart Tabula Rasa** button; after it, the connector connects on
   its own. A step-by-step guide to setting up agent access is in `docs/agent-access.md`.
+- Connector tests: the mcp/ unit tests now run on Windows (they listened on socket files, which Windows can't do,
+  and now use a named pipe there), and CI runs them on a Windows runner. Tests and CI only; nothing changes for users.
 - Browser tests: the sub-folder drop tests no longer fail at random (they clicked a folder inside the drag
   library's 50 ms click guard after a drop), and the native host test is skipped on Windows, where Chromium reads
   host manifests from the registry. Tests only; nothing changes for users.

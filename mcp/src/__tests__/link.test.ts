@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PROTOCOL } from '../../../src/agent/protocol';
 import { encodeLine, LineDecoder } from '../framing';
 import { HostLink } from '../link';
+import { flatEndpoint } from './endpoint';
 
 let dir: string;
 let server: Server | null;
@@ -22,7 +23,7 @@ afterEach(async () => {
 
 /** A scripted host: `onLine` is called with each message the link sends and the socket to answer on. */
 async function scriptedHost(onLine: (msg: Record<string, unknown>, socket: Socket) => void): Promise<string> {
-  const path = join(dir, 'h.sock');
+  const path = flatEndpoint(dir, 'h');
   server = createServer((socket) => {
     const lines = new LineDecoder();
     socket.on('data', (c: Buffer) => {
@@ -114,7 +115,8 @@ describe('HostLink', () => {
         s.write(encodeLine({ type: 'response', id: 'nobody', ok: true, result: 1 }));
         s.write(encodeLine({ type: 'hello', protocol: PROTOCOL, side: 'host', version: '1' }));
         s.write(encodeLine({ type: 'response', id: m.id, ok: false, error: { code: 'locked', message: 'Locked.' } }));
-        s.destroy();
+        // end() flushes the replies before closing; destroy() can drop them on a Windows pipe.
+        s.end();
       }
     });
     const l = link(path);

@@ -72,3 +72,23 @@ jobs:
         run: npm run e2e
         env:
           CI: 'true'
+
+  # The connector uses a named pipe and a .cmd launcher on Windows, which the Linux jobs never run. This runs its
+  # unit tests there so that path cannot break unnoticed. Only mcp/ runs: the rest of the suite is platform-neutral
+  # and already covered above, and the coverage thresholds apply to the Linux run.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Connector unit tests
+        run: npm test -- mcp
