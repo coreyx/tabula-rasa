@@ -52,14 +52,14 @@ None at this time.
 
 #### [MODIFY] `src/ui/library/GroupList.tsx`
 
-- [ ] **TASK-7:** Component tests, written first: with a real folder open, the header has a "New group" button that creates an empty group in that folder and puts its title into edit mode; in All groups, Unfiled and Starred views it creates the group in Unfiled; the button is hidden in Starred (nothing can be filed there), and while searching.
-- [ ] **TASK-8:** Add the "New group" button to `Breadcrumb` beside "New subfolder" (and to the heading row of the special views), wired to the existing `actions.createGroup(dropFolder)`. The label reuses the `newEmptyGroup` string.
+- [x] **TASK-7:** Component tests, written first: with a real folder open, the header has a "New group" button that creates an empty group in that folder and puts its title into edit mode; in All groups, Unfiled and Starred views it creates the group in Unfiled; the button is hidden in Starred (nothing can be filed there), and while searching.
+- [x] **TASK-8:** Add the "New group" button to `Breadcrumb` beside "New subfolder" (and to the heading row of the special views), wired to the existing `actions.createGroup(dropFolder)`. The label reuses the `newEmptyGroup` string.
 
 ### Strings and docs
 
 #### [MODIFY] `public/_locales/en/messages.json`, `CHANGELOG.md`
 
-- [ ] **TASK-9:** Run `npm run i18n` for the new strings; add the CHANGELOG entry under Unreleased → Added; run `npm run typecheck`, `lint`, `i18n:check`, `npm test` and `npm run e2e`.
+- [x] **TASK-9:** Run `npm run i18n` for the new strings; add the CHANGELOG entry under Unreleased → Added; run `npm run typecheck`, `lint`, `i18n:check`, `npm test` and `npm run e2e`.
 
 ## Verification Plan
 

@@ -6,10 +6,17 @@ import { Store, stateToKeys } from '../../core/store';
 import { ActionBar } from '../dashboard/ActionBar';
 import { LibraryShell } from '../dashboard/Shell';
 import { resetSettingsCache } from '../hooks';
+import { useLib } from '../library/context';
 import { GroupList } from '../library/GroupList';
 import { sampleState } from './fixture';
 
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+
+let lib: ReturnType<typeof useLib> | null = null;
+function Probe() {
+  lib = useLib();
+  return null;
+}
 
 async function mount(folder = 'all') {
   localStorage.setItem('tr:folder', folder);
@@ -21,6 +28,7 @@ async function mount(folder = 'all') {
     <LibraryShell store={store} surface="dashboard">
       {(visible) => (
         <>
+          <Probe />
           <ActionBar />
           <GroupList visible={visible} />
         </>
@@ -88,5 +96,47 @@ describe('duplicating saved tabs', () => {
     await mount();
     await user.click(screen.getAllByRole('checkbox', { name: /^Select group Alpha/ })[0]);
     expect(screen.queryByRole('button', { name: 'Duplicate' })).toBeNull();
+  });
+});
+
+describe('New group button', () => {
+  const button = () => screen.queryByRole('button', { name: 'New group' });
+
+  it('creates an empty group in the open folder and opens its title for editing', async () => {
+    const user = userEvent.setup();
+    const store = await mount('home');
+    const before = new Set(Object.keys(store.getState().groups));
+    await user.click(button()!);
+    await flush();
+    const added = Object.values(store.getState().groups).filter((g) => !before.has(g.id));
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({ folderId: 'home', tabs: [] });
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+  });
+
+  it.each(['all', 'unfiled'])('creates the group in Unfiled from %s', async (view) => {
+    const user = userEvent.setup();
+    const store = await mount(view);
+    const before = new Set(Object.keys(store.getState().groups));
+    await user.click(button()!);
+    await flush();
+    const added = Object.values(store.getState().groups).filter((g) => !before.has(g.id));
+    expect(added).toHaveLength(1);
+    expect(added[0].folderId).toBeNull();
+  });
+
+  it('is not offered in Starred', async () => {
+    await mount('starred');
+    expect(button()).toBeNull();
+  });
+
+  it('is hidden while searching', async () => {
+    await mount();
+    expect(button()).not.toBeNull();
+    await act(async () => {
+      lib!.setQuery('alpha');
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(button()).toBeNull();
   });
 });

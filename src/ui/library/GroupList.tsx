@@ -113,6 +113,7 @@ function Breadcrumb() {
     return (
       <div className="crumbs">
         <h2>{label}</h2>
+        <NewGroupButton folderId={null} />
       </div>
     );
   }
@@ -141,10 +142,26 @@ function Breadcrumb() {
           ))}
         </div>
       )}
+      <NewGroupButton folderId={lib.folder} />
       <Button variant="ghost" size="sm" onClick={() => void actions.createFolder(lib.folder as Id)}>
         <Icon name="folderPlus" size={14} /> {t('newSubfolder', 'New subfolder')}
       </Button>
     </div>
+  );
+}
+
+/**
+ * "New group": makes an empty group in the open folder (Unfiled from All groups and Unfiled) and opens its title for
+ * editing. Starred has no place to file a group, and a search narrows the list, so it is hidden in both.
+ */
+function NewGroupButton({ folderId }: { folderId: Id | null }) {
+  const lib = useLib();
+  const actions = useActions();
+  if (lib.folder === 'starred' || lib.query.trim()) return null;
+  return (
+    <Button variant="ghost" size="sm" onClick={() => void actions.createGroup(folderId)}>
+      <Icon name="plus" size={14} /> {t('newGroup', 'New group')}
+    </Button>
   );
 }
 
