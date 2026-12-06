@@ -283,12 +283,23 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
     } else {
       const rules = opts.folderId === undefined ? await loadRules() : [];
       const state = store.getState();
-      const buckets = bucketByRules(savedTabs, rules, (id) => !!state.folders[id], opts.folderId ?? null);
-      const title = opts.title ?? defaultGroupTitle(new Date(now));
-      const plan = buckets.map((b) => ({ id: newId(), bucket: b }));
+      const baseTitle = opts.title ?? defaultGroupTitle(new Date(now));
+      // One slice per window when the save spans several and the setting is on; otherwise a single slice, which
+      // keeps the plain title. Auto-sort runs inside each slice so a window's groups stay together.
+      const slices = settings.groupByWindow ? splitByWindow(keep) : [keep];
+      const plan = slices.flatMap((slice, i) => {
+        const title = slices.length > 1 ? `${baseTitle} – Window ${i + 1}` : baseTitle;
+        const buckets = bucketByRules(
+          slice.map((k) => k.saved),
+          rules,
+          (id) => !!state.folders[id],
+          opts.folderId ?? null,
+        );
+        return buckets.map((b) => ({ id: newId(), bucket: b, title }));
+      });
       update = (s) =>
         plan.reduce(
-          (acc, { id, bucket }) =>
+          (acc, { id, bucket, title }) =>
             createGroup(acc, {
               id,
               title,
