@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Sync safety net: skip the write when the mirror hasn't changed
