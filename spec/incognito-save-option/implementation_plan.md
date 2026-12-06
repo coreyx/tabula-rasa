@@ -86,7 +86,7 @@ None at this time.
 ### Tests
 
 #### [MODIFY] `test/chrome-fake.ts`
-- [ ] **TASK-13:** Add `extension.isAllowedIncognitoAccess` with a test helper to turn it on or off, and make sure the fake's tabs and notifications support `incognito` tabs, notification buttons and `chrome.storage.session`. Add `notifications.getPermissionLevel` with a helper to set it to `granted` or `denied`, and `action.setBadgeText` / `setTitle` that record their last value.
+- [x] **TASK-13:** Add `extension.isAllowedIncognitoAccess` with a test helper to turn it on or off, and make sure the fake's tabs and notifications support `incognito` tabs, notification buttons and `chrome.storage.session`. Add `notifications.getPermissionLevel` with a helper to set it to `granted` or `denied`, and `action.setBadgeText` / `setTitle` that record their last value.
 
 #### [MODIFY] `src/background/__tests__/save.test.ts`
 - [ ] **TASK-14:** Change the existing "never selects … incognito tabs" test to hold with the setting off, and add cases for: `auto` saving incognito tabs into their own "Incognito – <date>" group and closing them; `ask` saving and closing normal tabs and leaving the incognito ones open with a notification; only-incognito selection prompting at once; `confirmIncognitoSave` saving and closing, skipping tabs closed in between; `dismissIncognitoSave` leaving them open; agent saves still skipping incognito tabs with the setting on; with notifications denied, `ask` sets the badge and opens the dashboard instead of notifying, and confirming or dismissing clears the badge.
