@@ -95,7 +95,7 @@ None at this time.
 - [x] **TASK-15:** Add a case that the default is `'off'`, a valid value is kept, and an invalid stored value falls back to `'off'`.
 
 #### [MODIFY] `src/ui/views/__tests__/SettingsView.test.tsx`
-- [ ] **TASK-16:** Add cases that the control shows and saves each of the three values, and that the status line appears only when the setting is on and follows the Allow in incognito state.
+- [x] **TASK-16:** Add cases that the control shows and saves each of the three values, and that the status line appears only when the setting is on and follows the Allow in incognito state.
 
 #### [MODIFY] `src/background/__tests__/actions.test.ts`
 - [ ] **TASK-17:** Add cases that the notification's "Save them" button saves, "Leave open" and a body click leave the tabs open, and the existing "saved" notification still opens the dashboard.
