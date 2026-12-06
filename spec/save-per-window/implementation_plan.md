@@ -62,7 +62,7 @@ None at this time.
 - [x] **TASK-6:** Add cases for: two windows making two groups titled "… – Window 1" and "… – Window 2" in one undoable change; one window unchanged; the setting off making one group; a custom `title` used in the pattern; `targetGroupId` not split; auto-sort rules applied inside each window; a duplicate across windows saved once; windows that contribute no eligible tabs not counted in the numbering.
 
 #### [MODIFY] `src/core/__tests__/settings.test.ts`
-- [ ] **TASK-7:** Add a case that the default is `true`, `false` is kept, and an invalid stored value falls back to `true`.
+- [x] **TASK-7:** Add a case that the default is `true`, `false` is kept, and an invalid stored value falls back to `true`.
 
 #### [MODIFY] `src/ui/views/__tests__/SettingsView.test.tsx`
 - [ ] **TASK-8:** Add a case that the toggle shows its stored state and saves a change.
