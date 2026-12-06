@@ -24,8 +24,16 @@ test('a fresh install opens the save menu from the toolbar button', async ({ con
   await expect(dashboard.getByRole('combobox', { name: 'When I click the toolbar button' })).toHaveValue('popup');
 });
 
-test('a stored "Save all tabs" choice is kept', async ({ context, dashboard }) => {
+test('a stored "Save all tabs" choice is kept', async ({ context, extensionId, dashboard }) => {
   const worker = await serviceWorker(context);
+  // A fresh install does two things that read the settings and write them back: the install handler sets the toolbar
+  // popup, and the welcome page it opens saves "onboarded". A setting stored in between is overwritten by whichever
+  // finishes last, so wait for both before storing one. Real use never changes a setting within milliseconds of
+  // installing.
+  await expect.poll(() => toolbarPopup(worker)).toBe(`chrome-extension://${extensionId}/popup.html`);
+  await expect
+    .poll(() => dashboard.evaluate(async () => (await chrome.storage.local.get('settings')).settings?.onboarded))
+    .toBe(true);
   await dashboard.evaluate(async () => {
     const { settings } = await chrome.storage.local.get('settings');
     await chrome.storage.local.set({ settings: { ...(settings ?? {}), toolbarAction: 'save' } });
