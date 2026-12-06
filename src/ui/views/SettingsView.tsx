@@ -95,6 +95,33 @@ function Choice<T extends string>({
   );
 }
 
+/**
+ * Says whether Chrome lets the extension see incognito tabs. Saving incognito tabs does nothing without "Allow in
+ * incognito", and only Chrome's extensions page can turn that on, so the line points there. Shows nothing until the
+ * answer is known, and nothing if Chrome can't say.
+ */
+function IncognitoAccessStatus() {
+  const [allowed, setAllowed] = useState<boolean | undefined>();
+  useEffect(() => {
+    let live = true;
+    void Promise.resolve()
+      .then(() => chrome.extension.isAllowedIncognitoAccess())
+      .then((v) => live && setAllowed(v))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (allowed === undefined) return null;
+  return (
+    <p className={'v-sub' + (allowed ? '' : ' v-warn')} role="status">
+      {allowed
+        ? t('seIncogOn', 'Allowed in incognito.')
+        : t('seIncogBlocked', 'Allow in incognito is off for Tabula Rasa, so this has no effect. Turn it on at chrome://extensions.')}
+    </p>
+  );
+}
+
 // ---------------- View ----------------
 
 export function SettingsView() {
@@ -267,7 +294,10 @@ function savingRows(s: Settings, set: SetFn): Row[] {
       label: incognitoLabel,
       keywords: [...incognito.map((o) => o.label), incognitoHint].join(' '),
       render: () => (
-        <Choice label={incognitoLabel} hint={incognitoHint} value={s.incognitoSaving} options={incognito} onChange={(v) => set({ incognitoSaving: v })} />
+        <>
+          <Choice label={incognitoLabel} hint={incognitoHint} value={s.incognitoSaving} options={incognito} onChange={(v) => set({ incognitoSaving: v })} />
+          {s.incognitoSaving !== 'off' && <IncognitoAccessStatus />}
+        </>
       ),
     },
   ];
