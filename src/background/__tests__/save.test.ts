@@ -16,6 +16,7 @@ import {
   saveByMode,
   saveTabs,
   selectTabs,
+  splitByWindow,
   toSavedTab,
   type SaveMode,
 } from '../save';
@@ -214,6 +215,97 @@ describe('saveTabs', () => {
     fake()._openWindow([{ url: 'https://github.com/' }]);
     await saveByMode('all', {}, { folderId: 'pick' });
     expect((await libraryGroups())[0].folderId).toBe('pick');
+  });
+
+  describe('one group per window', () => {
+    it('makes a group per window in one undoable change, numbered from 1', async () => {
+      await setSettings({ closeOnSave: false, saveInBackground: true });
+      fake()._openWindow([{ url: 'https://a1.com/' }, { url: 'https://a2.com/' }]);
+      fake()._openWindow([{ url: 'https://b1.com/' }]);
+      const r = await saveByMode('all-windows', {}, { title: 'Trip' });
+      expect(r.groupIds).toHaveLength(2);
+      const groups = await libraryGroups();
+      expect(groups.map((g) => g.title)).toEqual(['Trip – Window 1', 'Trip – Window 2']);
+      expect(groups[0].tabs.map((t) => t.url)).toEqual(['https://a1.com/', 'https://a2.com/']);
+      expect(groups[1].tabs.map((t) => t.url)).toEqual(['https://b1.com/']);
+      expect(getStore().lastUndoLabel()).toBe('Save tabs');
+      await getStore().undo();
+      expect(await libraryGroups()).toHaveLength(0);
+    });
+
+    it('keeps the plain title for one window, and for several when the setting is off', async () => {
+      await setSettings({ closeOnSave: false, saveInBackground: true });
+      fake()._openWindow([{ url: 'https://a.com/' }]);
+      await saveByMode('all-windows', {}, { title: 'One' });
+      expect((await libraryGroups()).map((g) => g.title)).toEqual(['One']);
+
+      await setSettings({ groupByWindow: false });
+      fake()._openWindow([{ url: 'https://b.com/' }]);
+      await saveByMode('all-windows', {}, { title: 'Off' });
+      const off = (await libraryGroups()).filter((g) => g.title === 'Off');
+      expect(off).toHaveLength(1);
+      expect(off[0].tabs).toHaveLength(2);
+    });
+
+    it('uses the usual dated title when none is given', async () => {
+      await setSettings({ closeOnSave: false, saveInBackground: true });
+      fake()._openWindow([{ url: 'https://a.com/' }]);
+      fake()._openWindow([{ url: 'https://b.com/' }]);
+      await saveByMode('all-windows');
+      const titles = (await libraryGroups()).map((g) => g.title);
+      expect(titles).toHaveLength(2);
+      expect(titles[0]).toMatch(/ – Window 1$/);
+      expect(titles[1]).toMatch(/ – Window 2$/);
+    });
+
+    it('does not split a save into an existing group', async () => {
+      await setSettings({ closeOnSave: false, saveInBackground: true });
+      await chrome.storage.local.set(stateToKeys(createGroup(emptyState(), { id: 'target', title: 'Target', tabs: [] })));
+      fake()._openWindow([{ url: 'https://a.com/' }]);
+      fake()._openWindow([{ url: 'https://b.com/' }]);
+      await saveByMode('all-windows', {}, { targetGroupId: 'target' });
+      const groups = await libraryGroups();
+      expect(groups).toHaveLength(1);
+      expect(groups[0].tabs).toHaveLength(2);
+    });
+
+    it('applies auto-sort rules inside each window and counts only windows with saved tabs', async () => {
+      await setSettings({ closeOnSave: false, saveInBackground: true });
+      const s = createFolder(emptyState(), { id: 'dev', name: 'Dev' });
+      await chrome.storage.local.set({
+        ...stateToKeys(s),
+        [RULES_KEY]: [{ id: 'r1', match: 'domain', pattern: 'github.com', folderId: 'dev', enabled: true }],
+      });
+      // This window has nothing eligible, so it must not take a number.
+      fake()._openWindow([{ url: 'chrome://newtab/' }]);
+      fake()._openWindow([{ url: 'https://github.com/a' }, { url: 'https://site.com/' }]);
+      fake()._openWindow([{ url: 'https://github.com/b' }]);
+      await saveByMode('all-windows', {}, { title: 'T' });
+      const groups = await libraryGroups();
+      expect(groups.map((g) => `${g.title}|${g.folderId}|${g.tabs.map((t) => t.url).join(',')}`)).toEqual([
+        'T – Window 1|dev|https://github.com/a',
+        'T – Window 1|null|https://site.com/',
+        'T – Window 2|dev|https://github.com/b',
+      ]);
+    });
+
+    it('saves a page open in two windows once, in the first window’s group', async () => {
+      await setSettings({ closeOnSave: false, saveInBackground: true, rejectDuplicates: true });
+      fake()._openWindow([{ url: 'https://same.com/' }, { url: 'https://a.com/' }]);
+      fake()._openWindow([{ url: 'https://same.com/' }, { url: 'https://b.com/' }]);
+      const r = await saveByMode('all-windows');
+      expect(r).toMatchObject({ saved: 3, duplicates: 1 });
+      const groups = await libraryGroups();
+      expect(groups[0].tabs.map((t) => t.url)).toEqual(['https://same.com/', 'https://a.com/']);
+      expect(groups[1].tabs.map((t) => t.url)).toEqual(['https://b.com/']);
+    });
+
+    it('splitByWindow keeps first-appearance order and groups tabs with no window together', () => {
+      const mk = (windowId: number | undefined, url: string) => ({ tab: { windowId, url } as chrome.tabs.Tab });
+      const out = splitByWindow([mk(2, 'a'), mk(1, 'b'), mk(2, 'c'), mk(undefined, 'd'), mk(undefined, 'e')]);
+      expect(out.map((w) => w.map((i) => i.tab.url).join(''))).toEqual(['ac', 'b', 'de']);
+      expect(splitByWindow([])).toEqual([]);
+    });
   });
 
   it('marks tabs as saving before closing them', async () => {
