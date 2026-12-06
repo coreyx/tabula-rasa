@@ -40,7 +40,7 @@ None at this time.
 ### Documentation
 
 #### [MODIFY] `CHANGELOG.md`
-- [ ] **TASK-4:** Add a "Fixed" entry under Unreleased: the sync safety net no longer rewrites its copy in sync storage after every library change when the mirrored groups are the same.
+- [x] **TASK-4:** Add a "Fixed" entry under Unreleased: the sync safety net no longer rewrites its copy in sync storage after every library change when the mirrored groups are the same.
 
 ## Verification Plan
 
