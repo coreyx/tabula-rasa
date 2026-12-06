@@ -45,7 +45,7 @@ None at this time.
 ### Saving
 
 #### [MODIFY] `src/background/save.ts`
-- [ ] **TASK-2:** Add a helper `splitByWindow(keep)` that returns the kept tabs grouped by `tab.windowId`, in order of first appearance. Tabs without a `windowId` form one group of their own.
+- [x] **TASK-2:** Add a helper `splitByWindow(keep)` that returns the kept tabs grouped by `tab.windowId`, in order of first appearance. Tabs without a `windowId` form one group of their own.
 - [ ] **TASK-3:** In `saveTabs`, when `opts.targetGroupId` is not set, `settings.groupByWindow` is true and `splitByWindow` returns more than one window, run `bucketByRules` for each window and create its groups in the same single "Save tabs" change, titling them `<title> – Window <n>` (`n` from 1, counting only windows with tabs). With one window, or the setting off, behave exactly as before. `SaveResult.groupIds` lists every group created, in window order.
 
 ### Settings page

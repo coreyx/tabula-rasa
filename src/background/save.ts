@@ -215,6 +215,22 @@ export interface SaveResult {
 }
 
 /**
+ * Splits kept tabs by the window they came from, in order of first appearance, so a save that spans several windows
+ * can give each window its own group. Tabs that don't report a window (rare, but the API allows it) stay together
+ * as one more window rather than being lost or scattered.
+ */
+export function splitByWindow<T extends { tab: chrome.tabs.Tab }>(items: T[]): T[][] {
+  const byWindow = new Map<number | undefined, T[]>();
+  for (const item of items) {
+    const key = item.tab.windowId;
+    const list = byWindow.get(key);
+    if (list) list.push(item);
+    else byWindow.set(key, [item]);
+  }
+  return [...byWindow.values()];
+}
+
+/**
  * Saves browser tabs into new group(s), one per auto-sort destination, as one undoable change ("Save tabs").
  * Tabs are closed only after the write is confirmed; if it fails nothing is closed and the user is notified.
  */
