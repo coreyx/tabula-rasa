@@ -4,7 +4,14 @@ import type { SavedTab } from '../core/model';
 import { fileAccessAllowed, isFileUrl, isRestorable } from '../core/restore';
 import { INCOGNITO_NOTIFICATION_PREFIX, loadedStore, openDashboard, POPUP_PAGE, SAVED_NOTIFICATION_PREFIX } from './common';
 import { openSidePanel } from './menus';
-import { confirmIncognitoSave, dismissIncognitoSave, handleSaveMessage, isSaveMessage, saveByMode } from './save';
+import {
+  confirmIncognitoSave,
+  dismissIncognitoSave,
+  handleSaveMessage,
+  isSaveMessage,
+  pendingIncognitoSaves,
+  saveByMode,
+} from './save';
 import { agentConnection } from './agent/connection';
 
 /** Keeps the toolbar popup in sync with the toolbarAction setting. */
@@ -143,6 +150,29 @@ export function onMessage(msg: unknown, _sender: unknown, sendResponse: (r: unkn
   if (msg && typeof msg === 'object' && (msg as { type?: string }).type === 'openDashboard') {
     const route = (msg as { route?: string }).route;
     void openDashboard(route).then(
+      () => sendResponse({ ok: true }),
+      (e) => sendResponse({ ok: false, error: String(e) }),
+    );
+    return true;
+  }
+  // The incognito question shown in the popup and dashboard banner: list what is waiting, then answer one. The pages
+  // go through here because only the service worker owns the held-back tabs and the toolbar badge.
+  const type = msg && typeof msg === 'object' ? (msg as { type?: string }).type : undefined;
+  if (type === 'incognitoPending') {
+    void pendingIncognitoSaves().then(
+      (pending) => sendResponse({ ok: true, pending }),
+      (e) => sendResponse({ ok: false, error: String(e) }),
+    );
+    return true;
+  }
+  if (type === 'incognitoConfirm' || type === 'incognitoDismiss') {
+    const id = (msg as { id?: unknown }).id;
+    if (typeof id !== 'string') {
+      sendResponse({ ok: false, error: 'missing id' });
+      return false;
+    }
+    const answer = type === 'incognitoConfirm' ? confirmIncognitoSave(id).then(() => undefined) : dismissIncognitoSave(id);
+    void answer.then(
       () => sendResponse({ ok: true }),
       (e) => sendResponse({ ok: false, error: String(e) }),
     );

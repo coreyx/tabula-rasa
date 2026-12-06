@@ -69,7 +69,7 @@ None at this time.
 - [x] **TASK-19:** Add `pendingIncognitoSaves()`, which lists the stored `tr-incognito:*` entries (id, tab count, saved options), and `updateIncognitoBadge()`. The badge shows "!" with the tooltip "N incognito tabs waiting" while entries exist and is cleared when none remain. Call it after every store, confirm and dismiss.
 
 #### [MODIFY] the background message handler that routes `handleSaveMessage`
-- [ ] **TASK-20:** Add three message types: list the pending questions, confirm one by id, dismiss one by id. They call `pendingIncognitoSaves`, `confirmIncognitoSave` and `dismissIncognitoSave`, so the banner needs no direct access to `chrome.storage.session`.
+- [x] **TASK-20:** Add three message types: list the pending questions, confirm one by id, dismiss one by id. They call `pendingIncognitoSaves`, `confirmIncognitoSave` and `dismissIncognitoSave`, so the banner needs no direct access to `chrome.storage.session`.
 
 #### [NEW] `src/ui/components/IncognitoPrompt.tsx`
 - [ ] **TASK-21:** Add a banner component that asks the background for the pending questions, listens for `chrome.storage.onChanged` in the session area to refresh, and shows "N incognito tabs weren't saved" with the buttons "Save them" and "Leave open" for each. It renders nothing when there is none. Show it at the top of the popup and of the dashboard.
