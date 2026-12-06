@@ -65,7 +65,7 @@ None at this time.
 ### Asking when notifications are blocked
 
 #### [MODIFY] `src/background/save.ts`
-- [ ] **TASK-18:** Add `askIncognito(id, count)`. It reads `chrome.notifications.getPermissionLevel()`. When the level is `granted`, it shows the notification with "Save them" and "Leave open" as before. Otherwise it sets the toolbar badge (TASK-19) and opens the dashboard, or focuses it when already open, so the banner (TASK-21) is in front of the user. The banner is always available whether or not the notification was shown.
+- [x] **TASK-18:** Add `askIncognito(id, count)`. It reads `chrome.notifications.getPermissionLevel()`. When the level is `granted`, it shows the notification with "Save them" and "Leave open" as before. Otherwise it sets the toolbar badge (TASK-19) and opens the dashboard, or focuses it when already open, so the banner (TASK-21) is in front of the user. The banner is always available whether or not the notification was shown.
 - [x] **TASK-19:** Add `pendingIncognitoSaves()`, which lists the stored `tr-incognito:*` entries (id, tab count, saved options), and `updateIncognitoBadge()`. The badge shows "!" with the tooltip "N incognito tabs waiting" while entries exist and is cleared when none remain. Call it after every store, confirm and dismiss.
 
 #### [MODIFY] the background message handler that routes `handleSaveMessage`

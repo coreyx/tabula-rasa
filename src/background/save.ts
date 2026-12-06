@@ -281,6 +281,36 @@ export async function updateIncognitoBadge(): Promise<void> {
   }
 }
 
+/**
+ * Asks the user what to do with incognito tabs that were held back. When notifications are allowed it shows one
+ * with "Save them" and "Leave open". When they are blocked it relies on the toolbar badge and brings the dashboard
+ * forward, where the banner asks the same question: the user has just pressed save, so a tab opening is expected.
+ * Either way the banner has the question too, and ignoring all of it leaves the tabs open.
+ */
+export async function askIncognito(id: string, count: number): Promise<void> {
+  await updateIncognitoBadge();
+  let level: string = 'denied';
+  try {
+    level = await chrome.notifications.getPermissionLevel();
+  } catch {
+    /* treat an unreadable level as blocked, the safer way to be heard */
+  }
+  if (level === 'granted') {
+    await notify(
+      id,
+      count === 1 ? "1 incognito tab wasn't saved" : `${count} incognito tabs weren't saved`,
+      'Incognito tabs are only saved when you say so, and then they are kept permanently.',
+      [{ title: 'Save them' }, { title: 'Leave open' }],
+    );
+    return;
+  }
+  try {
+    await openDashboard();
+  } catch (e) {
+    console.warn('Tabula Rasa: could not open the dashboard for the incognito question', e);
+  }
+}
+
 /** The toolbar button's normal tooltip, restored when nothing is waiting. */
 function actionTitle(): string {
   try {
