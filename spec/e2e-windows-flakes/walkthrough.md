@@ -30,9 +30,9 @@ Run on Windows, Node 22.23.5.
 
 None; the change is limited to tests.
 
-Not yet checked: CI on Linux. The workflow has not run on the recreated repository so far. When it does, `native-messaging.spec.ts:44` should still run and pass there, and `subfolder-drop` should pass.
+CI on Linux, checked after the merge: the first runs on the recreated repository (on the pull request that added a `workflow_dispatch` trigger to `ci.yml`) passed both jobs, `build` and `e2e`. `native-messaging.spec.ts:44` ran and passed there, and so did `subfolder-drop`.
 
 ## Follow-ups
-- Find out why GitHub Actions has not run on the recreated repository. Actions is enabled and the workflow is active, but pushes and the open pull request started no runs.
+- Done: GitHub Actions had not run on the recreated repository. The API reported Actions as enabled and the workflow as active, but the Actions tab did not show the Actions interface. After the repository's Actions permissions were set again through the API (enabled, all actions allowed), the tab showed the interface, and the pull request that added `workflow_dispatch` started the first runs.
 - The 100 ms wait is a fixed pause rather than a wait on a signal, because the drag library offers none for the end of its click guard. If the library changes the guard, the helper's comment names the number to revisit.
-- The five `mcp/` unit test files that fail on Windows (27 tests) are not part of this change.
+- The five `mcp/` unit test files that fail on Windows (27 tests) are not part of this change. They pass on Linux CI.
