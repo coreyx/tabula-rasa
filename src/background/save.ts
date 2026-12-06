@@ -311,6 +311,54 @@ export async function askIncognito(id: string, count: number): Promise<void> {
   }
 }
 
+/** Reads and removes a waiting question, so an answer can only be acted on once. */
+async function takeHeld(id: string): Promise<HeldIncognito | undefined> {
+  if (!id.startsWith(INCOGNITO_NOTIFICATION_PREFIX)) return undefined;
+  const held = (await chrome.storage.session.get(id))[id] as HeldIncognito | undefined;
+  await chrome.storage.session.remove(id);
+  return held;
+}
+
+/** Clears the notification for a question that has been answered; it may already be gone. */
+async function clearNotification(id: string): Promise<void> {
+  try {
+    await chrome.notifications.clear(id);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * "Save them": saves the held-back incognito tabs that are still open (and still incognito), with the options of
+ * the save that held them, into their own group, and closes them when that save would have closed tabs. Tabs
+ * closed since are skipped, so a late answer can't save something the user already got rid of.
+ */
+export async function confirmIncognitoSave(id: string): Promise<SaveResult | undefined> {
+  const held = await takeHeld(id);
+  await clearNotification(id);
+  try {
+    if (!held) return undefined;
+    const open = await chrome.tabs.query({});
+    const tabs = open.filter((t) => t.id !== undefined && held.tabIds.includes(t.id) && t.incognito);
+    if (!tabs.length) return undefined;
+    const opts: SaveOptions = { incognito: 'auto' };
+    if (held.folderId !== undefined) opts.folderId = held.folderId;
+    if (held.targetGroupId !== undefined) opts.targetGroupId = held.targetGroupId;
+    if (held.close !== undefined) opts.close = held.close;
+    if (held.title !== undefined) opts.title = held.title;
+    return await saveTabs(tabs, opts);
+  } finally {
+    await updateIncognitoBadge();
+  }
+}
+
+/** "Leave open" (or a click on the notification): forgets the question and touches nothing. */
+export async function dismissIncognitoSave(id: string): Promise<void> {
+  await takeHeld(id);
+  await clearNotification(id);
+  await updateIncognitoBadge();
+}
+
 /** The toolbar button's normal tooltip, restored when nothing is waiting. */
 function actionTitle(): string {
   try {
