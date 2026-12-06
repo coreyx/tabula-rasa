@@ -13,3 +13,11 @@ export function testEndpoint(dir: string, name = 'tabula-rasa-mcp'): { socketDir
   const socketDir = join(dir, 'sock');
   return { socketDir, socketPath: join(socketDir, `${name}.sock`) };
 }
+
+/**
+ * Like `testEndpoint`, for a test that listens itself and so has no folder for the host to create: a socket file
+ * directly in `dir` on Linux and macOS, and the same kind of named pipe as `testEndpoint` on Windows.
+ */
+export function flatEndpoint(dir: string, name: string): string {
+  return process.platform === 'win32' ? `\\\\.\\pipe\\${name}-${basename(dir)}` : join(dir, `${name}.sock`);
+}

@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PROTOCOL } from '../../../src/agent/protocol';
 import { encodeLine, encodeNative, LineDecoder, NativeDecoder } from '../framing';
 import { startHost, type Host, type HostOptions } from '../host';
-import { testEndpoint } from './endpoint';
+import { flatEndpoint, testEndpoint } from './endpoint';
 
 const SECRET = 'ab'.repeat(32);
 const linux = process.platform === 'linux';
@@ -273,7 +273,7 @@ describe('host lifecycle', () => {
 
   it('reports busy when listening finds the address taken', async () => {
     // A socket path with no folder to manage behaves like a Windows pipe: the listen itself reports it is taken.
-    const path = testEndpoint(dir, 'taken').socketPath;
+    const path = flatEndpoint(dir, 'taken');
     const other = createServer().listen(path);
     await new Promise((r) => other.once('listening', r));
     const { toChrome, exits } = await setup({ socketDir: null, socketPath: path });
