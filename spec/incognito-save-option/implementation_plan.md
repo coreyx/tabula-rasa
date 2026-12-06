@@ -92,7 +92,7 @@ None at this time.
 - [x] **TASK-14:** Change the existing "never selects … incognito tabs" test to hold with the setting off, and add cases for: `auto` saving incognito tabs into their own "Incognito – <date>" group and closing them; `ask` saving and closing normal tabs and leaving the incognito ones open with a notification; only-incognito selection prompting at once; `confirmIncognitoSave` saving and closing, skipping tabs closed in between; `dismissIncognitoSave` leaving them open; agent saves still skipping incognito tabs with the setting on; with notifications denied, `ask` sets the badge and opens the dashboard instead of notifying, and confirming or dismissing clears the badge.
 
 #### [MODIFY] `src/core/__tests__/settings.test.ts`
-- [ ] **TASK-15:** Add a case that the default is `'off'`, a valid value is kept, and an invalid stored value falls back to `'off'`.
+- [x] **TASK-15:** Add a case that the default is `'off'`, a valid value is kept, and an invalid stored value falls back to `'off'`.
 
 #### [MODIFY] `src/ui/views/__tests__/SettingsView.test.tsx`
 - [ ] **TASK-16:** Add cases that the control shows and saves each of the three values, and that the status line appears only when the setting is on and follows the Allow in incognito state.
