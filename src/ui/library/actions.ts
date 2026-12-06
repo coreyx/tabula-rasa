@@ -221,6 +221,13 @@ export function useActions() {
         if (ok && !title) lib.setEditing({ kind: 'group', id });
         return ok ? id : null;
       },
+      /** Copies tabs in place (each copy right after its original) as one undoable change. */
+      async duplicateTabs(ids: Id[]) {
+        const newIds = Object.fromEntries(ids.map((id) => [id, newId()]));
+        const ok = await run(ids.length === 1 ? t('opDuplicateTab', 'Duplicate tab') : t('opDuplicateTabs', 'Duplicate $1 tabs', [ids.length]), (s) => ops.duplicateTabs(s, ids, newIds));
+        lib.setSelection(emptySelection());
+        return ok;
+      },
       renameTab: (id: Id, title: string) => run(t('opRenameTab', 'Rename tab'), (s) => ops.updateTab(s, id, { title }), { quiet: true }),
       editTabUrl: async (id: Id, typed: string) => {
         const url = normalizeEditedUrl(typed);

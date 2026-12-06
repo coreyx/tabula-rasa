@@ -38,15 +38,15 @@ None at this time.
 
 #### [MODIFY] `src/ui/library/actions.ts`
 
-- [ ] **TASK-3:** Tests in `src/ui/library/__tests__/actions.test.tsx`, written first: `duplicateTabs(ids)` adds the copies, shows a toast with Undo, and Undo removes them again; the label reads "Duplicate tab" for one and "Duplicate $1 tabs" for several; the selection is cleared afterwards.
-- [ ] **TASK-4:** Add `actions.duplicateTabs(ids)`, built with `newId()` per tab and `run(...)` so it is one undoable change. Add the `opDuplicateTab` / `opDuplicateTabs` labels.
+- [x] **TASK-3:** Tests in `src/ui/library/__tests__/actions.test.tsx`, written first: `duplicateTabs(ids)` adds the copies, shows a toast with Undo, and Undo removes them again; the label reads "Duplicate tab" for one and "Duplicate $1 tabs" for several; the selection is cleared afterwards.
+- [x] **TASK-4:** Add `actions.duplicateTabs(ids)`, built with `newId()` per tab and `run(...)` so it is one undoable change. Add the `opDuplicateTab` / `opDuplicateTabs` labels.
 
 ### Tab menus
 
 #### [MODIFY] `src/ui/library/TabRow.tsx` and `src/ui/dashboard/ActionBar.tsx`
 
-- [ ] **TASK-5:** Component tests, written first: the tab right-click menu has "Duplicate" for one tab and "Duplicate $1 tabs" when several are selected; the selection bar has a Duplicate button for tab selections and none for group selections; choosing either adds the copies.
-- [ ] **TASK-6:** Add the "Duplicate" item to `TabRow`'s menu (after "Move to a new group"), a `D` shortcut on a focused row (listed in the shortcuts help beside `M` and `S`), and a "Duplicate" button in `ActionBar` for tab selections.
+- [x] **TASK-5:** Component tests, written first: the tab right-click menu has "Duplicate" for one tab and "Duplicate $1 tabs" when several are selected; the selection bar has a Duplicate button for tab selections and none for group selections; choosing either adds the copies.
+- [x] **TASK-6:** Add the "Duplicate" item to `TabRow`'s menu (after "Move to a new group"), a `D` shortcut on a focused row (listed in the shortcuts help beside `M` and `S`), and a "Duplicate" button in `ActionBar` for tab selections.
 
 ### New group button
 
