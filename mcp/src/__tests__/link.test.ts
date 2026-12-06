@@ -115,7 +115,8 @@ describe('HostLink', () => {
         s.write(encodeLine({ type: 'response', id: 'nobody', ok: true, result: 1 }));
         s.write(encodeLine({ type: 'hello', protocol: PROTOCOL, side: 'host', version: '1' }));
         s.write(encodeLine({ type: 'response', id: m.id, ok: false, error: { code: 'locked', message: 'Locked.' } }));
-        s.destroy();
+        // end() flushes the replies before closing; destroy() can drop them on a Windows pipe.
+        s.end();
       }
     });
     const l = link(path);

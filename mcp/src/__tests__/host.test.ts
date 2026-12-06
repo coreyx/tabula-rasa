@@ -232,13 +232,13 @@ describe('host lifecycle', () => {
     const a = await client(opts.socketPath);
     a.login();
     await until(() => host.clientCount() === 1);
-    // Even if the socket file was already removed by hand, leaving still succeeds.
-    await rm(opts.socketPath);
+    // Even if the socket file was already removed by hand, leaving still succeeds. (A Windows pipe has no file.)
+    if (opts.socketDir) await rm(opts.socketPath);
     stdin.end();
     await until(() => exits.length === 1);
     expect(exits).toEqual([0]);
     await until(a.closed);
-    expect(existsSync(opts.socketPath)).toBe(false);
+    if (opts.socketDir) expect(existsSync(opts.socketPath)).toBe(false);
     // No "left" goes to a Chrome that has already gone.
     expect(toChrome.some((m) => m.event === 'left')).toBe(false);
     await host.shutdown(5);

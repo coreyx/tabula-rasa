@@ -37,7 +37,7 @@ status: approved
 
 #### [MODIFY] `mcp/src/__tests__/host.test.ts`, `install.test.ts`
 
-- [ ] **TASK-2:** Skip on Windows, each with its reason, the tests that cannot apply to a named pipe: the three that remove, check or set the mode of a socket file in `host.test.ts` (stale socket file removal, the file's existence, its `0600` mode), and the two in `install.test.ts` that run the POSIX launcher. Use `it.skipIf(process.platform === 'win32')` with a comment naming the reason. Every skipped test keeps running on Linux. The Windows launcher keeps its existing test.
+- [x] **TASK-2:** Skip on Windows, each with its reason, the tests that cannot apply to a named pipe: the three that remove, check or set the mode of a socket file in `host.test.ts` (stale socket file removal, the file's existence, its `0600` mode), and the two in `install.test.ts` that run the POSIX launcher. Use `it.skipIf(process.platform === 'win32')` with a comment naming the reason. Every skipped test keeps running on Linux. The Windows launcher keeps its existing test.
 
 ### Keeping it working
 
