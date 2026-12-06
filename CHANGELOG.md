@@ -7,6 +7,11 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Added
+- Duplicate saved tabs: "Duplicate" in a tab's menu, the D key on a focused tab, and a Duplicate button in the
+  selection bar copy one tab or many. Each copy sits right after its original in the same group (the star is not
+  copied), works in locked groups, and one Undo reverses it.
+- A "New group" button at the top of the group list creates an empty group in the open folder, or in Unfiled from
+  All groups and Unfiled.
 - Save incognito tabs: a new setting, "Include incognito tabs when saving" in Settings under Saving, is off by
   default. Choose "Yes, and ask every time" to have saves you start keep incognito tabs open and ask whether to
   save them, or "Yes, automatically" to save them in their own "Incognito – <date>" group. The question comes as a

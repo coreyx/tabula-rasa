@@ -5,9 +5,11 @@
 import { benchLibrary } from './bench';
 import { expect, seed, test } from './fixtures';
 
-// The budgets are for a mid-range laptop. Shared CI runners are slower and noisier, so CI allows twice the time and
-// still catches real regressions; run `npm run e2e` locally to check the exact budgets.
-const slack = process.env.CI ? 2 : 1;
+// The budgets are for a mid-range laptop and are checked exactly when run locally (`npm run e2e`). Shared CI runners
+// are slower and vary a lot from run to run (the first card took 716 to 1,175 ms there against 400 to 500 ms locally),
+// so CI allows three times the time: still far below what a real regression such as rendering every group at once
+// costs, without failing on a slow runner.
+const slack = process.env.CI ? 3 : 1;
 
 test('20,000 tabs render and search within budget', async ({ dashboard: page }) => {
   test.setTimeout(90_000);

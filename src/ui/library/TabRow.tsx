@@ -58,6 +58,7 @@ export const TabRow = memo(function TabRow({ tab, group }: Props) {
       { label: tab.starred ? t('unstar', 'Unstar') : t('star', 'Star'), icon: 'star', onSelect: () => void actions.toggleTabStar(ids) },
       { label: t('moveTo', 'Move to…'), icon: 'move', shortcut: 'M', onSelect: () => picker.pickTabsDestination(ids) },
       { label: t('newGroupFromTabs', 'Move to a new group'), icon: 'plus', onSelect: () => void actions.tabsToNewGroup(ids, group.folderId) },
+      { label: many ? t('duplicateTabs', 'Duplicate $1 tabs', [ids.length]) : t('duplicate', 'Duplicate'), icon: 'copy', shortcut: 'D', onSelect: () => void actions.duplicateTabs(ids) },
       {
         label: t('copy', 'Copy'),
         icon: 'copy',
@@ -82,6 +83,7 @@ export const TabRow = memo(function TabRow({ tab, group }: Props) {
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); void actions.deleteTabs(ids); }
     else if (e.key === 'x' || e.key === ' ') { e.preventDefault(); select(e.shiftKey); }
     else if (e.key === 'm') { e.preventDefault(); picker.pickTabsDestination(ids); }
+    else if (e.key === 'd') { e.preventDefault(); void actions.duplicateTabs(ids); }
     else if (e.key === 's') { e.preventDefault(); void actions.toggleTabStar(ids); }
     else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); menu.open(items(), e.currentTarget as HTMLElement, title); }
   };
