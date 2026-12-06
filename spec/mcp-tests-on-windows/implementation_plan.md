@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Connector tests: run on Windows
@@ -23,7 +23,7 @@ status: draft
 
 ## Open Questions
 
-1. Should CI get a Windows job for the connector's unit tests (`mcp/` only, on `windows-latest`), so these tests can't rot again? It adds a few minutes to a run and no cost on a public repository. **Recommendation:** yes, as a separate small job, because the Windows path is the one nobody exercises otherwise.
+1. (Settled: yes, as recommended; see TASK-3.) Should CI get a Windows job for the connector's unit tests (`mcp/` only, on `windows-latest`), so these tests can't rot again? It adds a few minutes to a run and no cost on a public repository. **Recommendation:** yes, as a separate small job, because the Windows path is the one nobody exercises otherwise.
 
 ## Proposed Changes
 
