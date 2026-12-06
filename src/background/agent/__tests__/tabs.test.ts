@@ -93,6 +93,13 @@ describe('list_open_tabs', () => {
 });
 
 describe('save_open_tabs', () => {
+  it('still skips incognito tabs when the user lets manual saves include them', async () => {
+    const { ids, service } = await setup('write', { incognitoSaving: 'auto' });
+    fake()._tabs.find((t) => t.id === ids[0])!.incognito = true;
+    const r = await service.handle('save_open_tabs', { summary: 'Save', tabIds: [ids[0], ids[2]], target: { newGroup: { title: 'S' } } }, client);
+    expect(r.ok && r.result).toMatchObject({ saved: 1, skipped: [{ tabId: ids[0], reason: 'not-saveable' }] });
+  });
+
   it('saves three chosen tabs into a new "Shopping" group in "Home" and leaves them open (AC 5.2)', async () => {
     const { ids, service, store } = await setup();
     const r = await service.handle(

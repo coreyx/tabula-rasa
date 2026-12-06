@@ -10,9 +10,12 @@ import { onActionClicked, onMessage, onNotificationClicked } from '../actions';
 import { onMenuClicked } from '../menus';
 import {
   closeSavedTabs,
+  confirmIncognitoSave,
+  dismissIncognitoSave,
   handleSaveMessage,
   isEligible,
   markSaving,
+  pendingIncognitoSaves,
   saveByMode,
   saveTabs,
   selectTabs,
@@ -113,7 +116,7 @@ describe('selectTabs', () => {
     expect(await selectTabs('group', { tab: g })).toHaveLength(2);
   });
 
-  it("never selects Tabula Rasa's pages, the new tab page, empty or incognito tabs", async () => {
+  it("never selects Tabula Rasa's pages, the new tab page, empty tabs, or incognito tabs while the setting is off", async () => {
     fake()._openWindow([
       { url: dashUrl() },
       { url: 'chrome://newtab/' },
@@ -412,5 +415,140 @@ describe('page messages', () => {
     expect(r.ok).toBe(false);
     expect(r.error).toBeTruthy();
     (chrome.storage.local as unknown as { failNextSet: number }).failNextSet = 0;
+  });
+});
+
+describe('saving incognito tabs', () => {
+  /** Tab urls still open, in order. */
+  const openUrls = () => fake()._tabs.map((t) => t.url);
+  /** The waiting questions kept in session storage. */
+  const heldKeys = async () => Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('tr-incognito:'));
+  /** One normal tab, two incognito tabs. */
+  const mixedWindow = () =>
+    fake()._openWindow([{ url: 'https://n.example/' }, { url: 'https://i1.example/', incognito: true }, { url: 'https://i2.example/', incognito: true }]);
+
+  it('off: leaves incognito tabs alone and asks nothing', async () => {
+    await setSettings({ saveInBackground: true });
+    mixedWindow();
+    const r = await saveByMode('all');
+    expect(r.saved).toBe(1);
+    expect(openUrls()).toEqual(['https://i1.example/', 'https://i2.example/']);
+    expect(fake()._notifications).toHaveLength(0);
+    expect(fake().action._badge.text).toBe('');
+  });
+
+  it('auto: saves them in their own "Incognito – " group, closes them, and keeps the other tabs in their usual group', async () => {
+    await setSettings({ incognitoSaving: 'auto', saveInBackground: true });
+    mixedWindow();
+    const r = await saveByMode('all');
+    expect(r.saved).toBe(3);
+    const groups = await libraryGroups();
+    const incognito = groups.find((g) => g.title.startsWith('Incognito – '))!;
+    expect(incognito.tabs.map((t) => t.url)).toEqual(['https://i1.example/', 'https://i2.example/']);
+    expect(groups.find((g) => g !== incognito)!.tabs.map((t) => t.url)).toEqual(['https://n.example/']);
+    expect(openUrls().some((u) => u?.includes('.example/'))).toBe(false);
+  });
+
+  it('auto: puts the incognito group in the chosen folder, and auto-sort rules do not pull its tabs out', async () => {
+    await chrome.storage.local.set({
+      ...stateToKeys(createFolder(createFolder(emptyState(), { id: 'f1', name: 'F' }), { id: 'dev', name: 'Dev' })),
+      [RULES_KEY]: [{ id: 'r', match: 'domain', pattern: 'i1.example', folderId: 'dev', enabled: true }],
+    });
+    await setSettings({ incognitoSaving: 'auto', saveInBackground: true });
+    mixedWindow();
+    await saveTabs(await selectTabs('all-windows'), { incognito: 'auto', folderId: 'f1' });
+    const incognito = (await libraryGroups()).find((g) => g.title.startsWith('Incognito – '))!;
+    expect(incognito.folderId).toBe('f1');
+    expect(incognito.tabs.map((t) => t.url)).toContain('https://i1.example/');
+  });
+
+  it('ask: saves and closes the normal tabs, keeps incognito ones open, and asks with two buttons', async () => {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    mixedWindow();
+    const r = await saveByMode('all');
+    expect(r.saved).toBe(1);
+    expect(await libraryGroups()).toHaveLength(1);
+    expect(openUrls()).toEqual(['https://i1.example/', 'https://i2.example/']);
+    const n = fake()._notifications.at(-1)!;
+    expect((n.opts as { buttons: { title: string }[] }).buttons.map((b) => b.title)).toEqual(['Save them', 'Leave open']);
+    expect(await heldKeys()).toEqual([n.id]);
+    expect(await pendingIncognitoSaves()).toEqual([{ id: n.id, count: 2 }]);
+  });
+
+  it('ask: a selection of only incognito tabs asks at once and saves nothing', async () => {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    fake()._openWindow([{ url: 'https://i1.example/', incognito: true }]);
+    const r = await saveByMode('all');
+    expect(r.saved).toBe(0);
+    expect(await libraryGroups()).toHaveLength(0);
+    expect(fake()._notifications).toHaveLength(1);
+    expect(openUrls()).toEqual(['https://i1.example/']);
+  });
+
+  it('confirming saves the tabs still open into an Incognito group and closes them, skipping one closed since', async () => {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    mixedWindow();
+    await saveByMode('all');
+    const id = fake()._notifications.at(-1)!.id;
+    fake()._tabs.splice(fake()._tabs.findIndex((t) => t.url === 'https://i2.example/'), 1);
+    const r = await confirmIncognitoSave(id);
+    expect(r?.saved).toBe(1);
+    const g = (await libraryGroups()).find((x) => x.title.startsWith('Incognito – '))!;
+    expect(g.tabs.map((t) => t.url)).toEqual(['https://i1.example/']);
+    expect(openUrls()).not.toContain('https://i1.example/');
+    expect(await heldKeys()).toEqual([]);
+    expect(fake()._clearedNotifications).toContain(id);
+    // A second answer to the same question does nothing.
+    expect(await confirmIncognitoSave(id)).toBeUndefined();
+  });
+
+  it('dismissing leaves the tabs open, saves nothing, and forgets the question', async () => {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    mixedWindow();
+    await saveByMode('all');
+    await dismissIncognitoSave(fake()._notifications.at(-1)!.id);
+    expect(openUrls()).toEqual(['https://i1.example/', 'https://i2.example/']);
+    expect(await libraryGroups()).toHaveLength(1);
+    expect(await heldKeys()).toEqual([]);
+    expect(fake().action._badge.text).toBe('');
+  });
+
+  it('with notifications blocked, ask shows the badge and opens the dashboard; answering clears the badge', async () => {
+    fake()._notificationPermission = 'denied';
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    mixedWindow();
+    await saveByMode('all');
+    expect(fake()._notifications).toHaveLength(0);
+    expect(fake().action._badge).toMatchObject({ text: '!', title: '2 incognito tabs waiting' });
+    expect(fake()._tabs.some((t) => t.url === dashUrl())).toBe(true);
+    const [{ id }] = await pendingIncognitoSaves();
+    await dismissIncognitoSave(id);
+    expect(fake().action._badge.text).toBe('');
+  });
+
+  it('a click on the notification leaves the tabs open; only the first button saves', async () => {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    mixedWindow();
+    await saveByMode('all');
+    const id = fake()._notifications.at(-1)!.id;
+    await onNotificationClicked(id);
+    expect(openUrls()).toEqual(['https://i1.example/', 'https://i2.example/']);
+    expect(await heldKeys()).toEqual([]);
+    await saveByMode('all');
+    const second = fake()._notifications.at(-1)!.id;
+    await onNotificationClicked(second, 1);
+    expect(openUrls()).toEqual(['https://i1.example/', 'https://i2.example/']);
+    await saveByMode('all');
+    await onNotificationClicked(fake()._notifications.at(-1)!.id, 0);
+    expect(openUrls().some((u) => u?.includes('i1.example'))).toBe(false);
+  });
+
+  it('drops a waiting question once all of its tabs are gone', async () => {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    mixedWindow();
+    await saveByMode('all');
+    fake()._tabs.length = 0;
+    expect(await pendingIncognitoSaves()).toEqual([]);
+    expect(await heldKeys()).toEqual([]);
   });
 });
