@@ -7,6 +7,13 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Added
+- Save incognito tabs: a new setting, "Include incognito tabs when saving" in Settings under Saving, is off by
+  default. Choose "Yes, and ask every time" to have saves you start keep incognito tabs open and ask whether to
+  save them, or "Yes, automatically" to save them in their own "Incognito – <date>" group. The question comes as a
+  notification with Save them and Leave open; if notifications are blocked it also shows a badge on the toolbar button
+  and a banner in the popup and dashboard. Chrome only shows incognito tabs to the extension when "Allow in
+  incognito" is on, and Settings says whether it is. Saved incognito tabs are stored permanently in your library,
+  backups and exports. History, automatic backups, crash protection, the Live panel and agent saves still skip them.
 - Agent access: AI agents on your computer can read and organize your library through a local MCP connector in
   `mcp/`, which talks to the extension through Chrome's native messaging. Turn it on in Settings under Agent access,
   as Read only or Read and change. Every agent change is snapshotted first and rolled back if it can't be saved; it
@@ -21,6 +28,11 @@ All notable changes to Tabula Rasa are documented here. The format follows
   a double-click on the edge resets it. On a narrow window the pane takes at most half the width.
 
 ### Changed
+- Saving tabs from several windows at once (All windows from the toolbar menu, the dashboard or the right-click
+  menu, and agent saves) now makes one group per window, titled "<date> – Window 1", "<date> – Window 2" and so on,
+  instead of one big group. Auto-sort rules still apply inside each window, and saving into an existing group is not
+  split. It is on by default; turn off "Save each window as its own group" in Settings under Saving to get a single
+  group again. Groups saved earlier are not split, since a saved tab doesn't record its window.
 - The toolbar button now opens the save menu by default on new installs, so a first click offers This tab, This
   window and All windows instead of saving and closing every tab. Installs that already have a toolbar setting keep
   it, and "Save all tabs" is still one change away in Settings.
@@ -30,6 +42,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
   Chrome doesn't give an already-running extension the connector API when the permission is granted, so Settings now
   says the extension needs a restart and offers a **Restart Tabula Rasa** button; after it, the connector connects on
   its own. A step-by-step guide to setting up agent access is in `docs/agent-access.md`.
+- Connector tests: the mcp/ unit tests now run on Windows (they listened on socket files, which Windows can't do,
+  and now use a named pipe there), and CI runs them on a Windows runner. Tests and CI only; nothing changes for users.
 - Browser tests: the sub-folder drop tests no longer fail at random (they clicked a folder inside the drag
   library's 50 ms click guard after a drop), and the native host test is skipped on Windows, where Chromium reads
   host manifests from the registry. Tests only; nothing changes for users.

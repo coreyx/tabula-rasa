@@ -134,3 +134,47 @@ describe('service worker registration', () => {
     for (let i = 0; i < 10; i++) await tick();
   });
 });
+
+describe('notification buttons, through the registered listeners', () => {
+  /** Saves with one normal and one incognito tab in "ask" mode and returns the incognito question's id. */
+  async function askAboutOneTab(): Promise<string> {
+    await setSettings({ incognitoSaving: 'ask', saveInBackground: true });
+    fake()._openWindow([{ url: 'https://n.example/' }, { url: 'https://i.example/', incognito: true }]);
+    const { saveByMode } = await import('../save');
+    await saveByMode('all');
+    return fake()._notifications.at(-1)!.id;
+  }
+  const incognitoTabOpen = () => fake()._tabs.some((t) => t.url === 'https://i.example/');
+
+  beforeEach(() => registerAll());
+
+  it('"Save them" saves the incognito tab', async () => {
+    const id = await askAboutOneTab();
+    await fake().notifications.onButtonClicked.fire(id, 0);
+    for (let i = 0; i < 10; i++) await tick();
+    expect(incognitoTabOpen()).toBe(false);
+    expect(Object.values(fake().storage.local.data).some((v) => JSON.stringify(v).includes('https://i.example/'))).toBe(true);
+  });
+
+  it('"Leave open" leaves the tab open and saves nothing', async () => {
+    const id = await askAboutOneTab();
+    await fake().notifications.onButtonClicked.fire(id, 1);
+    for (let i = 0; i < 10; i++) await tick();
+    expect(incognitoTabOpen()).toBe(true);
+    expect(Object.values(fake().storage.local.data).some((v) => JSON.stringify(v).includes('https://i.example/'))).toBe(false);
+  });
+
+  it('clicking the notification itself leaves the tab open', async () => {
+    const id = await askAboutOneTab();
+    await fake().notifications.onClicked.fire(id);
+    for (let i = 0; i < 10; i++) await tick();
+    expect(incognitoTabOpen()).toBe(true);
+    expect(fake()._clearedNotifications).toContain(id);
+  });
+
+  it('the "saved" notification still opens the dashboard', async () => {
+    await fake().notifications.onClicked.fire('tr-saved:1');
+    for (let i = 0; i < 10; i++) await tick();
+    expect(fake()._tabs.some((t) => t.url === dashUrl())).toBe(true);
+  });
+});

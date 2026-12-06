@@ -184,6 +184,12 @@ export function createChromeFake() {
   const api = {
     /** Test helper: whether "Allow access to file URLs" is on for the extension. */
     _fileAccess: false,
+    /** Test helper: whether "Allow in incognito" is on for the extension. */
+    _incognitoAccess: false,
+    /** Test helper: what `notifications.getPermissionLevel` answers. */
+    _notificationPermission: 'granted' as 'granted' | 'denied',
+    /** Test helper: ids passed to `notifications.clear`, oldest first. */
+    _clearedNotifications: [] as string[],
     _tabs: tabs,
     _windows: windows,
     _groups: groups,
@@ -235,6 +241,7 @@ export function createChromeFake() {
     },
     extension: {
       isAllowedFileSchemeAccess: async () => api._fileAccess,
+      isAllowedIncognitoAccess: async () => api._incognitoAccess,
     },
     runtime: {
       id: 'fakeextensionid',
@@ -421,7 +428,14 @@ export function createChromeFake() {
       async setPopup(p: { popup: string }) {
         api.action._popup = p.popup;
       },
-      async setBadgeText() {},
+      /** Last badge text and tooltip the extension set. */
+      _badge: { text: '', title: '' },
+      async setBadgeText(d: { text: string }) {
+        api.action._badge.text = d.text;
+      },
+      async setTitle(d: { title: string }) {
+        api.action._badge.title = d.title;
+      },
       async setBadgeBackgroundColor() {},
     },
     sidePanel: {
@@ -436,8 +450,12 @@ export function createChromeFake() {
         api._notifications.push({ id, opts });
         return id;
       },
-      async clear() {
+      async clear(id: string) {
+        api._clearedNotifications.push(id);
         return true;
+      },
+      async getPermissionLevel() {
+        return api._notificationPermission;
       },
     },
     alarms: {

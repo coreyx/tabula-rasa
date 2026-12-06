@@ -95,6 +95,33 @@ function Choice<T extends string>({
   );
 }
 
+/**
+ * Says whether Chrome lets the extension see incognito tabs. Saving incognito tabs does nothing without "Allow in
+ * incognito", and only Chrome's extensions page can turn that on, so the line points there. Shows nothing until the
+ * answer is known, and nothing if Chrome can't say.
+ */
+function IncognitoAccessStatus() {
+  const [allowed, setAllowed] = useState<boolean | undefined>();
+  useEffect(() => {
+    let live = true;
+    void Promise.resolve()
+      .then(() => chrome.extension.isAllowedIncognitoAccess())
+      .then((v) => live && setAllowed(v))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (allowed === undefined) return null;
+  return (
+    <p className={'v-sub' + (allowed ? '' : ' v-warn')} role="status">
+      {allowed
+        ? t('seIncogOn', 'Allowed in incognito.')
+        : t('seIncogBlocked', 'Allow in incognito is off for Tabula Rasa, so this has no effect. Turn it on at chrome://extensions.')}
+    </p>
+  );
+}
+
 // ---------------- View ----------------
 
 export function SettingsView() {
@@ -239,6 +266,7 @@ function savingRows(s: Settings, set: SetFn): Row[] {
   ];
   const rows: [keyof Settings, string, string | undefined][] = [
     ['closeOnSave', t('seCloseOnSave', 'Close tabs after saving them'), undefined],
+    ['groupByWindow', t('seGroupByWindow', 'Save each window as its own group'), t('seGroupByWindowH', 'When a save takes tabs from several windows, each window becomes its own group.')],
     ['includePinned', t('seIncludePinned', 'Include pinned tabs'), t('seIncludePinnedH', 'Saving a whole window always includes them.')],
     ['includeGrouped', t('seIncludeGrouped', 'Include tabs in tab groups'), t('seIncludeGroupedH', 'Tab group names and colours are saved too.')],
     ['rejectDuplicates', t('seRejectDup', 'Don’t save a tab that is already saved'), undefined],
@@ -246,6 +274,13 @@ function savingRows(s: Settings, set: SetFn): Row[] {
     ['showSaveNotification', t('seSaveNotif', 'Show a notification after saving'), undefined],
     ['showContextMenus', t('seMenus', 'Add Tabula Rasa to the right-click menu'), undefined],
   ];
+  const incognito = [
+    { value: 'off' as const, label: t('seIncogOff', 'No') },
+    { value: 'ask' as const, label: t('seIncogAsk', 'Yes, and ask every time') },
+    { value: 'auto' as const, label: t('seIncogAuto', 'Yes, automatically') },
+  ];
+  const incognitoLabel = t('seIncog', 'Include incognito tabs when saving');
+  const incognitoHint = t('seIncogH', 'These tabs are stored permanently in your library, backups and exports. Only saves you start yourself include them.');
   return [
     {
       key: 'toolbarAction',
@@ -254,6 +289,17 @@ function savingRows(s: Settings, set: SetFn): Row[] {
       render: () => <Choice label={t('seToolbar', 'When I click the toolbar button')} value={s.toolbarAction} options={toolbar} onChange={(v) => set({ toolbarAction: v })} />,
     },
     ...rows.map(([key, label, hint]) => toggleRow(s, set, key, label, hint)),
+    {
+      key: 'incognitoSaving',
+      label: incognitoLabel,
+      keywords: [...incognito.map((o) => o.label), incognitoHint].join(' '),
+      render: () => (
+        <>
+          <Choice label={incognitoLabel} hint={incognitoHint} value={s.incognitoSaving} options={incognito} onChange={(v) => set({ incognitoSaving: v })} />
+          {s.incognitoSaving !== 'off' && <IncognitoAccessStatus />}
+        </>
+      ),
+    },
   ];
 }
 

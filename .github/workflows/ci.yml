@@ -16,7 +16,7 @@ jobs:
       image: node:22
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install dependencies
         run: npm ci
@@ -43,10 +43,10 @@ jobs:
       - name: Package
         run: npm run zip
 
-      # GitHub fails any workflow that names upload-artifact@v3, even in a skipped step, so v4 is the only choice.
-      # Forgejo's artifact server implements the v4 protocol in recent releases.
+      # GitHub fails any workflow that names upload-artifact@v3, even in a skipped step, so use v4 or later.
+      # Forgejo's artifact server implements the v4 protocol in recent releases; if it rejects a newer major, pin v4 there.
       - name: Upload extension zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tabula-rasa-extension
           path: tabula-rasa-*.zip
@@ -60,7 +60,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install dependencies
         run: npm ci
@@ -72,3 +72,23 @@ jobs:
         run: npm run e2e
         env:
           CI: 'true'
+
+  # The connector uses a named pipe and a .cmd launcher on Windows, which the Linux jobs never run. This runs its
+  # unit tests there so that path cannot break unnoticed. Only mcp/ runs: the rest of the suite is platform-neutral
+  # and already covered above, and the coverage thresholds apply to the Linux run.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Connector unit tests
+        run: npm test -- mcp

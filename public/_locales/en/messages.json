@@ -998,6 +998,21 @@
   "importExport": {
     "message": "Import and export"
   },
+  "incLeaveOpen": {
+    "message": "Leave open"
+  },
+  "incPromptHint": {
+    "message": "Saving them keeps them permanently in your library, backups and exports."
+  },
+  "incPromptMany": {
+    "message": "$1 incognito tabs weren’t saved."
+  },
+  "incPromptOne": {
+    "message": "1 incognito tab wasn’t saved."
+  },
+  "incSaveThem": {
+    "message": "Save them"
+  },
   "ioAndMore": {
     "message": "and $1 more"
   },
@@ -1856,6 +1871,12 @@
   "seGeneral": {
     "message": "General"
   },
+  "seGroupByWindow": {
+    "message": "Save each window as its own group"
+  },
+  "seGroupByWindowH": {
+    "message": "When a save takes tabs from several windows, each window becomes its own group."
+  },
   "seGroupSort": {
     "message": "Sort groups by"
   },
@@ -1882,6 +1903,27 @@
   },
   "seIncludePinnedH": {
     "message": "Saving a whole window always includes them."
+  },
+  "seIncog": {
+    "message": "Include incognito tabs when saving"
+  },
+  "seIncogAsk": {
+    "message": "Yes, and ask every time"
+  },
+  "seIncogAuto": {
+    "message": "Yes, automatically"
+  },
+  "seIncogBlocked": {
+    "message": "Allow in incognito is off for Tabula Rasa, so this has no effect. Turn it on at chrome://extensions."
+  },
+  "seIncogH": {
+    "message": "These tabs are stored permanently in your library, backups and exports. Only saves you start yourself include them."
+  },
+  "seIncogOff": {
+    "message": "No"
+  },
+  "seIncogOn": {
+    "message": "Allowed in incognito."
   },
   "seKeyDelete": {
     "message": "Delete"

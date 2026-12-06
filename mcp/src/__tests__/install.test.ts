@@ -76,6 +76,10 @@ describe('checkExtensionId', () => {
   });
 });
 
+// Windows has no POSIX file modes and cannot run the POSIX launcher script, so those checks are left out there; the
+// rest of each test still runs, and the .cmd launcher has its own test below.
+const posix = process.platform !== 'win32';
+
 describe('install', () => {
   it('copies the bundle, writes a launcher that runs it with this Node, and registers only this extension (AC 2.1, 2.2, 2.3)', async () => {
     const { ctx, text } = context();
@@ -87,11 +91,13 @@ describe('install', () => {
     await rm(join(dir, 'build'), { recursive: true });
 
     const launcher = launcherPath(ctx);
-    expect(mode(launcher)).toBe(0o700);
-    expect(mode(paths.installDir)).toBe(0o700);
+    if (posix) expect(mode(launcher)).toBe(0o700);
+    if (posix) expect(mode(paths.installDir)).toBe(0o700);
     // Chrome passes the extension's origin; the launcher starts the host role and passes the rest on.
-    const args = JSON.parse(execFileSync(launcher, [`chrome-extension://${ID}/`]).toString()) as string[];
-    expect(args).toEqual(['host', `chrome-extension://${ID}/`]);
+    if (posix) {
+      const args = JSON.parse(execFileSync(launcher, [`chrome-extension://${ID}/`]).toString()) as string[];
+      expect(args).toEqual(['host', `chrome-extension://${ID}/`]);
+    }
 
     const manifest = JSON.parse(readFileSync(paths.manifestFile, 'utf8')) as Record<string, unknown>;
     expect(manifest).toEqual({
@@ -103,7 +109,7 @@ describe('install', () => {
     });
 
     expect(await readSecret(paths.secretFile)).toMatch(/^[0-9a-f]{64}$/);
-    expect(mode(paths.secretFile)).toBe(0o600);
+    if (posix) expect(mode(paths.secretFile)).toBe(0o600);
 
     // The agent configuration names this Node and the installed bundle by absolute path (AC 2.4).
     expect(text()).toContain(JSON.stringify(process.execPath));
@@ -137,7 +143,7 @@ describe('install', () => {
     paths.secretFile = join(paths.installDir, 'secret');
     const { ctx } = context();
     await install(ID, ctx);
-    expect(JSON.parse(execFileSync(launcherPath(ctx)).toString())).toEqual(['host']);
+    if (posix) expect(JSON.parse(execFileSync(launcherPath(ctx)).toString())).toEqual(['host']);
   });
 
   it('on Windows writes a .cmd launcher, the registry key and the WSL configuration (AC 2.2, 2.4)', async () => {

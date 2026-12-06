@@ -19,6 +19,37 @@ describe('toolbar click default', () => {
   });
 });
 
+describe('save each window as its own group', () => {
+  it('is on by default, also for settings saved before it existed', () => {
+    expect(DEFAULT_SETTINGS.groupByWindow).toBe(true);
+    expect(normalizeSettings(undefined).groupByWindow).toBe(true);
+    expect(normalizeSettings({ closeOnSave: false }).groupByWindow).toBe(true);
+  });
+
+  it('keeps a stored choice and ignores a value that is not true or false', () => {
+    expect(normalizeSettings({ groupByWindow: false }).groupByWindow).toBe(false);
+    expect(normalizeSettings({ groupByWindow: true }).groupByWindow).toBe(true);
+    expect(normalizeSettings({ groupByWindow: 'no' }).groupByWindow).toBe(true);
+    expect(normalizeSettings({ groupByWindow: 0 }).groupByWindow).toBe(true);
+  });
+});
+
+describe('saving incognito tabs', () => {
+  it('is off by default, also for settings saved before it existed', () => {
+    expect(DEFAULT_SETTINGS.incognitoSaving).toBe('off');
+    expect(normalizeSettings(undefined).incognitoSaving).toBe('off');
+    expect(normalizeSettings({ closeOnSave: false }).incognitoSaving).toBe('off');
+  });
+
+  it('keeps each valid mode', () => {
+    for (const mode of ['off', 'ask', 'auto'] as const) expect(normalizeSettings({ incognitoSaving: mode }).incognitoSaving).toBe(mode);
+  });
+
+  it('falls back to off for a stored value it does not know', () => {
+    for (const bad of ['always', true, 1, null, ['auto']]) expect(normalizeSettings({ incognitoSaving: bad }).incognitoSaving).toBe('off');
+  });
+});
+
 describe('agent access settings', () => {
   it('are off with 20 snapshots by default, also for settings saved before they existed (AC 1.1)', () => {
     expect(DEFAULT_SETTINGS.agentAccess).toBe('off');
