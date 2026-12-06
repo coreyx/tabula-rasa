@@ -12,6 +12,7 @@ import type { Store } from '../core/store';
 import {
   errorMessage,
   FAILED_NOTIFICATION_PREFIX,
+  INCOGNITO_NOTIFICATION_PREFIX,
   loadedStore,
   notify,
   openDashboard,
@@ -221,6 +222,72 @@ export interface SaveResult {
   /** Browser ids of the tabs skipped as duplicates. */
   duplicateTabIds: number[];
   error?: string;
+}
+
+// ---------------- Incognito tabs held back for a yes/no (incognitoSaving: 'ask') ----------------
+
+/** What is kept, per question, in session storage: the held-back tabs and how the save that held them was set up. */
+export interface HeldIncognito {
+  tabIds: number[];
+  folderId?: Id | null;
+  targetGroupId?: Id;
+  close?: boolean;
+  title?: string;
+}
+
+/** One waiting question, as the banner and the badge see it. */
+export interface PendingIncognito {
+  id: string;
+  /** Held-back tabs that are still open. */
+  count: number;
+}
+
+/**
+ * Lists the questions still waiting for an answer. Held-back tabs that were closed in the meantime are dropped, and a
+ * question with none left is removed, so the count shown to the user is the number of tabs a "Save them" would save.
+ * Session storage is used so a question never outlives the browser session: after a restart the tabs are gone anyway.
+ */
+export async function pendingIncognitoSaves(): Promise<PendingIncognito[]> {
+  const all = await chrome.storage.session.get(null);
+  const entries = Object.entries(all).filter(([k]) => k.startsWith(INCOGNITO_NOTIFICATION_PREFIX));
+  if (!entries.length) return [];
+  const open = new Set((await chrome.tabs.query({})).filter((t) => t.incognito).map((t) => t.id));
+  const out: PendingIncognito[] = [];
+  const gone: string[] = [];
+  for (const [id, value] of entries) {
+    const held = value as HeldIncognito;
+    const count = held.tabIds.filter((tabId) => open.has(tabId)).length;
+    if (count) out.push({ id, count });
+    else gone.push(id);
+  }
+  if (gone.length) await chrome.storage.session.remove(gone);
+  return out.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * Shows "!" on the toolbar icon, with a tooltip, while a question is waiting, and clears it otherwise. It is the
+ * signal that still works when notifications are blocked in Chrome or Windows.
+ */
+export async function updateIncognitoBadge(): Promise<void> {
+  try {
+    const waiting = (await pendingIncognitoSaves()).reduce((n, p) => n + p.count, 0);
+    await chrome.action.setBadgeText({ text: waiting ? '!' : '' });
+    if (waiting) await chrome.action.setBadgeBackgroundColor({ color: '#d97706' });
+    await chrome.action.setTitle({
+      title: waiting ? `${waiting} incognito ${waiting === 1 ? 'tab' : 'tabs'} waiting` : actionTitle(),
+    });
+  } catch (e) {
+    console.warn('Tabula Rasa: could not update the toolbar badge', e);
+  }
+}
+
+/** The toolbar button's normal tooltip, restored when nothing is waiting. */
+function actionTitle(): string {
+  try {
+    return chrome.i18n.getMessage('actionTitle') || 'Tabula Rasa';
+  } catch {
+    return 'Tabula Rasa';
+  }
 }
 
 /**
