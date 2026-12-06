@@ -78,6 +78,8 @@ export async function openDashboard(route?: string, opts: { windowId?: number; a
 export const ICON = 'icons/icon128.png';
 export const SAVED_NOTIFICATION_PREFIX = 'tr-saved:';
 export const FAILED_NOTIFICATION_PREFIX = 'tr-failed:';
+/** Notification and session-storage key prefix for an incognito save waiting on the user's answer. */
+export const INCOGNITO_NOTIFICATION_PREFIX = 'tr-incognito:';
 
 export async function notify(id: string, title: string, message: string, buttons?: { title: string }[]): Promise<void> {
   try {

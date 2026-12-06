@@ -54,7 +54,7 @@ None at this time.
 - [ ] **TASK-6:** Export `confirmIncognitoSave(notificationId)`: read and remove the stored entry, drop tab ids that no longer exist or are no longer incognito, and call `saveTabs` with `incognito: 'auto'` and the stored options. Export `dismissIncognitoSave(notificationId)`, which only removes the entry. Both clear the matching notification and refresh the badge (TASK-19).
 
 #### [MODIFY] `src/background/common.ts`
-- [ ] **TASK-7:** Add `INCOGNITO_NOTIFICATION_PREFIX = 'tr-incognito:'` next to the other notification prefixes.
+- [x] **TASK-7:** Add `INCOGNITO_NOTIFICATION_PREFIX = 'tr-incognito:'` next to the other notification prefixes.
 
 #### [MODIFY] `src/background/actions.ts`
 - [ ] **TASK-8:** Change `onNotificationClicked(id, buttonIndex?)`. For an incognito notification, button 0 calls `confirmIncognitoSave`, button 1 calls `dismissIncognitoSave`, and a click on the body clears the notification and calls `dismissIncognitoSave`. The existing "saved" notification behavior is unchanged.
