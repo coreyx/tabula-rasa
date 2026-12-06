@@ -43,7 +43,7 @@ status: approved
 
 #### [MODIFY] `.github/workflows/ci.yml` (if Open Question 1 is a yes)
 
-- [ ] **TASK-3:** Add a `windows` job on `windows-latest` that runs `npm ci` and the `mcp/` unit tests (`npm test -- mcp`) on Node 22, so a change that breaks the Windows path shows up in CI. Does not run the browser tests.
+- [x] **TASK-3:** Add a `windows` job on `windows-latest` that runs `npm ci` and the `mcp/` unit tests (`npm test -- mcp`) on Node 22, so a change that breaks the Windows path shows up in CI. Does not run the browser tests.
 
 ## Verification Plan
 
