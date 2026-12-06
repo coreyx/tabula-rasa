@@ -78,7 +78,7 @@ Not yet done:
 
 ## Follow-ups
 - The two older comparisons that treat stored values as plain JSON (`Store`'s own-echo check and the sync safety net's mirror check), noted in the mcp-server walkthrough, are untouched.
-- The connector still reports "Waiting for an agent" a moment before its socket is listening (also from the mcp-server walkthrough).
+- The connector reports "Waiting for an agent" a moment before its socket is listening (also from the mcp-server walkthrough). Looked at afterward: the gap is 0.1 to 2.3 ms on Windows and Linux, so nothing can act inside it, and it was closed as not worth fixing. See the [findings](../../investigations/waiting-before-listening/findings.md).
 - The `native-messaging.spec.ts` host test and the `subfolder-drop.spec.ts` tests fail on Windows before this change. Done afterward in [e2e-windows-flakes](../e2e-windows-flakes/walkthrough.md): the drop tests wait out the click guard, and the `native-messaging` test skips itself on Windows as `agent-access.spec.ts` does.
 - The five `mcp/` test files that fail on Windows could be made to run there, or to skip with a stated reason. They pass on Linux CI.
 - The restart button depends on Chrome's current behavior with optional permissions. If a future Chrome version gives a running worker the API after the grant, the restart notice simply stops appearing.
