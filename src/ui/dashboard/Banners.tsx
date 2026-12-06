@@ -9,6 +9,7 @@ import * as ops from '../../core/ops';
 import { restoreTabs } from '../../core/restore';
 import { getSyncRestoreOffer, mirrorGroupsToState, type MirrorGroup } from '../../core/safetynet';
 import { AgentRecoveryNotice } from '../components/AgentRecoveryNotice';
+import { IncognitoPrompt } from '../components/IncognitoPrompt';
 import { useToast } from '../components/Toast';
 import { plural, t } from '../i18n';
 import { useActions } from '../library/actions';
@@ -22,6 +23,7 @@ export function Banners() {
   return (
     <>
       <AgentRecoveryNotice />
+      <IncognitoPrompt />
       <CrashBanner />
       <SyncOfferBanner />
     </>

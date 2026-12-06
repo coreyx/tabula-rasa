@@ -76,7 +76,7 @@ export function registerAll(): void {
   chrome.omnibox.onInputChanged.addListener(safe('omnibox', onOmniboxInputChanged));
   chrome.omnibox.onInputEntered.addListener(safe('omnibox', (text: string, disposition: string) => onOmniboxInputEntered(text, disposition)));
   chrome.notifications.onClicked.addListener(safe('notification', onNotificationClicked));
-  chrome.notifications.onButtonClicked.addListener(safe('notification', (id: string) => onNotificationClicked(id)));
+  chrome.notifications.onButtonClicked.addListener(safe('notification', (id: string, buttonIndex: number) => onNotificationClicked(id, buttonIndex)));
   chrome.tabs.onCreated.addListener(safe('tabs', onTabCreated));
   chrome.tabs.onUpdated.addListener(safe('tabs', onTabUpdated));
   chrome.tabs.onRemoved.addListener(safe('tabs', (id: number, info: unknown) => onTabRemoved(id, info)));

@@ -34,6 +34,22 @@ describe('save each window as its own group', () => {
   });
 });
 
+describe('saving incognito tabs', () => {
+  it('is off by default, also for settings saved before it existed', () => {
+    expect(DEFAULT_SETTINGS.incognitoSaving).toBe('off');
+    expect(normalizeSettings(undefined).incognitoSaving).toBe('off');
+    expect(normalizeSettings({ closeOnSave: false }).incognitoSaving).toBe('off');
+  });
+
+  it('keeps each valid mode', () => {
+    for (const mode of ['off', 'ask', 'auto'] as const) expect(normalizeSettings({ incognitoSaving: mode }).incognitoSaving).toBe(mode);
+  });
+
+  it('falls back to off for a stored value it does not know', () => {
+    for (const bad of ['always', true, 1, null, ['auto']]) expect(normalizeSettings({ incognitoSaving: bad }).incognitoSaving).toBe('off');
+  });
+});
+
 describe('agent access settings', () => {
   it('are off with 20 snapshots by default, also for settings saved before they existed (AC 1.1)', () => {
     expect(DEFAULT_SETTINGS.agentAccess).toBe('off');

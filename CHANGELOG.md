@@ -7,6 +7,13 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## Unreleased
 
 ### Added
+- Save incognito tabs: a new setting, "Include incognito tabs when saving" in Settings under Saving, is off by
+  default. Choose "Yes, and ask every time" to have saves you start keep incognito tabs open and ask whether to
+  save them, or "Yes, automatically" to save them in their own "Incognito – <date>" group. The question comes as a
+  notification with Save them and Leave open; if notifications are blocked it also shows a badge on the toolbar button
+  and a banner in the popup and dashboard. Chrome only shows incognito tabs to the extension when "Allow in
+  incognito" is on, and Settings says whether it is. Saved incognito tabs are stored permanently in your library,
+  backups and exports. History, automatic backups, crash protection, the Live panel and agent saves still skip them.
 - Agent access: AI agents on your computer can read and organize your library through a local MCP connector in
   `mcp/`, which talks to the extension through Chrome's native messaging. Turn it on in Settings under Agent access,
   as Read only or Read and change. Every agent change is snapshotted first and rolled back if it can't be saved; it

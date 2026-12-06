@@ -64,6 +64,38 @@ describe('SettingsView', () => {
     expect(toggle).not.toBeChecked();
   });
 
+  it('offers the three incognito choices, defaulting to No, and saves each one', async () => {
+    const { user } = await setup();
+    const choice = screen.getByRole('combobox', { name: 'Include incognito tabs when saving' }) as HTMLSelectElement;
+    expect(choice.value).toBe('off');
+    expect([...choice.options].map((o) => o.text)).toEqual(['No', 'Yes, and ask every time', 'Yes, automatically']);
+    expect(screen.getByText(/stored permanently in your library, backups and exports/)).toBeInTheDocument();
+    for (const mode of ['ask', 'auto', 'off'] as const) {
+      await user.selectOptions(choice, mode);
+      await waitFor(async () => expect((await loadSettings()).incognitoSaving).toBe(mode));
+    }
+  });
+
+  it('shows the incognito access status only when the choice is on, and follows Allow in incognito', async () => {
+    fake()._incognitoAccess = false;
+    const { user } = await setup();
+    const choice = screen.getByRole('combobox', { name: 'Include incognito tabs when saving' });
+    expect(screen.queryByText(/Allow in incognito is off/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Allowed in incognito.')).not.toBeInTheDocument();
+    await user.selectOptions(choice, 'ask');
+    expect(await screen.findByText(/Allow in incognito is off for Tabula Rasa, so this has no effect\. Turn it on at chrome:\/\/extensions\./)).toBeInTheDocument();
+    await user.selectOptions(choice, 'off');
+    await waitFor(() => expect(screen.queryByText(/Allow in incognito is off/)).not.toBeInTheDocument());
+  });
+
+  it('says so when Allow in incognito is on', async () => {
+    fake()._incognitoAccess = true;
+    const { user } = await setup();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Include incognito tabs when saving' }), 'auto');
+    expect(await screen.findByText('Allowed in incognito.')).toBeInTheDocument();
+    expect(screen.queryByText(/Allow in incognito is off/)).not.toBeInTheDocument();
+  });
+
   it('rejects out-of-range numbers', async () => {
     const { user } = await setup();
     const days = screen.getByRole('spinbutton', { name: 'Days to keep closed tabs' });

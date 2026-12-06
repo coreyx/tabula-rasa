@@ -1054,6 +1054,24 @@ body:has(> #root > .standalone) {
   display: flex;
   flex-direction: column;
 }
+/* The incognito question also appears in the popup, which doesn't load the dashboard's .banner rules. */
+.incognito-prompt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: var(--bw) solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.incognito-prompt p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.v-popup .incognito-prompt {
+  margin: 8px;
+}
 .pp-head {
   display: flex;
   align-items: center;

@@ -14,6 +14,11 @@ export type TabSort = 'manual' | 'title' | 'domain';
 export type StartupTab = 'saved' | 'starred' | 'closed';
 /** What local agents may do through the connector: nothing, read the library, or read and change it (REQ-1). */
 export type AgentAccess = 'off' | 'read' | 'write';
+/**
+ * Whether manual saves include incognito tabs: never, only after asking each time, or without asking. History,
+ * backups and agent saves never include them, whatever this says.
+ */
+export type IncognitoSaving = 'off' | 'ask' | 'auto';
 
 export interface Settings {
   // Saving
@@ -27,6 +32,8 @@ export interface Settings {
   closeOnSave: boolean;
   /** A save that takes tabs from several windows makes one group per window instead of one big group. */
   groupByWindow: boolean;
+  /** Incognito tabs are written to the permanent library, so this is off unless the user opts in. */
+  incognitoSaving: IncognitoSaving;
   excludedSites: string[];
   // Restoring
   removeAfterRestore: boolean;
@@ -75,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showContextMenus: true,
   closeOnSave: true,
   groupByWindow: true,
+  incognitoSaving: 'off',
   excludedSites: [],
   removeAfterRestore: true,
   restoreWhere: 'smart',
@@ -118,6 +126,7 @@ const ENUMS: Partial<Record<keyof Settings, readonly string[]>> = {
   tabSort: ['manual', 'title', 'domain'],
   startupTab: ['saved', 'starred', 'closed'],
   agentAccess: ['off', 'read', 'write'],
+  incognitoSaving: ['off', 'ask', 'auto'],
 };
 
 /** Fewest and most agent snapshots kept, shared by the settings page and snapshot pruning (REQ-6.0.3). */
