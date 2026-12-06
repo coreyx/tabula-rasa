@@ -5,6 +5,7 @@ import { openSavedTab, restoreGroup } from '../../core/restore';
 import { searchTabs } from '../../core/search';
 import { getStore, type Store } from '../../core/store';
 import { Icon } from '../components/Icon';
+import { IncognitoPrompt } from '../components/IncognitoPrompt';
 import { useLibrary, useSettings } from '../hooks';
 import { plural, t } from '../i18n';
 import { Favicon } from '../library/Favicon';
@@ -39,6 +40,7 @@ export function Popup({ store: given }: { store?: Store }) {
   return (
     <div className="standalone v-popup">
       <PopupHeader />
+      <IncognitoPrompt />
       <SaveActions />
       {loadError ? (
         <p className="v-error" role="alert">

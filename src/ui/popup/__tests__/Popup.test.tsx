@@ -27,6 +27,8 @@ beforeEach(() => {
     { url: 'https://other.example/', title: 'Other' },
   ]);
   chrome.runtime.sendMessage = (async (msg: unknown) => {
+    // The incognito banner asks what is waiting when the popup opens; these tests are about the save buttons.
+    if ((msg as { type?: string }).type === 'incognitoPending') return { ok: true, pending: [] };
     sent.push(msg);
     return { ok: true, groupIds: ['new'] };
   }) as typeof chrome.runtime.sendMessage;
