@@ -344,7 +344,12 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
   const settings = opts.settings ?? (await loadSettings());
   const now = opts.now ?? Date.now();
   const source = tabs.filter((t) => !isNeverSaved(t, opts.incognito === 'auto'));
-  if (!source.length) return { ok: true, groupIds: [], saved: 0, duplicates: 0, duplicateTabIds: [] };
+  // 'ask': incognito tabs wait for the user's answer once the others are saved, instead of being saved with them.
+  const held = opts.incognito === 'ask' ? tabs.filter((t) => !!t.incognito && !isNeverSaved(t, true)) : [];
+  if (!source.length) {
+    await holdIncognito();
+    return { ok: true, groupIds: [], saved: 0, duplicates: 0, duplicateTabIds: [] };
+  }
 
   let store: Store;
   try {
@@ -463,7 +468,25 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
     const n = keep.length;
     await notify(SAVED_NOTIFICATION_PREFIX + now, 'Tabula Rasa', n === 1 ? 'Saved 1 tab.' : `Saved ${n} tabs.`, [{ title: 'Open' }]);
   }
+  await holdIncognito();
   return { ok: true, groupIds, saved: keep.length, duplicates, duplicateTabIds };
+
+  /**
+   * Remembers the held-back incognito tabs, with how this save was set up, and asks the user about them. Nothing is
+   * saved or closed here: an ignored question leaves the tabs open.
+   */
+  async function holdIncognito(): Promise<void> {
+    const tabIds = held.map((t) => t.id).filter((id): id is number => id !== undefined);
+    if (!tabIds.length || opts.quiet) return;
+    const id = INCOGNITO_NOTIFICATION_PREFIX + now;
+    const entry: HeldIncognito = { tabIds, folderId: opts.folderId, targetGroupId: opts.targetGroupId, close: opts.close, title: opts.title };
+    try {
+      await chrome.storage.session.set({ [id]: entry });
+      await askIncognito(id, tabIds.length);
+    } catch (e) {
+      console.warn('Tabula Rasa: could not ask about incognito tabs', e);
+    }
+  }
 
   async function fail(e: unknown): Promise<SaveResult> {
     if (!opts.quiet) {
