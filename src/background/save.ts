@@ -6,7 +6,7 @@ import { newId, type Id, type LibraryState, type SavedTab, type TabGroupColor } 
 import { addTabsToGroup, createGroup, defaultGroupTitle } from '../core/ops';
 import { isOwnPage } from '../core/restore';
 import { bucketByRules, loadRules } from '../core/rules';
-import { isExcluded, loadSettings, type Settings } from '../core/settings';
+import { isExcluded, loadSettings, type IncognitoSaving, type Settings } from '../core/settings';
 import { recordActivity } from '../core/stats';
 import type { Store } from '../core/store';
 import {
@@ -204,6 +204,11 @@ export interface SaveOptions {
   quiet?: boolean;
   /** When every tab turns out to be a duplicate, return without closing anything instead of closing them. */
   requireSaved?: boolean;
+  /**
+   * What to do with incognito tabs in the selection: `'auto'` saves them with the others, into their own group. Only
+   * manual saves pass this (from the incognitoSaving setting); left out, incognito tabs are dropped, as agent saves need.
+   */
+  incognito?: IncognitoSaving;
 }
 
 export interface SaveResult {
@@ -241,7 +246,7 @@ export function splitByWindow<T extends { tab: chrome.tabs.Tab }>(items: T[]): T
 export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}): Promise<SaveResult> {
   const settings = opts.settings ?? (await loadSettings());
   const now = opts.now ?? Date.now();
-  const source = tabs.filter((t) => !isNeverSaved(t));
+  const source = tabs.filter((t) => !isNeverSaved(t, opts.incognito === 'auto'));
   if (!source.length) return { ok: true, groupIds: [], saved: 0, duplicates: 0, duplicateTabIds: [] };
 
   let store: Store;
@@ -290,7 +295,9 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
       const baseTitle = opts.title ?? defaultGroupTitle(new Date(now));
       // One slice per window when the save spans several and the setting is on; otherwise a single slice, which
       // keeps the plain title. Auto-sort runs inside each slice so a window's groups stay together.
-      const slices = settings.groupByWindow ? splitByWindow(keep) : [keep];
+      const normalKeep = keep.filter((k) => !k.tab.incognito);
+      const incognitoKeep = keep.filter((k) => !!k.tab.incognito);
+      const slices = !normalKeep.length ? [] : settings.groupByWindow ? splitByWindow(normalKeep) : [normalKeep];
       const plan = slices.flatMap((slice, i) => {
         const title = slices.length > 1 ? `${baseTitle} – Window ${i + 1}` : baseTitle;
         const buckets = bucketByRules(
@@ -301,6 +308,12 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
         );
         return buckets.map((b) => ({ id: newId(), bucket: b, title }));
       });
+      // Incognito tabs get a group of their own, easy to find and delete, and skip the auto-sort rules and the
+      // per-window split: where they came from is the point, not which window they were in.
+      if (incognitoKeep.length) {
+        const bucket = { folderId: opts.folderId ?? null, tabs: incognitoKeep.map((k) => k.saved), tagId: undefined };
+        plan.push({ id: newId(), bucket, title: `Incognito – ${baseTitle}` });
+      }
       update = (s) =>
         plan.reduce(
           (acc, { id, bucket, title }) =>
