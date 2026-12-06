@@ -55,6 +55,15 @@ describe('SettingsView', () => {
     });
   });
 
+  it('shows the save-each-window toggle on by default and saves a change', async () => {
+    const { user } = await setup();
+    const toggle = screen.getByRole('checkbox', { name: 'Save each window as its own group' });
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    await waitFor(async () => expect((await loadSettings()).groupByWindow).toBe(false));
+    expect(toggle).not.toBeChecked();
+  });
+
   it('rejects out-of-range numbers', async () => {
     const { user } = await setup();
     const days = screen.getByRole('spinbutton', { name: 'Days to keep closed tabs' });

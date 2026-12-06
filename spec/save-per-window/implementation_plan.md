@@ -65,7 +65,7 @@ None at this time.
 - [x] **TASK-7:** Add a case that the default is `true`, `false` is kept, and an invalid stored value falls back to `true`.
 
 #### [MODIFY] `src/ui/views/__tests__/SettingsView.test.tsx`
-- [ ] **TASK-8:** Add a case that the toggle shows its stored state and saves a change.
+- [x] **TASK-8:** Add a case that the toggle shows its stored state and saves a change.
 
 ## Verification Plan
 
