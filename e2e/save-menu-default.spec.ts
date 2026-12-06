@@ -32,7 +32,7 @@ test('a stored "Save all tabs" choice is kept', async ({ context, extensionId, d
   // installing.
   await expect.poll(() => toolbarPopup(worker)).toBe(`chrome-extension://${extensionId}/popup.html`);
   await expect
-    .poll(() => dashboard.evaluate(async () => (await chrome.storage.local.get('settings')).settings?.onboarded))
+    .poll(() => dashboard.evaluate(async () => ((await chrome.storage.local.get('settings')).settings as { onboarded?: boolean } | undefined)?.onboarded))
     .toBe(true);
   await dashboard.evaluate(async () => {
     const { settings } = await chrome.storage.local.get('settings');
