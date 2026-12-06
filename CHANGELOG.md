@@ -21,6 +21,11 @@ All notable changes to Tabula Rasa are documented here. The format follows
   a double-click on the edge resets it. On a narrow window the pane takes at most half the width.
 
 ### Changed
+- Saving tabs from several windows at once (All windows from the toolbar menu, the dashboard or the right-click
+  menu, and agent saves) now makes one group per window, titled "<date> – Window 1", "<date> – Window 2" and so on,
+  instead of one big group. Auto-sort rules still apply inside each window, and saving into an existing group is not
+  split. It is on by default; turn off "Save each window as its own group" in Settings under Saving to get a single
+  group again. Groups saved earlier are not split, since a saved tab doesn't record its window.
 - The toolbar button now opens the save menu by default on new installs, so a first click offers This tab, This
   window and All windows instead of saving and closing every tab. Installs that already have a toolbar setting keep
   it, and "Save all tabs" is still one change away in Settings.
