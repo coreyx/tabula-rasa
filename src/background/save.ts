@@ -501,7 +501,9 @@ export async function saveTabs(tabs: chrome.tabs.Tab[], opts: SaveOptions = {}):
 export async function saveByMode(mode: SaveMode, ctx: SelectContext = {}, opts: Omit<SaveOptions, 'explicitSingle'> = {}): Promise<SaveResult> {
   const settings = ctx.settings ?? opts.settings ?? (await loadSettings());
   const tabs = await selectTabs(mode, { ...ctx, settings });
-  return saveTabs(tabs, { ...opts, settings, explicitSingle: mode === 'tab' || (mode === 'selected' && tabs.length === 1) });
+  // Every manual save goes through here, so this one line is what makes the incognitoSaving setting apply to the
+  // toolbar, shortcut, menus, popup and dashboard. A caller can still override it with its own `incognito`.
+  return saveTabs(tabs, { incognito: settings.incognitoSaving, ...opts, settings, explicitSingle: mode === 'tab' || (mode === 'selected' && tabs.length === 1) });
 }
 
 export interface SaveMessage {
