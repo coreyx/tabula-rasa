@@ -30,6 +30,9 @@ All notable changes to Tabula Rasa are documented here. The format follows
   Chrome doesn't give an already-running extension the connector API when the permission is granted, so Settings now
   says the extension needs a restart and offers a **Restart Tabula Rasa** button; after it, the connector connects on
   its own. A step-by-step guide to setting up agent access is in `docs/agent-access.md`.
+- Browser tests: the sub-folder drop tests no longer fail at random (they clicked a folder inside the drag
+  library's 50 ms click guard after a drop), and the native host test is skipped on Windows, where Chromium reads
+  host manifests from the registry. Tests only; nothing changes for users.
 - A folder dropped on the line between two folders in the Folders pane now lands at the level of that line, so a
   sub-folder can go back to the top level by dropping it between two top-level folders. A line between or after the
   rows of a sub-folder list still puts the folder in that list, and moving sideways while dragging still nests or
