@@ -2,9 +2,9 @@
 import { loadSettings, type Settings } from '../core/settings';
 import type { SavedTab } from '../core/model';
 import { fileAccessAllowed, isFileUrl, isRestorable } from '../core/restore';
-import { loadedStore, openDashboard, POPUP_PAGE, SAVED_NOTIFICATION_PREFIX } from './common';
+import { INCOGNITO_NOTIFICATION_PREFIX, loadedStore, openDashboard, POPUP_PAGE, SAVED_NOTIFICATION_PREFIX } from './common';
 import { openSidePanel } from './menus';
-import { handleSaveMessage, isSaveMessage, saveByMode } from './save';
+import { confirmIncognitoSave, dismissIncognitoSave, handleSaveMessage, isSaveMessage, saveByMode } from './save';
 import { agentConnection } from './agent/connection';
 
 /** Keeps the toolbar popup in sync with the toolbarAction setting. */
@@ -161,7 +161,17 @@ export function onMessage(msg: unknown, _sender: unknown, sendResponse: (r: unkn
   return false;
 }
 
-export async function onNotificationClicked(id: string): Promise<void> {
+/**
+ * A click on a notification or one of its buttons. For the incognito question, button 0 is "Save them", button 1 is
+ * "Leave open", and a click on the notification itself also leaves the tabs open: only an explicit "Save them" may
+ * write incognito tabs to the library.
+ */
+export async function onNotificationClicked(id: string, buttonIndex?: number): Promise<void> {
+  if (id.startsWith(INCOGNITO_NOTIFICATION_PREFIX)) {
+    if (buttonIndex === 0) await confirmIncognitoSave(id);
+    else await dismissIncognitoSave(id);
+    return;
+  }
   if (!id.startsWith(SAVED_NOTIFICATION_PREFIX)) return;
   await openDashboard();
   try {

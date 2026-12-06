@@ -57,7 +57,7 @@ None at this time.
 - [x] **TASK-7:** Add `INCOGNITO_NOTIFICATION_PREFIX = 'tr-incognito:'` next to the other notification prefixes.
 
 #### [MODIFY] `src/background/actions.ts`
-- [ ] **TASK-8:** Change `onNotificationClicked(id, buttonIndex?)`. For an incognito notification, button 0 calls `confirmIncognitoSave`, button 1 calls `dismissIncognitoSave`, and a click on the body clears the notification and calls `dismissIncognitoSave`. The existing "saved" notification behavior is unchanged.
+- [x] **TASK-8:** Change `onNotificationClicked(id, buttonIndex?)`. For an incognito notification, button 0 calls `confirmIncognitoSave`, button 1 calls `dismissIncognitoSave`, and a click on the body clears the notification and calls `dismissIncognitoSave`. The existing "saved" notification behavior is unchanged.
 
 #### [MODIFY] `src/background/main.ts`
 - [ ] **TASK-9:** Pass the button index from `chrome.notifications.onButtonClicked` (`(id, buttonIndex) => onNotificationClicked(id, buttonIndex)`).
