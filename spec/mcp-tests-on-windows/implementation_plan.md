@@ -31,7 +31,7 @@ status: approved
 
 #### [MODIFY] `mcp/src/__tests__/harness.ts`, `host.test.ts`, `link.test.ts`
 
-- [ ] **TASK-1:** Add one helper that returns where a test listens: a file path under the test's temporary folder on Linux and macOS, and a unique named pipe (`\.\pipe\tabula-rasa-test-<random>`) on Windows, with `socketDir` null there, as the connector's own `paths.ts` does. Use it everywhere a test builds a `.sock` path (`tempInstall` in the harness, `setup` and the `taken.sock` and `missing` cases in `host.test.ts`, the `h.sock` in `link.test.ts`). Check: on Windows, `host`, `link`, `server` and `cli` tests pass, except the three named in TASK-2.
+- [x] **TASK-1:** Add one helper that returns where a test listens: a file path under the test's temporary folder on Linux and macOS, and a unique named pipe (`\.\pipe\tabula-rasa-test-<random>`) on Windows, with `socketDir` null there, as the connector's own `paths.ts` does. Use it everywhere a test builds a `.sock` path (`tempInstall` in the harness, `setup` and the `taken.sock` and `missing` cases in `host.test.ts`, the `h.sock` in `link.test.ts`). Check: on Windows, `host`, `link`, `server` and `cli` tests pass, except the three named in TASK-2.
 
 ### Tests about POSIX-only behavior
 

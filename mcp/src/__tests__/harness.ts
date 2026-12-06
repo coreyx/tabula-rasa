@@ -12,6 +12,7 @@ import { encodeNative, NativeDecoder } from '../framing';
 import { startHost, type Host } from '../host';
 import { HostLink } from '../link';
 import type { ConnectorPaths } from '../paths';
+import { testEndpoint } from './endpoint';
 import { writeSecret } from '../secret';
 import { clientInfo, createServer } from '../server';
 
@@ -27,8 +28,7 @@ export async function tempInstall(): Promise<{ dir: string; paths: ConnectorPath
   await mkdir(installDir, { recursive: true });
   const paths: ConnectorPaths = {
     installDir,
-    socketDir: join(dir, 'run'),
-    socketPath: join(dir, 'run', 'tabula-rasa-mcp.sock'),
+    ...testEndpoint(dir),
     secretFile: join(installDir, 'secret'),
     logFile: join(installDir, 'connector.log'),
     manifestFile: join(dir, 'chrome', 'tabula_rasa.mcp.json'),

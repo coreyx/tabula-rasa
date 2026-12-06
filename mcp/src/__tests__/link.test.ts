@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PROTOCOL } from '../../../src/agent/protocol';
 import { encodeLine, LineDecoder } from '../framing';
 import { HostLink } from '../link';
+import { testEndpoint } from './endpoint';
 
 let dir: string;
 let server: Server | null;
@@ -22,7 +23,7 @@ afterEach(async () => {
 
 /** A scripted host: `onLine` is called with each message the link sends and the socket to answer on. */
 async function scriptedHost(onLine: (msg: Record<string, unknown>, socket: Socket) => void): Promise<string> {
-  const path = join(dir, 'h.sock');
+  const path = testEndpoint(dir, 'h').socketPath;
   server = createServer((socket) => {
     const lines = new LineDecoder();
     socket.on('data', (c: Buffer) => {

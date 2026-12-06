@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PROTOCOL } from '../../../src/agent/protocol';
 import { encodeLine, encodeNative, LineDecoder, NativeDecoder } from '../framing';
 import { startHost, type Host, type HostOptions } from '../host';
+import { testEndpoint } from './endpoint';
 
 const SECRET = 'ab'.repeat(32);
 const linux = process.platform === 'linux';
@@ -44,12 +45,10 @@ async function setup(over: Partial<HostOptions> = {}) {
   stdout.on('data', (c: Buffer) => toChrome.push(...(decoder.push(c) as Record<string, unknown>[])));
   const exits: number[] = [];
   const logs: string[] = [];
-  const socketDir = join(dir, 'sock');
   const opts: HostOptions = {
     stdin,
     stdout,
-    socketDir,
-    socketPath: join(socketDir, 'tabula-rasa-mcp.sock'),
+    ...testEndpoint(dir),
     secret: SECRET,
     version: '1.2.3',
     onExit: (code) => exits.push(code),
@@ -274,7 +273,7 @@ describe('host lifecycle', () => {
 
   it('reports busy when listening finds the address taken', async () => {
     // A socket path with no folder to manage behaves like a Windows pipe: the listen itself reports it is taken.
-    const path = join(dir, 'taken.sock');
+    const path = testEndpoint(dir, 'taken').socketPath;
     const other = createServer().listen(path);
     await new Promise((r) => other.once('listening', r));
     const { toChrome, exits } = await setup({ socketDir: null, socketPath: path });
