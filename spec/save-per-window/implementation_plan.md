@@ -54,7 +54,7 @@ None at this time.
 - [x] **TASK-4:** In `savingRows`, add a toggle row "Save each window as its own group", next to the other save toggles, with a hint: "When a save takes tabs from several windows, each window becomes its own group."
 
 #### [MODIFY] `public/_locales/en/messages.json`
-- [ ] **TASK-5:** Add the setting label and hint, and a message for the group title (`$1 – Window $2`), plus any matching keys the string catalogue check requires.
+- [x] **TASK-5:** Add the setting label and hint, and a message for the group title (`$1 – Window $2`), plus any matching keys the string catalogue check requires.
 
 ### Tests
 
