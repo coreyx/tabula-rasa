@@ -19,6 +19,21 @@ describe('toolbar click default', () => {
   });
 });
 
+describe('save each window as its own group', () => {
+  it('is on by default, also for settings saved before it existed', () => {
+    expect(DEFAULT_SETTINGS.groupByWindow).toBe(true);
+    expect(normalizeSettings(undefined).groupByWindow).toBe(true);
+    expect(normalizeSettings({ closeOnSave: false }).groupByWindow).toBe(true);
+  });
+
+  it('keeps a stored choice and ignores a value that is not true or false', () => {
+    expect(normalizeSettings({ groupByWindow: false }).groupByWindow).toBe(false);
+    expect(normalizeSettings({ groupByWindow: true }).groupByWindow).toBe(true);
+    expect(normalizeSettings({ groupByWindow: 'no' }).groupByWindow).toBe(true);
+    expect(normalizeSettings({ groupByWindow: 0 }).groupByWindow).toBe(true);
+  });
+});
+
 describe('agent access settings', () => {
   it('are off with 20 snapshots by default, also for settings saved before they existed (AC 1.1)', () => {
     expect(DEFAULT_SETTINGS.agentAccess).toBe('off');
