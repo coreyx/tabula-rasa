@@ -31,10 +31,14 @@ const NEW_TAB_URLS = /^(chrome|edge|brave):\/\/(newtab|new-tab-page)\/?$|^about:
 
 export const tabUrl = (t: chrome.tabs.Tab) => t.url || t.pendingUrl || '';
 
-/** Tabs that are never saved: Tabula Rasa's own pages, the new tab page, empty and incognito tabs. */
-export function isNeverSaved(t: chrome.tabs.Tab): boolean {
+/**
+ * Tabs that are never saved: Tabula Rasa's own pages, the new tab page, empty tabs and, unless the caller says
+ * otherwise, incognito tabs. Only manual saves pass `includeIncognito` (from the incognitoSaving setting); agent
+ * saves, history and backups call this without it, so they keep skipping incognito tabs whatever the setting is.
+ */
+export function isNeverSaved(t: chrome.tabs.Tab, includeIncognito = false): boolean {
   const url = tabUrl(t);
-  return !url || NEW_TAB_URLS.test(url) || isOwnPage(url) || !!t.incognito;
+  return !url || NEW_TAB_URLS.test(url) || isOwnPage(url) || (!includeIncognito && !!t.incognito);
 }
 
 /**
@@ -42,7 +46,7 @@ export function isNeverSaved(t: chrome.tabs.Tab): boolean {
  * grouped tabs regardless of settings; 'single' also ignores the excluded-sites list.
  */
 export function isEligible(t: chrome.tabs.Tab, settings: Settings, force: 'none' | 'pinned-grouped' | 'single' = 'none'): boolean {
-  if (isNeverSaved(t)) return false;
+  if (isNeverSaved(t, settings.incognitoSaving !== 'off')) return false;
   if (force === 'single') return true;
   if (isExcluded(tabUrl(t), settings.excludedSites)) return false;
   if (force === 'pinned-grouped') return true;
