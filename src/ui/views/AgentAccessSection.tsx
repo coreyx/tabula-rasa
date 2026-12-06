@@ -47,6 +47,8 @@ export function statusText(status: AgentStatus | undefined, level: AgentAccess):
       return t('agStWaiting', 'Waiting for an agent');
     case 'connected':
       return t('agStConnected', 'Connected: $1', [status.clients.map((c) => c.name).join(', ')]);
+    case 'restart-needed':
+      return t('agStRestart', 'Chrome needs to restart Tabula Rasa to finish turning on agent access.');
     case 'wrong-extension':
     case 'busy':
     case 'error':
@@ -301,7 +303,19 @@ export function AgentAccessSection() {
             <Icon name="restore" /> {t('agCheckAgain', 'Check again')}
           </Button>
         )}
+        {state === 'restart-needed' && (
+          // Chrome gives a service worker that started before the grant no connectNative, ever; only a restart of the
+          // extension helps, and it closes this page, so the user clicks it rather than it happening on its own.
+          <Button size="sm" onClick={() => chrome.runtime.reload()}>
+            <Icon name="restore" /> {t('agRestart', 'Restart Tabula Rasa')}
+          </Button>
+        )}
       </div>
+      {state === 'restart-needed' && (
+        <p className="v-sub">
+          {t('agRestartNote', 'Restarting closes Tabula Rasa’s open pages, including this one. Your library and settings are kept.')}
+        </p>
+      )}
 
       <details className="v-details" open={needsSetup || undefined}>
         <summary>{t('agSetup', 'Set up the connector')}</summary>

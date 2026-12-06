@@ -26,6 +26,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
   it, and "Save all tabs" is still one change away in Settings.
 
 ### Fixed
+- Turning on Agent access for the first time no longer fails with "chrome.runtime.connectNative is not a function".
+  Chrome doesn't give an already-running extension the connector API when the permission is granted, so Settings now
+  says the extension needs a restart and offers a **Restart Tabula Rasa** button; after it, the connector connects on
+  its own. A step-by-step guide to setting up agent access is in `docs/agent-access.md`.
 - Browser tests: the sub-folder drop tests no longer fail at random (they clicked a folder inside the drag
   library's 50 ms click guard after a drop), and the native host test is skipped on Windows, where Chromium reads
   host manifests from the registry. Tests only; nothing changes for users.

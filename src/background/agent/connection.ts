@@ -18,9 +18,11 @@ export const AGENT_STATUS_KEY = 'agentStatus';
 /**
  * `off`: access is off. `not-installed`: Chrome has no host registered under our name. `wrong-extension`: a host is
  * registered but not for this extension. `busy`: another Chrome profile is using the connector. `waiting`: the host
- * is running and no agent is connected. `connected`: at least one agent is. `error`: anything else, with a message.
+ * is running and no agent is connected. `connected`: at least one agent is. `restart-needed`: the permission is granted
+ * but this service worker started without it, so Chrome never gave it `connectNative`; only restarting the extension
+ * fixes that. `error`: anything else, with a message.
  */
-export type AgentState = 'off' | 'not-installed' | 'wrong-extension' | 'busy' | 'waiting' | 'connected' | 'error';
+export type AgentState = 'off' | 'not-installed' | 'wrong-extension' | 'busy' | 'waiting' | 'connected' | 'restart-needed' | 'error';
 
 /** What Settings shows about the link (design decision 7). */
 export interface AgentStatus {
@@ -56,6 +58,28 @@ export interface ConnectionDeps {
 
 const UNKNOWN_CLIENT: ClientInfo = { name: 'Unknown agent' };
 
+/**
+ * Thrown by the default `connect` when `chrome.runtime.connectNative` doesn't exist. `nativeMessaging` is an optional
+ * permission, and a service worker that started before it was granted never gets the API, even after the grant: it
+ * stays undefined for as long as that worker lives (measured in the spec's walkthrough). Retrying can't help; the
+ * extension has to start again.
+ */
+export class NativeMessagingUnavailable extends Error {
+  constructor() {
+    super('chrome.runtime.connectNative is not available in this service worker.');
+    this.name = 'NativeMessagingUnavailable';
+  }
+}
+
+/** What Settings shows while the extension needs a restart before it can reach the connector. */
+const RESTART_NEEDED = 'Chrome needs to restart Tabula Rasa to finish turning on agent access.';
+
+/** Opens a native port, or throws {@link NativeMessagingUnavailable} if this worker never got the API. */
+function connectNative(name: string): chrome.runtime.Port {
+  if (typeof chrome.runtime.connectNative !== 'function') throw new NativeMessagingUnavailable();
+  return chrome.runtime.connectNative(name);
+}
+
 export class AgentConnection {
   private readonly service: AgentService;
   private readonly session: Pick<chrome.storage.StorageArea, 'set'>;
@@ -84,7 +108,7 @@ export class AgentConnection {
   constructor(deps: ConnectionDeps = {}) {
     this.service = deps.service ?? new AgentService();
     this.session = deps.session ?? chrome.storage.session;
-    this.connect = deps.connect ?? ((name) => chrome.runtime.connectNative(name));
+    this.connect = deps.connect ?? connectNative;
     this.hasPermission = deps.hasPermission ?? (() => chrome.permissions.contains({ permissions: ['nativeMessaging'] }));
     this.schedule =
       deps.schedule ??
@@ -154,6 +178,11 @@ export class AgentConnection {
     try {
       port = this.connect(NATIVE_HOST_NAME);
     } catch (e) {
+      if (e instanceof NativeMessagingUnavailable) {
+        // No retry: this worker can never gain the API, so waiting would only hide the problem from the user.
+        await this.publish({ state: 'restart-needed', clients: [], message: RESTART_NEEDED });
+        return;
+      }
       await this.publish({ state: 'error', clients: [], message: `Chrome could not start the connector: ${errorText(e)}` });
       this.scheduleRetry();
       return;
