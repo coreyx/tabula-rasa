@@ -40,7 +40,7 @@ None at this time.
 ### Setting
 
 #### [MODIFY] `src/core/settings.ts`
-- [ ] **TASK-1:** Add `groupByWindow: boolean` to `Settings`, `true` in `DEFAULT_SETTINGS`, and normalize it the way the other boolean settings are, so a stored non-boolean falls back to `true`.
+- [x] **TASK-1:** Add `groupByWindow: boolean` to `Settings`, `true` in `DEFAULT_SETTINGS`, and normalize it the way the other boolean settings are, so a stored non-boolean falls back to `true`.
 
 ### Saving
 

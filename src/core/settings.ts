@@ -25,6 +25,8 @@ export interface Settings {
   showSaveNotification: boolean;
   showContextMenus: boolean;
   closeOnSave: boolean;
+  /** A save that takes tabs from several windows makes one group per window instead of one big group. */
+  groupByWindow: boolean;
   excludedSites: string[];
   // Restoring
   removeAfterRestore: boolean;
@@ -72,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showSaveNotification: false,
   showContextMenus: true,
   closeOnSave: true,
+  groupByWindow: true,
   excludedSites: [],
   removeAfterRestore: true,
   restoreWhere: 'smart',
