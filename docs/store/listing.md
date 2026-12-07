@@ -40,7 +40,7 @@ KEEP IT SAFE
 PRIVATE BY DESIGN
 - No accounts, no tracking, no analytics, and no network requests of its own. Your tabs stay on your computer.
 - Incognito tabs are never saved unless you turn that on.
-- Free and open source (MIT): https://github.com/coreyx/tabula-rasa
+- Free and open source (MIT): https://github.com/coreyx/tabula-rasa. If it saves you time, there is an optional support link in Settings; nothing is locked behind it.
 
 OPTIONAL: AGENT ACCESS
 - Turn on Agent access and an AI agent running on your own computer can read, and if you allow it, tidy your library through a local connector. It is off until you enable it, every change is snapshotted first, and every change can be undone.
