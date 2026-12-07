@@ -2873,6 +2873,30 @@
   "wn010j": {
     "message": "No accounts, no tracking and no network access. Everything stays on your computer."
   },
+  "wn100Intro": {
+    "message": "The first release on the Chrome Web Store, with agent access, per-window saving and more."
+  },
+  "wn100a": {
+    "message": "Agent access: let an AI agent on your computer read and, if you allow it, organize your library. Off until you turn it on in Settings, and every change can be undone."
+  },
+  "wn100b": {
+    "message": "Saving several windows at once makes one group per window. Turn it off in Settings if you want a single group."
+  },
+  "wn100c": {
+    "message": "An option to save incognito tabs when you save by hand, asking each time or automatically. Off by default, and saved tabs are stored permanently."
+  },
+  "wn100d": {
+    "message": "Duplicate saved tabs from the tab menu, the D key or the selection bar, and a New group button at the top of the list."
+  },
+  "wn100e": {
+    "message": "New installs open a save menu on the first toolbar click instead of saving everything."
+  },
+  "wn100f": {
+    "message": "Resize the folder pane, rename the open folder from its heading, and drop groups on sub-folders."
+  },
+  "wn100g": {
+    "message": "Dark mode no longer flashes light on refresh, and many small fixes to saving, restoring and the side panel."
+  },
   "wnCurrent": {
     "message": "You’re using version $1."
   },

@@ -7,14 +7,31 @@ import { Checkbox } from '../components/Checkbox';
 interface Release {
   version: string;
   date: string;
+  /** One line above the list: what this release is. */
+  intro: string;
   items: string[];
 }
 
 function releases(): Release[] {
   return [
     {
+      version: '1.0.0',
+      date: '2026-12-06',
+      intro: t('wn100Intro', 'The first release on the Chrome Web Store, with agent access, per-window saving and more.'),
+      items: [
+        t('wn100a', 'Agent access: let an AI agent on your computer read and, if you allow it, organize your library. Off until you turn it on in Settings, and every change can be undone.'),
+        t('wn100b', 'Saving several windows at once makes one group per window. Turn it off in Settings if you want a single group.'),
+        t('wn100c', 'An option to save incognito tabs when you save by hand, asking each time or automatically. Off by default, and saved tabs are stored permanently.'),
+        t('wn100d', 'Duplicate saved tabs from the tab menu, the D key or the selection bar, and a New group button at the top of the list.'),
+        t('wn100e', 'New installs open a save menu on the first toolbar click instead of saving everything.'),
+        t('wn100f', 'Resize the folder pane, rename the open folder from its heading, and drop groups on sub-folders.'),
+        t('wn100g', 'Dark mode no longer flashes light on refresh, and many small fixes to saving, restoring and the side panel.'),
+      ],
+    },
+    {
       version: '0.1.0',
       date: '2026-11-30',
+      intro: t('wn010Intro', 'The first release of Tabula Rasa, a free and open-source tab saver.'),
       items: [
         t('wn010a', 'Save all tabs, one tab, the tabs to the left or right, a tab group, a window or every window, from the toolbar, the right-click menu or Ctrl+Shift+1.'),
         t('wn010b', 'Nested folders you can rename, reorder and nest by dragging. Drag handles stay put whichever folder you open.'),
@@ -57,7 +74,7 @@ export function WhatsNewView() {
               {new Date(r.date + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
             </time>
           </h2>
-          <p>{t('wn010Intro', 'The first release of Tabula Rasa, a free and open-source tab saver.')}</p>
+          <p>{r.intro}</p>
           <ul className="v-notes">
             {r.items.map((x) => (
               <li key={x}>{x}</li>

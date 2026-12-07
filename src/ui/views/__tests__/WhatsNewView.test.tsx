@@ -11,6 +11,8 @@ describe('WhatsNewView', () => {
     expect(screen.getByRole('heading', { name: 'What’s new', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('You’re using version 0.1.0.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Version 0\.1\.0/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Version 1\.0\.0/ })).toBeInTheDocument();
+    expect(screen.getByText(/The first release on the Chrome Web Store/)).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(10);
     expect(screen.getByText(/No accounts, no tracking and no network access/)).toBeInTheDocument();
   });

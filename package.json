@@ -1,6 +1,6 @@
 {
   "name": "tabula-rasa",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Open-source tab manager for Chrome: save tabs into groups, organize them into nested folders by drag and drop, search, restore and back up.",
   "license": "MIT",
