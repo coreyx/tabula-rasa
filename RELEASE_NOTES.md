@@ -1,3 +1,50 @@
+# Tabula Rasa 1.0.0
+
+The first release on the Chrome Web Store. It adds a way for AI agents to help organize your library, saves each
+window as its own group, makes incognito saving an option, and fixes a long list of small things.
+
+## Highlights
+
+- **Let an AI agent tidy your library.** Turn on **Agent access** in Settings and an agent on your computer (Claude
+  Code, for one) can read your groups and, if you allow it, reorganize them through a local connector. Every agent
+  change is saved first and rolled back if it can't be completed, shows a notice with Undo, and is listed under
+  Backups. It is off until you turn it on.
+- **One group per window.** Saving tabs from several windows now makes a group for each window instead of one big
+  pile. Turn it off in Settings if you prefer a single group.
+- **Incognito tabs, if you want them.** A new setting saves incognito tabs when you save by hand, either after
+  asking you each time or automatically into their own group. It is off by default, and saved incognito tabs are
+  stored permanently, so Settings says so.
+- **Duplicate tabs and make groups.** Copy one saved tab or many from the tab menu, the D key or the selection bar,
+  and use the new **New group** button at the top of the list.
+- **A save menu on the first click.** New installs open a menu (This tab, This window, All windows) instead of
+  saving and closing everything.
+- **Roomier and steadier.** Resize the folder pane, rename the open folder from its heading, drop groups on
+  sub-folders, and enjoy dark mode without a light flash on refresh.
+- **Fixes.** `chrome://` pages reopen, the sync safety net stops rewriting an unchanged copy, grey text meets
+  contrast guidelines, and the side panel no longer crowds on narrow windows. See [CHANGELOG.md](CHANGELOG.md).
+
+## Install
+
+Install Tabula Rasa from the Chrome Web Store (search for "Tabula Rasa"). To update, Chrome does it for you, and your
+saved tabs stay in Chrome's extension storage.
+
+To install the release build by hand instead:
+
+1. Download `tabula-rasa-1.0.0.zip` and unzip it into a folder you'll keep.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
+4. Pin Tabula Rasa from the puzzle-piece menu. Press Ctrl+Shift+1 (Cmd+Shift+1 on a Mac) to save the current window.
+
+If you used Agent access with a hand-installed copy, the Web Store copy has a different extension ID: open
+**Settings > Agent access** and run the install command it shows again with the new ID.
+
+## Known limits
+
+- English only for now; the message catalogue is ready for translations.
+- Chrome only.
+
+---
+
 # Tabula Rasa 0.1.0
 
 Tabula Rasa saves your open tabs into groups and folders so you can close them without losing them, then find and

@@ -6,6 +6,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-06
+
 ### Added
 - Duplicate saved tabs: "Duplicate" in a tab's menu, the D key on a focused tab, and a Duplicate button in the
   selection bar copy one tab or many. Each copy sits right after its original in the same group (the star is not
@@ -53,6 +55,9 @@ All notable changes to Tabula Rasa are documented here. The format follows
   its own. A step-by-step guide to setting up agent access is in `docs/agent-access.md`.
 - Connector tests: the mcp/ unit tests now run on Windows (they listened on socket files, which Windows can't do,
   and now use a named pipe there), and CI runs them on a Windows runner. Tests and CI only; nothing changes for users.
+- Browser tests: the library drag test, the "stored Save all tabs" test and the 20,000-tab speed check no longer fail
+  at random (they clicked inside the drag library's click guard, raced the install setup, and allowed too little time on
+  slow CI runners). Tests only; nothing changes for users.
 - Browser tests: the sub-folder drop tests no longer fail at random (they clicked a folder inside the drag
   library's 50 ms click guard after a drop), and the native host test is skipped on Windows, where Chromium reads
   host manifests from the registry. Tests only; nothing changes for users.
