@@ -7,6 +7,7 @@ import { useMenu, type MenuItem } from '../components/Menu';
 import { useToast } from '../components/Toast';
 import { useHashRoute, useUndoState } from '../hooks';
 import { t } from '../i18n';
+import { SUPPORT_URL } from '../links';
 import { useActions } from '../library/actions';
 import { emptySelection, useLib } from '../library/context';
 import { FooterTotals, GroupList } from '../library/GroupList';
@@ -207,6 +208,7 @@ function Toolbar({
     { label: t('openSidePanel', 'Open in side panel'), icon: 'sidebar', onSelect: () => void openSidePanel() },
     { label: t('shortcuts', 'Keyboard shortcuts'), icon: 'keyboard', shortcut: '?', onSelect: onHelp },
     { label: t('whatsNew', 'What’s new'), icon: 'help', onSelect: () => go('whats-new') },
+    { label: t('supportKofi', 'Support on Ko-fi'), icon: 'external', onSelect: () => void chrome.tabs.create({ url: SUPPORT_URL }) },
   ];
   const saveItems = (): MenuItem[] => [
     { label: t('saveAllTabs', 'Save all tabs in this window'), icon: 'save', onSelect: () => void save('all') },

@@ -25,6 +25,7 @@ function releases(): Release[] {
         t('wn100d', 'Duplicate saved tabs from the tab menu, the D key or the selection bar, and a New group button at the top of the list.'),
         t('wn100e', 'New installs open a save menu on the first toolbar click instead of saving everything.'),
         t('wn100f', 'Resize the folder pane, rename the open folder from its heading, and drop groups on sub-folders.'),
+        t('wn100h', 'Settings has an About section with the version and an optional link to support the project on Ko-fi.'),
         t('wn100g', 'Dark mode no longer flashes light on refresh, and many small fixes to saving, restoring and the side panel.'),
       ],
     },

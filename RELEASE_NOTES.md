@@ -20,6 +20,8 @@ window as its own group, makes incognito saving an option, and fixes a long list
   saving and closing everything.
 - **Roomier and steadier.** Resize the folder pane, rename the open folder from its heading, drop groups on
   sub-folders, and enjoy dark mode without a light flash on refresh.
+- **Support the project, if you like.** Settings has a new About section with the version, the source code and a
+  Ko-fi link. It is entirely optional, and nothing in the app depends on it.
 - **Fixes.** `chrome://` pages reopen, the sync safety net stops rewriting an unchanged copy, grey text meets
   contrast guidelines, and the side panel no longer crowds on narrow windows. See [CHANGELOG.md](CHANGELOG.md).
 

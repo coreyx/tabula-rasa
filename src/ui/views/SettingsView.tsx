@@ -19,9 +19,10 @@ import { Checkbox } from '../components/Checkbox';
 import { Button, buttonClass, IconButton } from '../components/Button';
 import { NumberSetting } from '../components/NumberSetting';
 import { AgentAccessSection } from './AgentAccessSection';
+import { PROJECT_URL, SUPPORT_URL } from '../links';
 
 type SetFn = (patch: Partial<Settings>) => void;
-type SectionId = 'saving' | 'restoring' | 'history' | 'backups' | 'agent' | 'appearance' | 'general' | 'sites' | 'tags' | 'rules' | 'shortcuts';
+type SectionId = 'saving' | 'restoring' | 'history' | 'backups' | 'agent' | 'appearance' | 'general' | 'sites' | 'tags' | 'rules' | 'shortcuts' | 'about';
 
 interface Row {
   key: string;
@@ -122,6 +123,37 @@ function IncognitoAccessStatus() {
   );
 }
 
+// ---------------- About ----------------
+
+/** The version, the project link and an optional way to support the work. Nothing here is required or unlocks anything. */
+function About() {
+  let version = '';
+  try {
+    version = chrome.runtime.getManifest().version;
+  } catch {
+    /* not in an extension */
+  }
+  return (
+    <div className="v-about">
+      <p>
+        {t('seAboutText', 'Tabula Rasa is free and open source.')}
+        {version && ' ' + t('seAboutVersion', 'Version $1.', [version])}
+      </p>
+      <p>
+        <a href={PROJECT_URL} target="_blank" rel="noreferrer">
+          {t('seAboutProject', 'Source code and issues')}
+        </a>
+      </p>
+      <p>{t('seSupportText', 'If it saves you time, you can help keep it going. It is entirely optional.')}</p>
+      <p>
+        <a className={buttonClass('default', 'sm')} href={SUPPORT_URL} target="_blank" rel="noreferrer">
+          <Icon name="external" /> {t('seSupportLink', 'Support Tabula Rasa on Ko-fi')}
+        </a>
+      </p>
+    </div>
+  );
+}
+
 // ---------------- View ----------------
 
 export function SettingsView() {
@@ -175,6 +207,12 @@ export function SettingsView() {
       title: t('seShortcuts', 'Keyboard shortcuts'),
       keywords: t('seShortcutsKw', 'keys keyboard hotkey shortcut command'),
       body: () => <Shortcuts />,
+    },
+    {
+      id: 'about',
+      title: t('seAbout', 'About'),
+      keywords: t('seAboutKw', 'about version support donate donation ko-fi tip project source github issues'),
+      body: () => <About />,
     },
   ];
 

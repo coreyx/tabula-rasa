@@ -9,6 +9,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
 ## 1.0.0 - 2026-12-06
 
 ### Added
+- An optional way to support the project: an About section at the bottom of Settings shows the version, a link to the
+  source code and issues, and a Ko-fi link, and the dashboard menu has a "Support on Ko-fi" entry. Both open the page in
+  a new tab only when clicked; nothing is asked for, locked or reminded about, and the extension still makes no network
+  requests of its own.
 - Duplicate saved tabs: "Duplicate" in a tab's menu, the D key on a focused tab, and a Duplicate button in the
   selection bar copy one tab or many. Each copy sits right after its original in the same group (the star is not
   copied), works in locked groups, and one Undo reverses it.

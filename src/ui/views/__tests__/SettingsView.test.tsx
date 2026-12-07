@@ -239,3 +239,25 @@ describe('SettingsView', () => {
     expect((await loadSettings()).fileBackups).toBe('off');
   });
 });
+
+describe('About', () => {
+  it('shows the version, the project link and an optional support link that opens in a new tab', async () => {
+    await renderView(<SettingsView />);
+    const about = section('About');
+    expect(within(about).getByText(/Version \d+\.\d+\.\d+\./)).toBeInTheDocument();
+    expect(within(about).getByRole('link', { name: 'Source code and issues' })).toHaveAttribute('href', 'https://github.com/coreyx/tabula-rasa');
+    const support = within(about).getByRole('link', { name: /Support Tabula Rasa on Ko-fi/ });
+    expect(support).toHaveAttribute('href', 'https://ko-fi.com/coreystruzan');
+    expect(support).toHaveAttribute('target', '_blank');
+    expect(support).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
+    expect(within(about).getByText(/entirely optional/)).toBeInTheDocument();
+  });
+
+  it('is found by searching for donate', async () => {
+    const user = userEvent.setup();
+    await renderView(<SettingsView />);
+    await user.type(screen.getByRole('searchbox'), 'donate');
+    expect(section('About')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Saving' })).toBeNull();
+  });
+});
