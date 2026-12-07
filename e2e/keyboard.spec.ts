@@ -34,6 +34,9 @@ test('core flows by keyboard alone', async ({ dashboard: page }) => {
     if (label?.includes('Folder 1') && !label.includes('Folder 1' + '0')) break;
   }
   await page.keyboard.press('F2');
+  // The name editor takes focus on the next animation frame. Keys sent before then land on the focused tree row, where
+  // letters are shortcuts, so wait for the editor to have focus before typing (under load this is lost at random).
+  await expect(folders.getByRole('textbox', { name: 'Folder name' })).toBeFocused();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('Renamed');
   await page.keyboard.press('Enter');
