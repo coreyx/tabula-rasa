@@ -103,6 +103,9 @@ describe('host relay', () => {
     a.login('Claude Code');
     b.login('Other');
     await until(() => host.clientCount() === 2);
+    // The host registers a client and then writes its hello, so a client count of two doesn't mean the hello has arrived.
+    // Over a slow pipe (the Windows CI runner) it can still be in flight, so wait for it.
+    await until(() => a.received.length > 0);
     expect(a.received[0]).toEqual({ type: 'hello', protocol: PROTOCOL, side: 'host', version: '1.2.3' });
     const joined = toChrome.filter((m) => m.type === 'client');
     expect(joined).toEqual([
