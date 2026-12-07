@@ -1796,6 +1796,21 @@
   "scUndo": {
     "message": "Undo"
   },
+  "seAbout": {
+    "message": "About"
+  },
+  "seAboutKw": {
+    "message": "about version support donate donation ko-fi tip project source github issues"
+  },
+  "seAboutProject": {
+    "message": "Source code and issues"
+  },
+  "seAboutText": {
+    "message": "Tabula Rasa is free and open source."
+  },
+  "seAboutVersion": {
+    "message": "Version $1."
+  },
   "seAddRule": {
     "message": "Add rule"
   },
@@ -2237,6 +2252,12 @@
   "seSub": {
     "message": "Changes apply right away and in every open Tabula Rasa page."
   },
+  "seSupportLink": {
+    "message": "Support Tabula Rasa on Ko-fi"
+  },
+  "seSupportText": {
+    "message": "If it saves you time, you can help keep it going. It is entirely optional."
+  },
   "seSyncNet": {
     "message": "Sync safety net"
   },
@@ -2594,6 +2615,9 @@
   "subfolders": {
     "message": "Subfolders"
   },
+  "supportKofi": {
+    "message": "Support on Ko-fi"
+  },
   "switchedManual": {
     "message": "Switched to manual order so your arrangement sticks."
   },
@@ -2896,6 +2920,9 @@
   },
   "wn100g": {
     "message": "Dark mode no longer flashes light on refresh, and many small fixes to saving, restoring and the side panel."
+  },
+  "wn100h": {
+    "message": "Settings has an About section with the version and an optional link to support the project on Ko-fi."
   },
   "wnCurrent": {
     "message": "You’re using version $1."
