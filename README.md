@@ -129,3 +129,17 @@ CI runs the same checks from `.github/workflows/ci.yml`, which works on GitHub A
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Support
+
+Tabula Rasa is free and open source. If it saves you time, you can help keep it going on Ko-fi. It is entirely
+optional, and nothing in the app depends on it.
+
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Tabula%20Rasa-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/coreystruzan)
+
+## Follow
+
+- [Ko-fi](https://ko-fi.com/coreystruzan)
+- [YouTube](https://youtube.com/coreystruzan)
+- [X](https://x.com/coreystruzan)
+- [LinkedIn](https://linkedin.com/in/coreystruzan)
