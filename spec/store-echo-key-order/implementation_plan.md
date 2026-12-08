@@ -26,7 +26,7 @@ None at this time.
 ### Tests
 
 #### [MODIFY] `src/core/__tests__/store.test.ts`
-- [ ] **TASK-1:** Add two tests, failing before the fix, with the fake storage's `sortKeys` on (off again after each).
+- [x] **TASK-1:** Add two tests, failing before the fix, with the fake storage's `sortKeys` on (off again after each).
   - Stores `a` and `b`: `a` renames a folder twice, then a group twice, without waiting. After a tick `a` has the second
     names and emitted no `external`; `b` has the same names and did get `external`.
   - With the library loaded, `refresh()` resolves false: revision unchanged, no events, same group objects. After
@@ -35,7 +35,7 @@ None at this time.
 ### Store
 
 #### [MODIFY] `src/core/store.ts`
-- [ ] **TASK-2:** Use `canonicalJson` from `./json` in `noteOwnWrite`, `isOwnEcho`, the record and group compares in
+- [x] **TASK-2:** Use `canonicalJson` from `./json` in `noteOwnWrite`, `isOwnEcho`, the record and group compares in
   `onExternalChange`, and `doRefresh`.
   - Say in the comment on `ownWrites` that Chrome's echo has sorted keys.
   - `trimUndo` keeps `JSON.stringify`: it measures size, and key order does not change the length.

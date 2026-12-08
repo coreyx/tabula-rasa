@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyState, type LibraryState } from '../model';
 import { createFolder, createGroup, deleteGroups, renameFolder, renameGroup } from '../ops';
 import { CORE_KEY, diffStates, getStore, groupKey, keysToState, setStoreForTests, stateToKeys, Store, UNDO_KEY } from '../store';
 import { sample, tab } from './fixtures';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
-const local = () => chrome.storage.local as unknown as { data: Record<string, unknown>; failNextSet: number };
+const local = () => chrome.storage.local as unknown as { data: Record<string, unknown>; failNextSet: number; sortKeys: boolean };
 
 describe('key mapping', () => {
   it('round-trips state through storage keys', () => {
@@ -298,5 +298,67 @@ describe('Store revision, refresh and tags (agent access)', () => {
     await store.redo();
     await store.apply('user edit', (s) => renameGroup(s, 'g2', 'z'));
     expect(store.lastUndoTag()).toBeUndefined();
+  });
+});
+
+describe('Store with keys sorted by storage, as Chrome returns them', () => {
+  beforeEach(() => {
+    local().sortKeys = true;
+  });
+  afterEach(() => {
+    local().sortKeys = false;
+  });
+
+  it('recognises the echoes of its own quick saves, while another page still takes them', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    const a = new Store();
+    const b = new Store();
+    await a.load();
+    await b.load();
+    const aSeen: string[] = [];
+    const bSeen: string[] = [];
+    a.subscribe((e) => aSeen.push(e.type));
+    b.subscribe((e) => bSeen.push(e.type));
+
+    await Promise.all([
+      a.apply('f1', (s) => renameFolder(s, 'A', 'folder one')),
+      a.apply('f2', (s) => renameFolder(s, 'A', 'folder two')),
+      a.apply('g1', (s) => renameGroup(s, 'g1', 'group one')),
+      a.apply('g2', (s) => renameGroup(s, 'g1', 'group two')),
+    ]);
+    await tick();
+
+    expect(a.getState().folders.A.name).toBe('folder two');
+    expect(a.getState().groups.g1.title).toBe('group two');
+    expect(aSeen).not.toContain('external');
+    expect(b.getState().folders.A.name).toBe('folder two');
+    expect(b.getState().groups.g1.title).toBe('group two');
+    expect(bSeen).toContain('external');
+    a.dispose();
+    b.dispose();
+  });
+
+  it('refresh sees no change in what it saved itself, and replaces only a group another page changed', async () => {
+    await chrome.storage.local.set(stateToKeys(sample()));
+    // Never hears storage.onChanged, so only refresh() compares memory with storage.
+    const store = new Store({ listen: () => () => undefined });
+    await store.load();
+    // Objects the store made itself keep the order the code built them in, unlike the sorted copies in storage.
+    await store.apply('add', (s) => createGroup(createFolder(s, { id: 'N', name: 'New' }), { id: 'mine', folderId: 'N', tabs: [tab()] }));
+    const revision = store.revision();
+    const groups = { ...store.getState().groups };
+    const events: string[] = [];
+    store.subscribe((e) => events.push(e.type));
+
+    expect(await store.refresh()).toBe(false);
+    expect(store.revision()).toBe(revision);
+    expect(events).toEqual([]);
+    for (const [id, g] of Object.entries(groups)) expect(store.getState().groups[id]).toBe(g);
+
+    await chrome.storage.local.set({ [groupKey('g1')]: renameGroup(store.getState(), 'g1', 'Edited elsewhere').groups.g1 });
+    expect(await store.refresh()).toBe(true);
+    expect(store.getState().groups.g1.title).toBe('Edited elsewhere');
+    expect(store.getState().groups.g1).not.toBe(groups.g1);
+    for (const [id, g] of Object.entries(groups)) if (id !== 'g1') expect(store.getState().groups[id]).toBe(g);
   });
 });
