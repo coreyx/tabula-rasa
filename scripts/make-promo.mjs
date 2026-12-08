@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Renders the Chrome Web Store promo tiles into docs/store/promo/. Run it after changing the icon or the brand colours.
+// Renders the Chrome Web Store promo tiles into docs/store/promo/ and the GitHub images into docs/images/. Run it after
+// changing the icon, the brand colours or the dark store screenshot, which the GitHub hero is built on.
 // The mark repeats the geometry in make-icons.mjs, drawn as vectors so it stays sharp at tile sizes.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
-const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'store', 'promo');
+const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 
 const BLUE = '#2f5bff';
 const DARK = '#0b1a66';
@@ -69,16 +70,45 @@ const marquee = page(
    ${card('Trip planning', 6, [320, 250, 300], 'left:850px; top:308px')}`,
 );
 
-mkdirSync(outDir, { recursive: true });
+/** The app's dark theme colours (theme.css), for the GitHub images. */
+const NIGHT = '#0e0e10';
+const PAPER = '#f4f4f0';
+const NIGHT_BLUE = '#5b7cff';
+
+/** Icon and wordmark side by side: the lockup used on its own and over the screenshot. */
+const lockup = `<div class="lockup"><div class="mark">${mark(112)}</div><div><h1>Tabula Rasa</h1><p>${TAGLINE}</p></div></div>`;
+const lockupCss = `body { --drop: 7px; --line: 3px; background: ${NIGHT}; color: ${PAPER}; }
+  .lockup { display: flex; align-items: center; gap: 36px; }
+  h1 { font-size: 54px; line-height: 1.1; text-shadow: 4px 4px 0 ${NIGHT_BLUE}; }
+  p { font-size: 25px; margin-top: 8px; }`;
+
+const logo = page(960, 240, `${lockupCss} body { display: flex; align-items: center; justify-content: center; }`, lockup);
+
+const shot = readFileSync(join(docs, 'store', 'screenshots', '04-dark.png')).toString('base64');
+/** 1280 x 640 is GitHub's recommended social preview size, so one image serves it and the README. */
+const hero = page(
+  1280,
+  640,
+  `${lockupCss}
+   body { position: relative; }
+   img { display: block; width: 1280px; }
+   .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(14,14,16,0) 38%, rgba(14,14,16,0.88) 100%); }
+   .panel { position: absolute; left: 44px; bottom: 44px; padding: 30px 42px 30px 32px; background: ${NIGHT};
+     border: 3px solid ${PAPER}; box-shadow: 10px 10px 0 ${NIGHT_BLUE}; }`,
+  `<img src="data:image/png;base64,${shot}" alt=""><div class="shade"></div><div class="panel">${lockup}</div>`,
+);
+
 const browser = await chromium.launch();
 try {
   for (const [name, width, height, html] of [
-    ['small-440x280.png', 440, 280, small],
-    ['marquee-1400x560.png', 1400, 560, marquee],
+    ['store/promo/small-440x280.png', 440, 280, small],
+    ['store/promo/marquee-1400x560.png', 1400, 560, marquee],
+    ['images/lockup-dark.png', 960, 240, logo],
+    ['images/hero-dark.png', 1280, 640, hero],
   ]) {
     const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     await tab.setContent(html);
-    await tab.screenshot({ path: join(outDir, name) });
+    await tab.screenshot({ path: join(docs, name) });
     await tab.close();
     console.log(`wrote ${name}`);
   }
