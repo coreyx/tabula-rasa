@@ -1,8 +1,10 @@
 # Tabula Rasa
 
+![Tabula Rasa: the library in dark mode, with folders on the left and groups of saved tabs](docs/images/hero-dark.png)
+
 An open-source tab manager for Chrome: save your open tabs into groups, organize them into nested folders by drag and drop, search, restore, and never lose them.
 
-Version 0.1.0. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what it does and [CHANGELOG.md](CHANGELOG.md) for changes.
+Version 1.0.0. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what it does and [CHANGELOG.md](CHANGELOG.md) for changes.
 The specification is in [spec/tabula-rasa](spec/tabula-rasa).
 
 ## Install a release
