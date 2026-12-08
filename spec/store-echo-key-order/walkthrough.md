@@ -35,4 +35,5 @@ Timed in Node on an undo history at about the 5 MB cap: `canonicalJson` took 21 
 Not done. Load `dist/` in Chrome, open the dashboard and rename a folder twice quickly: the name should never flick back.
 
 ## Follow-ups
-None.
+The plan put the changelog line under Unreleased. It was then moved under 1.0.0, because 1.0.0 is being released again
+with this fix.
