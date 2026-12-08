@@ -246,6 +246,9 @@ describe('About', () => {
     const about = section('About');
     expect(within(about).getByText(/Version \d+\.\d+\.\d+\./)).toBeInTheDocument();
     expect(within(about).getByRole('link', { name: 'Source code and issues' })).toHaveAttribute('href', 'https://github.com/coreyx/tabula-rasa');
+    const builtWith = within(about).getByRole('link', { name: 'Built with SpecDevShip' });
+    expect(builtWith).toHaveAttribute('href', 'https://specdevship.com');
+    expect(builtWith).toHaveAttribute('target', '_blank');
     const support = within(about).getByRole('link', { name: /Support Tabula Rasa on Ko-fi/ });
     expect(support).toHaveAttribute('href', 'https://ko-fi.com/coreystruzan');
     expect(support).toHaveAttribute('target', '_blank');

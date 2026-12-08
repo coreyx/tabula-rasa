@@ -2,7 +2,7 @@
 // Renders the Chrome Web Store promo tiles into docs/store/promo/ and the GitHub images into docs/images/. Run it after
 // changing the icon, the brand colours or the dark store screenshot, which the GitHub hero is built on.
 // The mark repeats the geometry in make-icons.mjs, drawn as vectors so it stays sharp at tile sizes.
-import { mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';

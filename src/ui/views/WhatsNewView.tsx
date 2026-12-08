@@ -16,7 +16,7 @@ function releases(): Release[] {
   return [
     {
       version: '1.0.0',
-      date: '2026-12-06',
+      date: '2026-12-07',
       intro: t('wn100Intro', 'The first release on the Chrome Web Store, with agent access, per-window saving and more.'),
       items: [
         t('wn100a', 'Agent access: let an AI agent on your computer read and, if you allow it, organize your library. Off until you turn it on in Settings, and every change can be undone.'),

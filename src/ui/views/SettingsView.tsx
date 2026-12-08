@@ -19,7 +19,7 @@ import { Checkbox } from '../components/Checkbox';
 import { Button, buttonClass, IconButton } from '../components/Button';
 import { NumberSetting } from '../components/NumberSetting';
 import { AgentAccessSection } from './AgentAccessSection';
-import { PROJECT_URL, SUPPORT_URL } from '../links';
+import { BUILT_WITH_URL, PROJECT_URL, SUPPORT_URL } from '../links';
 
 type SetFn = (patch: Partial<Settings>) => void;
 type SectionId = 'saving' | 'restoring' | 'history' | 'backups' | 'agent' | 'appearance' | 'general' | 'sites' | 'tags' | 'rules' | 'shortcuts' | 'about';
@@ -144,6 +144,11 @@ function About() {
           {t('seAboutProject', 'Source code and issues')}
         </a>
       </p>
+      <p>
+        <a href={BUILT_WITH_URL} target="_blank" rel="noreferrer">
+          {t('seAboutBuiltWith', 'Built with SpecDevShip')}
+        </a>
+      </p>
       <p>{t('seSupportText', 'If it saves you time, you can help keep it going. It is entirely optional.')}</p>
       <p>
         <a className={buttonClass('default', 'sm')} href={SUPPORT_URL} target="_blank" rel="noreferrer">
@@ -211,7 +216,7 @@ export function SettingsView() {
     {
       id: 'about',
       title: t('seAbout', 'About'),
-      keywords: t('seAboutKw', 'about version support donate donation ko-fi tip project source github issues'),
+      keywords: t('seAboutKw', 'about version support donate donation ko-fi tip project source github issues specdevship'),
       body: () => <About />,
     },
   ];

@@ -6,6 +6,7 @@ An open-source tab manager for Chrome: save your open tabs into groups, organize
 
 Version 1.0.0. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what it does and [CHANGELOG.md](CHANGELOG.md) for changes.
 The specification is in [spec/tabula-rasa](spec/tabula-rasa).
+Built with [SpecDevShip](https://specdevship.com).
 
 ## Install a release
 
@@ -29,7 +30,11 @@ Load `dist/` with **Load unpacked** as above. After rebuilding, click the reload
 
 Tabula Rasa can let AI agents on your computer, such as a coding assistant, read and organize your library. A small
 connector in [`mcp/`](mcp) speaks the Model Context Protocol (MCP) to the agent and talks to the extension through
-Chrome's native messaging. Nothing leaves your computer, and agent access is off until you turn it on.
+Chrome's native messaging. Agent access is off until you turn it on.
+
+Nothing leaves your computer without your permission, and when it does through agent access, it goes only to your AI
+agent. With a cloud-based agent, what the agent reads is sent to that agent's provider. Use a local AI model for
+complete privacy.
 
 For a step-by-step walk-through, including adding the connector to Claude Code and troubleshooting, see the
 [agent access guide](docs/agent-access.md). The rest of this section is the reference.

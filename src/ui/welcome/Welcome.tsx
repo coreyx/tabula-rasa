@@ -138,7 +138,7 @@ export function Welcome() {
       body: (
         <>
           <p>{t('wlBk1', 'Tabula Rasa takes snapshots of your library automatically and keeps a small copy in your browser’s sync storage. You can also save backup files to your Downloads folder.')}</p>
-          <p>{t('wlBk2', 'Everything stays on your computer: no account, no tracking.')}</p>
+          <p>{t('wlBk2', 'Nothing leaves your computer without your permission: no account, no tracking.')}</p>
           <div className="wl-tip">
             <Icon name="upload" />
             <p>

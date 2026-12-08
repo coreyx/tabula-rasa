@@ -1,6 +1,6 @@
 # Set up agent access
 
-Agent access lets an AI agent on your computer, such as Claude Code, read and organize your Tabula Rasa library. Everything stays on your computer: the agent talks to a small connector program, and the connector talks to the extension through Chrome. Agent access is **off** until you turn it on, and you can turn it off again at any time.
+Agent access lets an AI agent on your computer, such as Claude Code, read and organize your Tabula Rasa library. The agent talks to a small connector program on your computer, and the connector talks to the extension through Chrome. Nothing leaves your computer without your permission, and when it does through agent access, it goes only to your AI agent. With a cloud-based agent, what the agent reads is sent to that agent's provider; use a local AI model for complete privacy. Agent access is **off** until you turn it on, and you can turn it off again at any time.
 
 This guide takes about ten minutes. For the list of tools and the technical details, see the [Agent access section of the README](../README.md#agent-access).
 
