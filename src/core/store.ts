@@ -2,6 +2,7 @@
  * Store: loads the library from chrome.storage.local, applies pure operations, writes only changed keys,
  * keeps a persisted undo/redo history, and stays in sync with other extension pages via storage.onChanged.
  */
+import { canonicalJson } from './json';
 import { emptyState, migrate, needsMigration, repairState, validateState, type Group, type Id, type LibraryState } from './model';
 
 export const CORE_KEY = 'core';
@@ -177,7 +178,11 @@ export class Store {
   private queue: Promise<unknown> = Promise.resolve();
   private loaded = false;
   private unlisten?: () => void;
-  /** JSON of values this store wrote, per key, so storage.onChanged echoes of our own writes are ignored even if late. */
+  /**
+   * JSON of values this store wrote, per key, so storage.onChanged echoes of our own writes are ignored even if late.
+   * Chrome's echo has its keys sorted, not in the order written, so this and every other compare of memory with storage
+   * uses canonicalJson.
+   */
   private ownWrites = new Map<string, string[]>();
   /** Random per store instance (one per service-worker start), so revisions from before a restart never match. */
   private readonly bootId = Math.random().toString(36).slice(2, 10);
@@ -294,10 +299,7 @@ export class Store {
       if (this.isOwnEcho(key, change.newValue)) continue;
       if (key === CORE_KEY && change.newValue) {
         const core = change.newValue as CoreRecord;
-        if (
-          JSON.stringify(core) !==
-          JSON.stringify(stateToKeys({ ...this.state, groups: {} })[CORE_KEY])
-        ) {
+        if (canonicalJson(core) !== canonicalJson(stateToKeys({ ...this.state, groups: {} })[CORE_KEY])) {
           next = { ...next, version: core.version, folders: core.folders, tags: core.tags, deletedDefaultTags: core.deletedDefaultTags ?? [] };
           touched = true;
         }
@@ -306,7 +308,7 @@ export class Store {
         const cur = this.state.groups[id];
         const nv = change.newValue as Group | undefined;
         if (nv === undefined && !cur) continue;
-        if (nv && cur && JSON.stringify(nv) === JSON.stringify(cur)) continue;
+        if (nv && cur && canonicalJson(nv) === canonicalJson(cur)) continue;
         groups ??= { ...next.groups };
         if (nv) groups[id] = nv;
         else delete groups[id];
@@ -352,14 +354,14 @@ export class Store {
     const stored = keysToState(raw);
     if (!stored) return false;
     const cur = this.state;
-    const curCore = JSON.stringify(stateToKeys({ ...cur, groups: {} })[CORE_KEY]);
-    const coreChanged = JSON.stringify(stateToKeys({ ...stored, groups: {} })[CORE_KEY]) !== curCore;
+    const curCore = canonicalJson(stateToKeys({ ...cur, groups: {} })[CORE_KEY]);
+    const coreChanged = canonicalJson(stateToKeys({ ...stored, groups: {} })[CORE_KEY]) !== curCore;
     // Keep unchanged group objects so later diffs (which compare by reference) only see real changes.
     const groups: Record<Id, Group> = {};
     let groupsChanged = Object.keys(stored.groups).length !== Object.keys(cur.groups).length;
     for (const [id, g] of Object.entries(stored.groups)) {
       const mine = cur.groups[id];
-      if (mine && JSON.stringify(mine) === JSON.stringify(g)) groups[id] = mine;
+      if (mine && canonicalJson(mine) === canonicalJson(g)) groups[id] = mine;
       else {
         groups[id] = g;
         groupsChanged = true;
@@ -416,7 +418,7 @@ export class Store {
 
   private noteOwnWrite(key: string, value: unknown) {
     const list = this.ownWrites.get(key) ?? [];
-    list.push(JSON.stringify(value ?? null));
+    list.push(canonicalJson(value ?? null));
     if (list.length > 20) list.shift();
     this.ownWrites.set(key, list);
   }
@@ -425,7 +427,7 @@ export class Store {
   private isOwnEcho(key: string, value: unknown): boolean {
     const list = this.ownWrites.get(key);
     if (!list) return false;
-    const i = list.indexOf(JSON.stringify(value ?? null));
+    const i = list.indexOf(canonicalJson(value ?? null));
     if (i < 0) return false;
     list.splice(0, i + 1);
     if (!list.length) this.ownWrites.delete(key);

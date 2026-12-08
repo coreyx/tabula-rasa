@@ -52,6 +52,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
   it, and "Save all tabs" is still one change away in Settings.
 
 ### Fixed
+- Saving no longer makes the saving page reload its own change as if another page made it, and quick edits no longer
+  briefly show the earlier value.
 - The sync safety net no longer rewrites its copy in sync storage after every library change when the mirrored
   groups are the same. Chrome reads stored data back with its keys in a different order, so the check for changes
   never matched; it now ignores key order. The time shown under Backups for the last mirror now moves only when the
