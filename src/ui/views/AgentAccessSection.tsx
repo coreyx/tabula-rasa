@@ -270,7 +270,7 @@ export function AgentAccessSection() {
       <p className="v-sub">
         {t(
           'agIntro',
-          'Let AI agents on this computer, such as a coding assistant, read and organize your library through the Tabula Rasa connector. Nothing leaves your computer.',
+          'Let AI agents on this computer, such as a coding assistant, read and organize your library through the Tabula Rasa connector. What an agent reads goes to that agent: a cloud AI sends it to its provider, while a local AI keeps it on your computer.',
         )}
       </p>
 

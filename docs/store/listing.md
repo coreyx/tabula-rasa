@@ -38,12 +38,12 @@ KEEP IT SAFE
 - Import from OneTab, TheTab, Session Buddy, Tab Session Manager, Toby or a plain list of links, and export to JSON, Markdown, CSV, bookmarks or a shareable page.
 
 PRIVATE BY DESIGN
-- No accounts, no tracking, no analytics, and no network requests of its own. Your tabs stay on your computer.
+- No accounts, no tracking, no analytics, and no network requests of its own. Nothing leaves your computer without your permission.
 - Incognito tabs are never saved unless you turn that on.
 - Free and open source (MIT): https://github.com/coreyx/tabula-rasa. If it saves you time, there is an optional support link in Settings; nothing is locked behind it.
 
 OPTIONAL: AGENT ACCESS
-- Turn on Agent access and an AI agent running on your own computer can read, and if you allow it, tidy your library through a local connector. It is off until you enable it, every change is snapshotted first, and every change can be undone.
+- Turn on Agent access and an AI agent running on your own computer can read, and if you allow it, tidy your library through a local connector. What it reads goes only to your agent (a cloud agent sends it to its provider; use a local AI model for complete privacy). It is off until you enable it, every change is snapshotted first, and every change can be undone.
 ```
 
 **Screenshots** (1280 x 800, in `docs/store/screenshots/`, with the caption to use for each):
@@ -84,10 +84,10 @@ OPTIONAL: AGENT ACCESS
 **Host permissions:** none. **Remote code:** the extension does not use remote code; everything it runs is in the package.
 
 **Data usage** (Dashboard form). The extension handles the links and titles of pages you save, which Google's form
-treats as web history and website content. It keeps them on your device and does not transmit them. Check the boxes
+treats as web history and website content. It keeps them on your device and sends nothing to the developer. They leave the device only through features the user turns on: the sync safety net, the bookmark mirror (if Chrome syncs bookmarks), or Agent access with a cloud-based agent. Check the boxes
 the form's definitions require, and certify all three statements: the data is not sold to third parties, not used or
 transferred for purposes unrelated to the single purpose, and not used to determine creditworthiness or for lending.
-When the form's wording is in doubt, say you handle the data and that it stays local, which is true; the Dashboard
+When the form's wording is in doubt, say you handle the data and that it stays local unless the user turns one of those features on; the Dashboard
 form is the authority on how Google defines "collect".
 
 ## Test instructions

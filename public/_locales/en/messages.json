@@ -147,7 +147,7 @@
     "message": "1 group renamed"
   },
   "agIntro": {
-    "message": "Let AI agents on this computer, such as a coding assistant, read and organize your library through the Tabula Rasa connector. Nothing leaves your computer."
+    "message": "Let AI agents on this computer, such as a coding assistant, read and organize your library through the Tabula Rasa connector. What an agent reads goes to that agent: a cloud AI sends it to its provider, while a local AI keeps it on your computer."
   },
   "agKw": {
     "message": "agent ai mcp connector local assistant automation log restore"
@@ -2751,7 +2751,7 @@
     "message": "Tabula Rasa takes snapshots of your library automatically and keeps a small copy in your browser’s sync storage. You can also save backup files to your Downloads folder."
   },
   "wlBk2": {
-    "message": "Everything stays on your computer: no account, no tracking."
+    "message": "Nothing leaves your computer without your permission: no account, no tracking."
   },
   "wlDocTitle": {
     "message": "Welcome to Tabula Rasa"

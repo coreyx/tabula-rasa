@@ -8,7 +8,8 @@ window as its own group, makes incognito saving an option, and fixes a long list
 - **Let an AI agent tidy your library.** Turn on **Agent access** in Settings and an agent on your computer (Claude
   Code, for one) can read your groups and, if you allow it, reorganize them through a local connector. Every agent
   change is saved first and rolled back if it can't be completed, shows a notice with Undo, and is listed under
-  Backups. It is off until you turn it on.
+  Backups. It is off until you turn it on. What an agent reads goes to that agent, so use a local AI model if you want
+  it to stay on your computer.
 - **One group per window.** Saving tabs from several windows now makes a group for each window instead of one big
   pile. Turn it off in Settings if you prefer a single group.
 - **Incognito tabs, if you want them.** A new setting saves incognito tabs when you save by hand, either after

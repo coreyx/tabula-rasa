@@ -3,8 +3,8 @@
 Effective 7 December 2026
 
 Tabula Rasa is a free, open-source Chrome extension that saves your open tabs into groups and folders. This page says
-what it does with your data. The short version: **everything stays on your computer, and nothing is sent to the
-developer or to any third party.**
+what it does with your data. The short version: **nothing leaves your computer without your permission, and
+nothing is ever sent to the developer.**
 
 ## What Tabula Rasa stores
 
@@ -27,8 +27,9 @@ icon cache, not from the websites.
   Chrome Sync may then sync like any other bookmark.
 - **Agent access (off unless you turn it on).** An AI agent running on your own computer can read, and if you allow it
   change, your library through a local connector. This travels over a local pipe between Chrome and a program on your
-  computer, not over the internet. What the agent does with your data afterwards is governed by that agent's own
-  terms; you can watch and undo every change it makes.
+  computer, not over the internet. If your agent uses a cloud AI service, what it reads from your library is then sent
+  to that service; with a local AI model it stays on your computer. What the agent does with your data is governed by
+  that agent's own terms; you can watch and undo every change it makes.
 - **Links to outside pages (only when you click them).** Settings and the menu link to the project's source code,
   to SpecDevShip (the workflow it was built with) and to a Ko-fi page where you can optionally support the work. They
   open in a new browser tab when you click them. Tabula Rasa sends nothing to those sites, and the extension does not

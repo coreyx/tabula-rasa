@@ -10,6 +10,8 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ### Added
 - A "Built with SpecDevShip" credit link in Settings > About and in the README.
+- Privacy wording in the app and docs now says that nothing leaves your computer without your permission, and that a
+  cloud-based AI agent sends what it reads to its provider.
 - An optional way to support the project: an About section at the bottom of Settings shows the version, a link to the
   source code and issues, and a Ko-fi link, and the dashboard menu has a "Support on Ko-fi" entry. Both open the page in
   a new tab only when clicked; nothing is asked for, locked or reminded about, and the extension still makes no network
