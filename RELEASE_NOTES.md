@@ -24,7 +24,8 @@ window as its own group, makes incognito saving an option, and fixes a long list
 - **Support the project, if you like.** Settings has a new About section with the version, the source code and a
   Ko-fi link. It is entirely optional, and nothing in the app depends on it.
 - **Fixes.** `chrome://` pages reopen, the sync safety net stops rewriting an unchanged copy, grey text meets
-  contrast guidelines, and the side panel no longer crowds on narrow windows. See [CHANGELOG.md](CHANGELOG.md).
+  contrast guidelines, the side panel no longer crowds on narrow windows, and quick edits no
+  longer flick back to the earlier value. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
