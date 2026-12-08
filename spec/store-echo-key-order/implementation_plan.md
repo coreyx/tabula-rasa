@@ -43,7 +43,7 @@ None at this time.
 ### Changelog
 
 #### [MODIFY] `CHANGELOG.md`
-- [ ] **TASK-3:** Add a line under Unreleased > Fixed.
+- [x] **TASK-3:** Add a line under Unreleased > Fixed.
 
 ## Verification Plan
 

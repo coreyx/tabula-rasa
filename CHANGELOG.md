@@ -6,6 +6,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
+### Fixed
+- Saving no longer makes the saving page reload its own change as if another page made it, and quick edits no longer
+  briefly show the earlier value.
+
 ## 1.0.0 - 2026-12-07
 
 ### Added
