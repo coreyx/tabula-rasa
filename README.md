@@ -6,6 +6,7 @@ An open-source tab manager for Chrome: save your open tabs into groups, organize
 
 Version 1.0.0. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what it does and [CHANGELOG.md](CHANGELOG.md) for changes.
 The specification is in [spec/tabula-rasa](spec/tabula-rasa).
+Built with [SpecDevShip](https://specdevship.com).
 
 ## Install a release
 

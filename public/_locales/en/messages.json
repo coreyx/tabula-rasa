@@ -1799,8 +1799,11 @@
   "seAbout": {
     "message": "About"
   },
+  "seAboutBuiltWith": {
+    "message": "Built with SpecDevShip"
+  },
   "seAboutKw": {
-    "message": "about version support donate donation ko-fi tip project source github issues"
+    "message": "about version support donate donation ko-fi tip project source github issues specdevship"
   },
   "seAboutProject": {
     "message": "Source code and issues"

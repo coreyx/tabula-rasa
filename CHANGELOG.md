@@ -6,9 +6,10 @@ All notable changes to Tabula Rasa are documented here. The format follows
 
 ## Unreleased
 
-## 1.0.0 - 2026-12-06
+## 1.0.0 - 2026-12-07
 
 ### Added
+- A "Built with SpecDevShip" credit link in Settings > About and in the README.
 - An optional way to support the project: an About section at the bottom of Settings shows the version, a link to the
   source code and issues, and a Ko-fi link, and the dashboard menu has a "Support on Ko-fi" entry. Both open the page in
   a new tab only when clicked; nothing is asked for, locked or reminded about, and the extension still makes no network

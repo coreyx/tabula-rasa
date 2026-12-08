@@ -1,6 +1,6 @@
 # Tabula Rasa privacy policy
 
-Effective 6 December 2026
+Effective 7 December 2026
 
 Tabula Rasa is a free, open-source Chrome extension that saves your open tabs into groups and folders. This page says
 what it does with your data. The short version: **everything stays on your computer, and nothing is sent to the
@@ -29,9 +29,10 @@ icon cache, not from the websites.
   change, your library through a local connector. This travels over a local pipe between Chrome and a program on your
   computer, not over the internet. What the agent does with your data afterwards is governed by that agent's own
   terms; you can watch and undo every change it makes.
-- **Links to outside pages (only when you click them).** Settings and the menu link to the project's source code and to
-  a Ko-fi page where you can optionally support the work. They open in a new browser tab when you click them. Tabula
-  Rasa sends nothing to those sites, and the extension does not depend on them.
+- **Links to outside pages (only when you click them).** Settings and the menu link to the project's source code,
+  to SpecDevShip (the workflow it was built with) and to a Ko-fi page where you can optionally support the work. They
+  open in a new browser tab when you click them. Tabula Rasa sends nothing to those sites, and the extension does not
+  depend on them.
 - **Incognito tabs (off unless you turn it on).** By default, tabs in incognito windows are never saved. If you choose
   to save them, they are stored permanently in your library, backups and exports, like any other saved tab.
 
