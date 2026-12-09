@@ -29,7 +29,7 @@ window as its own group, makes incognito saving an option, and fixes a long list
 
 ## Install
 
-Install Tabula Rasa from the Chrome Web Store (search for "Tabula Rasa"). To update, Chrome does it for you, and your
+[Install Tabula Rasa from the Chrome Web Store](https://chromewebstore.google.com/detail/tabula-rasa/jmbbngjmedpcalfmbampnblejoaeimpb). To update, Chrome does it for you, and your
 saved tabs stay in Chrome's extension storage.
 
 To install the release build by hand instead:

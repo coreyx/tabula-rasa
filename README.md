@@ -8,7 +8,11 @@ Version 1.0.0. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what it does and [CH
 The specification is in [spec/tabula-rasa](spec/tabula-rasa).
 Built with [SpecDevShip](https://specdevship.com).
 
-## Install a release
+## Install
+
+[**Install Tabula Rasa from the Chrome Web Store**](https://chromewebstore.google.com/detail/tabula-rasa/jmbbngjmedpcalfmbampnblejoaeimpb). Chrome keeps it up to date.
+
+To install a release build by hand instead:
 
 1. Download `tabula-rasa-<version>.zip` and unzip it into a folder you'll keep.
 2. Open `chrome://extensions` and turn on **Developer mode**.
