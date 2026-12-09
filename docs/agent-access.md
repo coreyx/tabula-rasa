@@ -6,7 +6,7 @@ This guide takes about ten minutes. For the list of tools and the technical deta
 
 ## What you need
 
-- **Tabula Rasa** loaded in Chrome (see [Install a release](../README.md#install-a-release)).
+- **Tabula Rasa** loaded in Chrome (see [Install](../README.md#install)).
 - **Node.js 22 or later.** Check with `node --version`.
 - **A copy of the Tabula Rasa source** (a clone or an unzipped download) to run the installer from. You only need it for the install step.
 - **An agent** that supports MCP servers started as a local program (stdio), for example Claude Code.
